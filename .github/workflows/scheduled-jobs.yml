@@ -14,6 +14,8 @@ on:
     - cron: '15 3 1 * *'
     # Mondays 05:15 UTC (08:15 EAT) — lease-expiry alerts
     - cron: '15 5 * * 1'
+    # Daily 04:30 UTC (07:30 EAT) — materialize due recurring schedules into work orders
+    - cron: '30 4 * * *'
   workflow_dispatch:
     inputs:
       job:
@@ -25,6 +27,7 @@ on:
           - all
           - generate-charges
           - lease-expiry
+          - due-schedules
       organization_id:
         description: Optional org UUID to scope the run to
         required: false
@@ -48,7 +51,7 @@ jobs:
           APP_URL: ${{ vars.APP_URL || secrets.APP_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           # schedule → job mapping (workflow_dispatch passes its input)
-          JOB: ${{ inputs.job || (github.event.schedule == '15 3 1 * *' && 'generate-charges' || 'lease-expiry') }}
+          JOB: ${{ inputs.job || (github.event.schedule == '15 3 1 * *' && 'generate-charges' || github.event.schedule == '30 4 * * *' && 'due-schedules' || 'lease-expiry') }}
           ORG_ID: ${{ inputs.organization_id }}
           PROPERTY_ID: ${{ inputs.property_id }}
           MONTH: ${{ inputs.month }}

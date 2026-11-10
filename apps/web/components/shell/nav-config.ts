@@ -18,6 +18,8 @@ import {
   Handshake,
   CalendarDays,
   FileText,
+  FileSignature,
+  ClipboardList,
   BarChart3,
   Settings,
   BookOpen,
@@ -27,6 +29,9 @@ import {
   Briefcase,
   Home,
   UserRound,
+  ClipboardCheck,
+  CalendarClock,
+  Tags,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -69,7 +74,21 @@ export const menuSection: NavSection = {
         { label: 'Agreements', href: '/portfolio/owners/agreements', icon: Handshake, uiPermission: 'agreement.list' },
       ],
     },
-    { label: 'Leasing', href: '/leasing', icon: KeyRound, uiPermission: 'lease.list' },
+    // Leasing mirrors Portfolio: parent stays navigable (the /leasing hub)
+    // with register sub-pages underneath. Each child self-gates; the parent
+    // key is lease.list because every template that holds application.*
+    // also holds lease.list.
+    {
+      label: 'Leasing',
+      href: '/leasing',
+      icon: KeyRound,
+      uiPermission: 'lease.list',
+      children: [
+        { label: 'Overview', href: '/leasing', icon: LayoutDashboard, uiPermission: 'lease.list' },
+        { label: 'Leases', href: '/leasing/leases', icon: FileSignature, uiPermission: 'lease.list' },
+        { label: 'Applications', href: '/leasing/applications', icon: ClipboardList, uiPermission: 'application.list' },
+      ],
+    },
     // People is the directory hub: the parent carries NO uiPermission so a
     // session holding only one of the three keys still reaches it — each
     // child gates itself (server enforces every route regardless).
@@ -85,11 +104,28 @@ export const menuSection: NavSection = {
       ],
     },
     { label: 'Finances', href: '/finances', icon: Wallet, uiPermission: 'charge.list' },
-    { label: 'Maintenance', href: '/maintenance', icon: Wrench, uiPermission: 'maintenance.list' },
+    // Maintenance mirrors Portfolio/Leasing: the parent carries NO
+    // uiPermission (same rule as People) so an MM technician holding only
+    // work_order/schedule/inspection keys still reaches the section — each
+    // child self-gates and the server enforces every route regardless.
+    {
+      label: 'Maintenance',
+      href: '/maintenance',
+      icon: Wrench,
+      children: [
+        { label: 'Overview', href: '/maintenance', icon: LayoutDashboard, uiPermission: 'maintenance.list' },
+        { label: 'Tickets', href: '/maintenance/tickets', icon: Wrench, uiPermission: 'maintenance.list' },
+        { label: 'Work orders', href: '/maintenance/work-orders', icon: ClipboardCheck, uiPermission: 'work_order.list' },
+        { label: 'Inspections', href: '/maintenance/inspections', icon: ClipboardList, uiPermission: 'inspection.list' },
+        { label: 'Schedules', href: '/maintenance/schedule', icon: CalendarClock, uiPermission: 'schedule.list' },
+        { label: 'Rate card', href: '/maintenance/rates', icon: Tags, uiPermission: 'service_rate.list' },
+      ],
+    },
     { label: 'Sales', href: '/sales', icon: Handshake, uiPermission: 'listing.list' },
     { label: 'Calendar', href: '/calendar', icon: CalendarDays, uiPermission: 'property.read' },
     { label: 'Documents', href: '/documents', icon: FileText, uiPermission: 'document.read' },
     { label: 'Reports', href: '/reports', icon: BarChart3, uiPermission: 'audit.read' },
+    { label: 'Owner statements', href: '/reports/owner-statements', icon: FileSignature, uiPermission: 'statement.read' },
     // Single Settings entry — opens the settings area, which carries its own
     // nested nav (Profile, General, Roles & Permissions, Integrations).
     { label: 'Settings', href: '/settings', icon: Settings },

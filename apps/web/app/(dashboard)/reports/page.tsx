@@ -234,6 +234,26 @@ export default function ReportsPage() {
           </a>
         </CardFooter>
       </Card>
+
+      {/* ── Owner statements ──────────────────────────────── */}
+      {hasUiPermission('statement.read') && (
+      <Card variant="elevated" className="p-4">
+        <CardHeader>
+          <CardTitle>Owner Statements</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-muted-foreground">
+            Monthly collections, expenses, management fees and net remittance per owner.
+          </p>
+        </CardContent>
+        <CardFooter className="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <span />
+          <a href="/reports/owner-statements" className={cn("text-primary", "hover:underline", "transition-colors")}>
+            Open owner statements →
+          </a>
+        </CardFooter>
+      </Card>
+      )}
     </div>
   )
 }

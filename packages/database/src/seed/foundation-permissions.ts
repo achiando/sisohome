@@ -147,6 +147,10 @@ export const FOUNDATION_PERMISSIONS = [
   { key: 'adjustment.approve', name: 'Approve Adjustment', description: 'Waivers must be approved separately' },
   { key: 'statement.read', name: 'Read Owner Statements', description: 'Per-owner/property collection statements' },
   { key: 'receipt.issue', name: 'Issue Receipt', description: 'Issue payment evidence' },
+  { key: 'remittance.read', name: 'View Remittance', description: 'Open an owner payout record' },
+  { key: 'remittance.list', name: 'List Remittances', description: 'Owner payout register' },
+  { key: 'remittance.create', name: 'Record Remittance', description: 'Record money paid out to an owner' },
+  { key: 'remittance.update', name: 'Update Remittance', description: 'Correct a recorded owner payout' },
 
   // ── Phase 2, batch 4 — operations: tickets, work orders, inspections ────
   { key: 'maintenance.create', name: 'Report Maintenance', description: 'Create a maintenance ticket' },
@@ -168,6 +172,10 @@ export const FOUNDATION_PERMISSIONS = [
   { key: 'schedule.read', name: 'View Schedule', description: 'Open recurring schedule' },
   { key: 'schedule.list', name: 'List Schedules', description: 'Recurring job calendar/register' },
   { key: 'schedule.update', name: 'Update Schedule', description: 'Edit recurring schedule' },
+  { key: 'service_rate.create', name: 'Create Service Rate', description: 'Add a rate-card entry (what you charge clients)' },
+  { key: 'service_rate.read', name: 'View Service Rate', description: 'Open a rate-card entry' },
+  { key: 'service_rate.list', name: 'List Service Rates', description: 'Rate card register' },
+  { key: 'service_rate.update', name: 'Update Service Rate', description: 'Edit or deactivate a rate-card entry' },
 
   // ── Phase 2, batch 5 — marketing & sales (research-property-4) ──────────
   { key: 'listing.create', name: 'Create Listing', description: 'Draft a for-sale/for-rent listing' },

@@ -32,6 +32,8 @@ type WorkOrderDetail = {
   priority: string
   estimatedCost: string | number | null
   finalCost: string | number | null
+  chargeAmount?: string | number | null
+  billedAt?: string | null
   currency: string
   scheduledFor: string | null
   completedAt: string | null
@@ -173,6 +175,13 @@ export default function WorkOrderDetailPage() {
             <div>
               <dt className="text-xs text-muted-foreground">Final cost</dt>
               <dd className="text-sm font-medium">{money(wo.finalCost, wo.currency)}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted-foreground">Client charge</dt>
+              <dd className="text-sm font-medium">
+                {money(wo.chargeAmount ?? null, wo.currency)}
+                {wo.billedAt ? <span className="ml-1 text-xs text-muted-foreground">billed {formatDate(wo.billedAt)}</span> : null}
+              </dd>
             </div>
             <div>
               <dt className="text-xs text-muted-foreground">Scheduled</dt>

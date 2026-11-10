@@ -34,6 +34,9 @@ type AgreementDetail = {
   startsAt: string
   endsAt: string | null
   scope?: unknown
+  feeBasis?: string | null
+  feeValue?: string | null
+  feeCurrency?: string | null
   actorIsPortfolioSide: boolean
   propertyId: string
   property: { id: string; name: string; code?: string | null } | null
@@ -131,6 +134,9 @@ export default function EditAgreementPage() {
     startsAt: agreement.startsAt,
     endsAt: agreement.endsAt ?? '',
     scope: scopeToText(agreement.scope),
+    feeBasis: agreement.feeBasis ?? 'NONE',
+    feeValue: agreement.feeValue ?? '',
+    feeCurrency: agreement.feeCurrency ?? 'KES',
   }
 
   const handleSubmit = async (values: AgreementFormValues) => {

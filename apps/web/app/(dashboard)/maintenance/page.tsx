@@ -330,25 +330,6 @@ export default function MaintenanceBoardPage() {
     ],
   }
 
-  // ── waste collection scheduling state ───────────────────────────────────────
-  const [wasteSchedule, setWasteSchedule] = useState<
-    { day: string; type: string; time: string; status: string }[]
-  >([
-    { day: 'Monday', type: 'General', time: '08:00', status: 'Due' },
-    { day: 'Thursday', type: 'Recycling', time: '08:00', status: 'Due' },
-  ])
-  const [showWasteModal, setShowWasteModal] = useState(false)
-
-  const handleWasteScheduleChange = (field: keyof { day: string; type: string; time: string; status: string }, value: string) => {
-    setWasteSchedule((prev) => prev.map((s) => s.day === field ? { ...s, [field]: value } : s))
-  }
-
-  const applyWasteSchedule = () => {
-    // In production: send to API
-    toast.success('Waste collection schedule updated')
-    setShowWasteModal(false)
-  }
-
   return (
     <div className="space-y-6">
       <PageHeader
@@ -383,47 +364,23 @@ export default function MaintenanceBoardPage() {
 
         <TabsContent value="board" className="mt-4">
           {board}
-          {/* Waste collection scheduling */}
-          <div className="mt-4 p-4 border rounded">
-            <h4 className="font-medium mb-3">Waste Collection Schedule</h4>
-            <div className="grid grid-cols-2 gap-2">
-              {wasteSchedule.map((s) => (
-                <div key={s.day} className="flex items-center gap-2">
-                  <select
-                    value={s.type}
-                    onChange={(e) => handleWasteScheduleChange('type', e.target.value)}
-                    className="flex-1 rounded border p-1"
-                  >
-                    <option value="General">General</option>
-                    <option value="Recycling">Recycling</option>
-                    <option value="Organics">Organics</option>
-                    <option value="Hazardous">Hazardous</option>
-                  </select>
-                  <select
-                    value={s.time}
-                    onChange={(e) => handleWasteScheduleChange('time', e.target.value)}
-                    className="flex-1 rounded border p-1"
-                  >
-                    <option value="08:00">08:00</option>
-                    <option value="14:00">14:00</option>
-                    <option value="16:00">16:00</option>
-                  </select>
-                  <select
-                    value={s.status}
-                    onChange={(e) => handleWasteScheduleChange('status', e.target.value)}
-                    className="flex-1 rounded border p-1">
-                    <option value="Due">Due</option>
-                    <option value="Completed">Completed</option>
-                  </select>
-                </div>
-              ))}
+          {/* Waste collection & other recurring jobs live in Recurring schedules —
+              due dates materialize into work orders via the daily cron job. */}
+          <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
+            <div className="min-w-0">
+              <h4 className="text-sm font-medium">Recurring jobs</h4>
+              <p className="text-xs text-muted-foreground">
+                Waste collection, cleaning and servicing cycles — each due date creates a work order automatically.
+              </p>
             </div>
-            <div className="mt-3">
-              <Button variant="primary" onClick={applyWasteSchedule}>
-                Apply Schedule
-              </Button>
-              <Button variant="outline" onClick={() => setShowWasteModal(true)}>
-                Manual Schedule
+            <div className="flex shrink-0 gap-2">
+              {hasUiPermission('schedule.create') ? (
+                <Button variant="primary" size="sm" onClick={() => router.push('/maintenance/schedule/new?kind=waste')}>
+                  Waste collection
+                </Button>
+              ) : null}
+              <Button variant="outline" size="sm" onClick={() => router.push('/maintenance/schedule')}>
+                All schedules
               </Button>
             </div>
           </div>

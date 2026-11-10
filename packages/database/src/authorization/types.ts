@@ -82,12 +82,14 @@ export enum ResourceType {
   ADJUSTMENT = 'adjustment',
   STATEMENT = 'statement',
   RECEIPT = 'receipt',
+  REMITTANCE = 'remittance',
 
   // Operations (Phase 2 batch 4)
   MAINTENANCE = 'maintenance',
   WORK_ORDER = 'work_order',
   INSPECTION = 'inspection',
   SCHEDULE = 'schedule',
+  SERVICE_RATE = 'service_rate',
 
   // Marketing & sales (Phase 2 batch 5)
   LISTING = 'listing',

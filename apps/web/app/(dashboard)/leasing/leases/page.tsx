@@ -13,6 +13,7 @@ import {
   type CardMapper,
   type ColumnDef,
 } from '@workspace/ui/components/shared'
+import { Badge } from '@workspace/ui/components/badge'
 import { Button } from '@workspace/ui/components/button'
 import { toast } from '@workspace/ui/components/toast'
 import { formatDate } from '@/app/(dashboard)/_components/domain/format'
@@ -49,6 +50,23 @@ function unitSummary(l: LeaseRow): string {
   return l.units.length === 1 ? first : `${first} +${l.units.length - 1}`
 }
 
+/** Whole days until endsAt (negative = already past). Null for open leases. */
+function daysToEnd(l: LeaseRow, now: number): number | null {
+  if (!l.endsAt) return null
+  if (l.status !== 'ACTIVE' && l.status !== 'ENDING' && l.status !== 'SCHEDULED') return null
+  const end = new Date(l.endsAt).getTime()
+  if (Number.isNaN(end)) return null
+  return Math.ceil((end - now) / 86_400_000)
+}
+
+function endsSoonLabel(l: LeaseRow, now: number): string | null {
+  const days = daysToEnd(l, now)
+  if (days === null || days > 60) return null
+  if (days < 0) return 'Ended'
+  if (days === 0) return 'Ends today'
+  return `Ends in ${days}d`
+}
+
 export default function LeasesPage() {
   const router = useRouter()
   const { hasUiPermission } = useUiPermission()
@@ -58,6 +76,8 @@ export default function LeasesPage() {
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
+  // Fixed once per mount so expiry badges don't shift on re-render.
+  const [now] = useState(() => Date.now())
 
   useEffect(() => {
     let cancelled = false
@@ -124,11 +144,21 @@ export default function LeasesPage() {
     { header: 'Status', cell: (l) => <LeaseStatusBadge status={l.status} /> },
     {
       header: 'Term',
-      cell: (l) => (
-        <span className="text-xs text-muted-foreground">
-          {formatDate(l.startsAt)} → {l.endsAt ? formatDate(l.endsAt) : 'open'}
-        </span>
-      ),
+      cell: (l) => {
+        const soon = endsSoonLabel(l, now)
+        return (
+          <div className="flex flex-col gap-1">
+            <span className="text-xs text-muted-foreground">
+              {formatDate(l.startsAt)} → {l.endsAt ? formatDate(l.endsAt) : 'open'}
+            </span>
+            {soon ? (
+              <Badge variant={soon === 'Ended' ? 'error' : 'warning'} size="sm" shape="pill">
+                {soon}
+              </Badge>
+            ) : null}
+          </div>
+        )
+      },
     },
     ...(showBalance
       ? [
@@ -176,6 +206,7 @@ export default function LeasesPage() {
       { label: 'Tenant', value: primaryTenant(l) },
       { label: 'Units', value: unitSummary(l) },
       { label: 'Term', value: `${formatDate(l.startsAt)} → ${l.endsAt ? formatDate(l.endsAt) : 'open'}` },
+      ...(endsSoonLabel(l, now) ? [{ label: 'Expiry', value: endsSoonLabel(l, now)! }] : []),
       ...(showBalance && l.balance && Number(l.balance.open) > 0.009
         ? [
             {

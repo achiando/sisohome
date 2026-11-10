@@ -9,16 +9,17 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { Building2, Home, User } from 'lucide-react'
+import { Building2, Home, User, Banknote, CalendarDays, CalendarClock, PiggyBank, RefreshCw, PenLine, TriangleAlert } from 'lucide-react'
 
 import { Badge } from '@workspace/ui/components/badge'
 import { Button } from '@workspace/ui/components/button'
+import { Card, CardContent } from '@workspace/ui/components/card'
 import { PageLoader } from '@workspace/ui/components/loader'
 import { toast } from '@workspace/ui/components/toast'
 import { DetailTabs, type DetailTab } from '@/app/(dashboard)/_components/domain/detail-tabs'
 import { PageHeader } from '@/app/(dashboard)/_components/domain/page-header'
 import { ScopeDenied } from '@/app/(dashboard)/_components/domain/scope-denied'
-import { formatDate } from '@/app/(dashboard)/_components/domain/format'
+import { formatDate, formatMoney, formatRelativeDay } from '@/app/(dashboard)/_components/domain/format'
 import { SignedContractCard } from '@/app/(dashboard)/_components/domain/signed-contract-card'
 import { useUiPermission } from '@/components/shell/use-ui-permission'
 import { EntityDocumentsTab } from '../../_components/entity-documents-tab'
@@ -77,6 +78,8 @@ export default function LeaseDetailPage() {
 
   const [lease, setLease] = useState<LeaseDetail | null>(null)
   const [loading, setLoading] = useState(true)
+  // Fixed once per mount so the expiry countdown doesn't shift on re-render.
+  const [now] = useState(() => Date.now())
 
   const load = useCallback(() => {
     let cancelled = false
@@ -128,6 +131,53 @@ export default function LeaseDetailPage() {
       </div>
     ) : null
 
+  // ── derived money + expiry summary (pure UI projection of the lease row) ──
+  const rentByCurrency = new Map<string, number>()
+  const depositByCurrency = new Map<string, number>()
+  const depositMonths = lease.depositMonths !== null ? Number(lease.depositMonths) : null
+  for (const u of lease.units) {
+    const cur = u.currency ?? lease.currency
+    const rent = Number(u.monthlyRent)
+    rentByCurrency.set(cur, (rentByCurrency.get(cur) ?? 0) + (Number.isFinite(rent) ? rent : 0))
+    const dep =
+      u.depositAmount !== null
+        ? Number(u.depositAmount)
+        : depositMonths !== null && Number.isFinite(rent)
+          ? rent * depositMonths
+          : null
+    if (dep !== null && Number.isFinite(dep)) {
+      depositByCurrency.set(cur, (depositByCurrency.get(cur) ?? 0) + dep)
+    }
+  }
+  const daysToEnd = lease.endsAt
+    ? Math.ceil((new Date(lease.endsAt).getTime() - now) / 86_400_000)
+    : null
+  const showExpiryWarning =
+    daysToEnd !== null &&
+    !Number.isNaN(daysToEnd) &&
+    (lease.status === 'ACTIVE' || lease.status === 'ENDING' || lease.status === 'SCHEDULED') &&
+    daysToEnd <= 60
+
+  const summaryCard = (label: string, entries: [string, number][], fallback: string, suffix = '/mo') => (
+    <Card variant="outlined" size="sm">
+      <CardContent className="p-4">
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <Banknote className="size-3.5" aria-hidden="true" /> {label}
+        </p>
+        {entries.length === 0 ? (
+          <p className="mt-1 text-sm text-muted-foreground">{fallback}</p>
+        ) : (
+          entries.map(([cur, amount]) => (
+            <p key={cur} className="mt-1 text-lg font-semibold tabular-nums">
+              {formatMoney(amount, cur)}
+              {suffix ? <span className="ml-1 text-xs font-normal text-muted-foreground">{suffix}</span> : null}
+            </p>
+          ))
+        )}
+      </CardContent>
+    </Card>
+  )
+
   const overview: DetailTab = {
     id: 'overview',
     label: 'Overview',
@@ -140,15 +190,15 @@ export default function LeaseDetailPage() {
           {infoRow(<User size={18} />, 'Primary tenant', (lease.parties.find((p) => p.relationship === 'PRIMARY') ?? lease.parties[0])?.tenant.displayName)}
           {infoRow(<Home size={18} />, 'Tenure', lease.tenureType === 'LICENSE' ? 'Licence' : 'Lease')}
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {infoRow(<Home size={18} />, 'Start', formatDate(lease.startsAt))}
-          {infoRow(<Home size={18} />, 'End', lease.endsAt ? formatDate(lease.endsAt) : 'Month-to-month')}
-          {infoRow(<Home size={18} />, 'Billing', `${lease.billingFrequency.toLowerCase()} · ${lease.currency}`)}
-          {infoRow(<Home size={18} />, 'Payment due day', lease.paymentDueDay)}
-          {infoRow(<Home size={18} />, 'Deposit (months)', lease.depositMonths)}
-          {infoRow(<Home size={18} />, 'Notice (days)', lease.noticeDays)}
-          {infoRow(<Home size={18} />, 'Auto-renew', lease.autoRenew ? 'Yes' : 'No')}
-          {infoRow(<Home size={18} />, 'Signed', lease.signedAt ? formatDate(lease.signedAt) : null)}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {infoRow(<CalendarDays size={18} />, 'Start', formatDate(lease.startsAt))}
+          {infoRow(<CalendarDays size={18} />, 'End', lease.endsAt ? formatDate(lease.endsAt) : 'Month-to-month')}
+          {infoRow(<Banknote size={18} />, 'Billing', `${lease.billingFrequency.toLowerCase()} · ${lease.currency}`)}
+          {infoRow(<CalendarClock size={18} />, 'Payment due day', lease.paymentDueDay)}
+          {infoRow(<PiggyBank size={18} />, 'Deposit (months)', lease.depositMonths)}
+          {infoRow(<CalendarDays size={18} />, 'Notice (days)', lease.noticeDays)}
+          {infoRow(<RefreshCw size={18} />, 'Auto-renew', lease.autoRenew ? 'Yes' : 'No')}
+          {infoRow(<PenLine size={18} />, 'Signed', lease.signedAt ? formatDate(lease.signedAt) : null)}
         </div>
         {lease.renewalOf || lease.renewals.length > 0 ? (
           <div className="rounded-xl border border-border bg-card p-4 text-sm">
@@ -314,6 +364,44 @@ export default function LeaseDetailPage() {
           </>
         }
       />
+
+      {showExpiryWarning ? (
+        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <p>
+            {daysToEnd! < 0
+              ? `This lease ended ${formatRelativeDay(lease.endsAt)} — move-out or renewal may be due.`
+              : `This lease ${daysToEnd === 0 ? 'ends today' : `ends ${formatRelativeDay(lease.endsAt)}`} — start the renewal or move-out process.`}
+          </p>
+        </div>
+      ) : null}
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {summaryCard(
+          'Monthly rent',
+          [...rentByCurrency.entries()],
+          'No unit rent recorded',
+        )}
+        {summaryCard(
+          'Deposit',
+          [...depositByCurrency.entries()],
+          'No deposit recorded',
+          '',
+        )}
+        <Card variant="outlined" size="sm">
+          <CardContent className="p-4">
+            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <CalendarDays className="size-3.5" aria-hidden="true" /> Term
+            </p>
+            <p className="mt-1 text-lg font-semibold tabular-nums">
+              {lease.endsAt ? formatRelativeDay(lease.endsAt) : 'Month-to-month'}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {formatDate(lease.startsAt)} → {lease.endsAt ? formatDate(lease.endsAt) : 'open'}
+            </p>
+          </CardContent>
+        </Card>
+      </div>
 
       <DetailTabs
         tabs={[

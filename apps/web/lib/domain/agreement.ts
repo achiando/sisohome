@@ -22,7 +22,7 @@
  */
 
 import { Prisma } from '@workspace/database';
-import type { AgreementStatus } from '@workspace/database';
+import type { AgreementStatus, FeeBasis } from '@workspace/database';
 import { db } from '@/lib/auth';
 import { RouteError } from '@/lib/api-route';
 import { auditLog } from './audit';
@@ -49,6 +49,45 @@ function dateOrNull(v: unknown, field: string): Date | null {
 
 function isUniqueViolation(err: unknown): boolean {
   return typeof err === 'object' && err !== null && 'code' in err && (err as { code?: string }).code === 'P2002';
+}
+
+const FEE_BASES: FeeBasis[] = ['NONE', 'PERCENT_OF_RENT', 'FIXED_PER_UNIT', 'FIXED_PER_PROPERTY'];
+
+/**
+ * Management-fee triple: basis + value + currency. NONE clears the fee;
+ * a non-NONE basis requires a positive feeValue and a 3-letter currency.
+ */
+function parseFee(input: Raw): { feeBasis: FeeBasis; feeValue: Prisma.Decimal | null; feeCurrency: string | null } {
+  const basis = (str(input.feeBasis)?.toUpperCase() ?? 'NONE') as FeeBasis;
+  if (!FEE_BASES.includes(basis)) {
+    throw new RouteError(400, `feeBasis must be one of ${FEE_BASES.join(', ')}`);
+  }
+  const rawValue = input.feeValue;
+  const value =
+    rawValue === null || rawValue === undefined || rawValue === ''
+      ? null
+      : Number(rawValue);
+  if (value !== null && (!Number.isFinite(value) || value < 0)) {
+    throw new RouteError(400, 'feeValue must be a non-negative number');
+  }
+  if (basis === 'PERCENT_OF_RENT' && value !== null && value > 100) {
+    throw new RouteError(400, 'feeValue for PERCENT_OF_RENT must be between 0 and 100');
+  }
+  if (basis !== 'NONE' && (value === null || value <= 0)) {
+    throw new RouteError(400, 'feeValue is required for a non-NONE feeBasis');
+  }
+  const currency = str(input.feeCurrency)?.toUpperCase() ?? null;
+  if (currency !== null && currency.length !== 3) {
+    throw new RouteError(400, 'feeCurrency must be a 3-letter code');
+  }
+  if (basis !== 'NONE' && currency === null) {
+    throw new RouteError(400, 'feeCurrency is required for a non-NONE feeBasis');
+  }
+  return {
+    feeBasis: basis,
+    feeValue: value === null ? null : new Prisma.Decimal(value.toFixed(2)),
+    feeCurrency: basis === 'NONE' ? null : currency,
+  };
 }
 
 const AGREEMENT_INCLUDE = {
@@ -146,6 +185,8 @@ export async function createAgreement(actor: ScopeActor, input: Raw, opts: Creat
       ? (input.scope as Prisma.InputJsonValue)
       : undefined;
 
+  const { feeBasis, feeValue, feeCurrency } = parseFee(input);
+
   try {
     const agreement = await db.propertyManagementAgreement.create({
       data: {
@@ -157,6 +198,9 @@ export async function createAgreement(actor: ScopeActor, input: Raw, opts: Creat
         startsAt,
         endsAt,
         scope,
+        feeBasis,
+        feeValue,
+        feeCurrency,
       },
       include: AGREEMENT_INCLUDE,
     });
@@ -207,6 +251,12 @@ export async function updateAgreement(actor: ScopeActor, id: string, input: Raw)
       input.scope && typeof input.scope === 'object' && !Array.isArray(input.scope)
         ? (input.scope as Prisma.InputJsonValue)
         : Prisma.JsonNull;
+  }
+  if ('feeBasis' in input || 'feeValue' in input || 'feeCurrency' in input) {
+    const fee = parseFee(input);
+    data.feeBasis = fee.feeBasis;
+    data.feeValue = fee.feeValue;
+    data.feeCurrency = fee.feeCurrency;
   }
 
   const effStart = (data.startsAt as Date | undefined) ?? row.startsAt;

@@ -56,6 +56,9 @@ export function seedAgreementValues(initial?: AgreementFormValues | null): Agree
     startsAt: isoDay(initial?.startsAt) || isoDay(new Date()),
     endsAt: isoDay(initial?.endsAt),
     scope: str(initial?.scope ?? initial?.scopeNotes),
+    feeBasis: initial?.feeBasis ?? 'NONE',
+    feeValue: initial?.feeValue != null ? str(initial.feeValue) : '',
+    feeCurrency: initial?.feeCurrency ?? 'KES',
   }
 }
 
@@ -158,6 +161,40 @@ export function AgreementForm({
         ],
       },
       {
+        id: 'fees',
+        title: 'Management fee',
+        description: 'What the manager charges the owner — their revenue line per property.',
+        columns: 4,
+        fields: [
+          {
+            name: 'feeBasis',
+            label: 'Fee basis',
+            type: 'select',
+            colSpan: 2,
+            options: [
+              { value: 'NONE', label: 'No fee' },
+              { value: 'PERCENT_OF_RENT', label: '% of collected rent' },
+              { value: 'FIXED_PER_UNIT', label: 'Fixed per unit / month' },
+              { value: 'FIXED_PER_PROPERTY', label: 'Fixed per property / month' },
+            ],
+          },
+          {
+            name: 'feeValue',
+            label: 'Fee value',
+            type: 'number',
+            colSpan: 1,
+            helperText: 'Percent (0–100) or amount',
+          },
+          {
+            name: 'feeCurrency',
+            label: 'Currency',
+            type: 'text',
+            colSpan: 1,
+            helperText: 'e.g. KES',
+          },
+        ],
+      },
+      {
         id: 'scope',
         title: 'Scope notes',
         columns: 4,
@@ -243,6 +280,9 @@ export function toAgreementPayload(v: AgreementFormValues, isEdit: boolean): Rec
     startsAt: v.startsAt,
     endsAt: v.endsAt ? v.endsAt : null,
     scope: { notes: str(v.scope).trim() },
+    feeBasis: str(v.feeBasis) || 'NONE',
+    feeValue: str(v.feeValue).trim() || null,
+    feeCurrency: str(v.feeCurrency).trim().toUpperCase() || null,
   }
   if (!isEdit) {
     payload.propertyId = str(v.propertyIdManual).trim() || str(v.propertyId).trim()

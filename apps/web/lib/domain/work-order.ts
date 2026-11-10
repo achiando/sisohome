@@ -76,6 +76,7 @@ async function requireWorkOrderInScope(actor: ScopeActor, id: string) {
       ticketId: true,
       status: true,
       title: true,
+      billedAt: true,
     },
   });
   if (!row) throw new RouteError(404, 'Work order not found');
@@ -183,6 +184,7 @@ export async function createWorkOrder(actor: ScopeActor, raw: Raw) {
   }
 
   const estimatedCost = moneyOrNull(raw.estimatedCost, 'estimatedCost');
+  const chargeAmount = moneyOrNull(raw.chargeAmount, 'chargeAmount');
   const currency = str(raw.currency)?.toUpperCase() ?? 'KES';
   if (currency.length !== 3) throw new RouteError(400, 'currency must be a 3-letter code');
 
@@ -197,6 +199,8 @@ export async function createWorkOrder(actor: ScopeActor, raw: Raw) {
       priority: (pick(raw.priority, PRIORITY_VALUES, 'priority') ?? 'MEDIUM') as never,
       status: 'PENDING',
       estimatedCost: estimatedCost ?? undefined,
+      chargeAmount: chargeAmount ?? undefined,
+      billedAt: chargeAmount != null ? new Date() : null,
       currency,
       scheduledFor: dateOrNull(raw.scheduledFor, 'scheduledFor') ?? null,
     },
@@ -230,6 +234,13 @@ export async function updateWorkOrder(actor: ScopeActor, id: string, raw: Raw) {
   if ('scheduledFor' in raw) data.scheduledFor = dateOrNull(raw.scheduledFor, 'scheduledFor');
   if ('estimatedCost' in raw) data.estimatedCost = moneyOrNull(raw.estimatedCost, 'estimatedCost');
   if ('finalCost' in raw) data.finalCost = moneyOrNull(raw.finalCost, 'finalCost');
+  if ('chargeAmount' in raw) {
+    data.chargeAmount = moneyOrNull(raw.chargeAmount, 'chargeAmount');
+    // First time a client price is set, stamp billedAt; clearing the
+    // amount clears the stamp too.
+    if (data.chargeAmount && !existing.billedAt) data.billedAt = new Date();
+    if (data.chargeAmount === null) data.billedAt = null;
+  }
   if ('currency' in raw) {
     const currency = str(raw.currency)?.toUpperCase();
     if (!currency || currency.length !== 3) throw new RouteError(400, 'currency must be a 3-letter code');

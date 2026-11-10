@@ -14,6 +14,8 @@ import { RouteError } from '@/lib/api-route';
 
 import { generateMonthlyCharges } from './monthly';
 import { notifyOrgUsersOnce } from './notification';
+import { computeNextDue } from './maintenance-constants';
+import { auditLog } from './audit';
 import { propertyScopeWhere, type ScopeActor } from './property-scope';
 
 export type JobFilter = {
@@ -28,11 +30,12 @@ export type JobSummary = {
   properties: number;
   chargesCreated: number;
   chargesSkipped: number;
+  workOrdersCreated: number;
   notifications: number;
   errors: string[];
 };
 
-export const SCHEDULED_JOBS = ['generate-charges', 'lease-expiry'] as const;
+export const SCHEDULED_JOBS = ['generate-charges', 'lease-expiry', 'due-schedules'] as const;
 export type ScheduledJobName = (typeof SCHEDULED_JOBS)[number];
 
 /** Lease-expiry notification windows, in days before endsAt. */
@@ -67,6 +70,7 @@ function emptySummary(job: string): JobSummary {
     properties: 0,
     chargesCreated: 0,
     chargesSkipped: 0,
+    workOrdersCreated: 0,
     notifications: 0,
     errors: [],
   };
@@ -218,6 +222,149 @@ export async function runLeaseExpiryAlerts(filter: JobFilter = {}): Promise<JobS
 }
 
 /**
+ * Due recurring schedules → materialize a work order. Schedules whose
+ * `nextDueAt` has passed get one PENDING work order per run (earliest
+ * missed occurrence), then `nextDueAt` advances past `now` — catch-up
+ * never spams one WO per missed occurrence. Idempotent via a
+ * `due:<date>` marker in the description so re-runs don't double-create.
+ * Works for every ScheduleKind incl. waste-collection jobs booked as
+ * MAINTENANCE/OTHER — an MM company's assigned technician sees it through
+ * the normal work-order assignment arm.
+ */
+async function runDueSchedules(filter: JobFilter): Promise<JobSummary> {
+  const summary = emptySummary('due-schedules');
+  const now = new Date();
+  const orgIds = await targetOrgIds(filter);
+  summary.orgs = orgIds.length;
+
+  const OPEN_WO_STATUSES = ['PENDING', 'AUTHORIZED', 'SCHEDULED', 'IN_PROGRESS', 'ON_HOLD'] as const;
+
+  for (const orgId of orgIds) {
+    const actor = await systemActor(orgId);
+    if (!actor) continue;
+
+    const schedules = await db.recurringSchedule.findMany({
+      where: {
+        isActive: true,
+        nextDueAt: { lte: now },
+        property: {
+          portfolioOrganizationId: orgId,
+          status: { not: 'ARCHIVED' },
+        },
+        ...(filter.propertyId ? { propertyId: filter.propertyId } : {}),
+      },
+      select: {
+        id: true,
+        title: true,
+        kind: true,
+        frequency: true,
+        nextDueAt: true,
+        endDate: true,
+        propertyId: true,
+        unitId: true,
+        assigneeUserId: true,
+        property: { select: { id: true, name: true, portfolioOrganizationId: true } },
+      },
+    });
+
+    for (const schedule of schedules) {
+      try {
+        const due = schedule.nextDueAt;
+        if (!due) continue;
+        const dueKey = due.toISOString().slice(0, 10);
+        const portfolioOrgId = schedule.property.portfolioOrganizationId;
+        const marker = `schedule:${schedule.id} due:${dueKey}`;
+
+        // Idempotency: an open WO already carrying this occurrence's marker.
+        const existing = await db.workOrder.findFirst({
+          where: {
+            propertyId: schedule.propertyId,
+            unitId: schedule.unitId,
+            status: { in: [...OPEN_WO_STATUSES] },
+            description: { contains: marker },
+          },
+          select: { id: true },
+        });
+
+        if (!existing) {
+          const wo = await db.workOrder.create({
+            data: {
+              organizationId: portfolioOrgId,
+              propertyId: schedule.propertyId,
+              unitId: schedule.unitId,
+              title: schedule.title,
+              description: `Recurring ${schedule.kind.toLowerCase()} schedule — ${schedule.property.name}. [${marker}]`,
+              priority: 'MEDIUM',
+              status: 'PENDING',
+              scheduledFor: due,
+            },
+          });
+          summary.workOrdersCreated += 1;
+
+          // Carry the schedule's assignee onto the job when they're an
+          // active member of some org — cross-org MM assignments keep
+          // assigneeOrganizationId so the MM org can see the job.
+          if (schedule.assigneeUserId) {
+            const membership = await db.organizationMember.findFirst({
+              where: { userId: schedule.assigneeUserId, status: 'ACTIVE' },
+              select: { organizationId: true },
+            });
+            if (membership) {
+              await db.workOrderAssignment.create({
+                data: {
+                  organizationId: portfolioOrgId,
+                  workOrderId: wo.id,
+                  assigneeUserId: schedule.assigneeUserId,
+                  assigneeOrganizationId:
+                    membership.organizationId === portfolioOrgId ? null : membership.organizationId,
+                },
+              });
+            }
+          }
+
+          await auditLog(
+            actor,
+            'WORK_ORDER',
+            'work_order.create',
+            wo.id,
+            { propertyId: schedule.propertyId, source: 'recurring-schedule', scheduleId: schedule.id, due: dueKey },
+            portfolioOrgId,
+          );
+        }
+
+        // Advance past `now`; deactivate once endDate has passed.
+        let next = computeNextDue(due, schedule.frequency);
+        while (next <= now && (!schedule.endDate || next <= schedule.endDate)) {
+          next = computeNextDue(next, schedule.frequency);
+        }
+        const expired = Boolean(schedule.endDate && next > schedule.endDate);
+        await db.recurringSchedule.update({
+          where: { id: schedule.id },
+          data: { nextDueAt: expired ? schedule.endDate : next, isActive: expired ? false : true },
+        });
+
+        summary.notifications += await notifyOrgUsersOnce(
+          portfolioOrgId,
+          'work_order.list',
+          `schedule:${schedule.id}:${dueKey}`,
+          {
+            type: 'schedule.due',
+            title: `Scheduled work due — ${schedule.title}`,
+            body: `${schedule.property.name} · due ${dueKey}`,
+            link: '/maintenance/work-orders',
+            metadata: { scheduleId: schedule.id, workOrderId: existing?.id ?? null },
+          },
+        );
+        summary.properties += 1;
+      } catch (err) {
+        summary.errors.push(`schedule ${schedule.id}: ${errText(err)}`);
+      }
+    }
+  }
+  return summary;
+}
+
+/**
  * Entry point for the cron route: `job` is 'all' (default) or one of
  * SCHEDULED_JOBS. Filters pass through.
  */
@@ -236,6 +383,9 @@ export async function runScheduledJob(
   }
   if (name === 'all' || name === 'lease-expiry') {
     results.push(await runLeaseExpiryAlerts(filter));
+  }
+  if (name === 'all' || name === 'due-schedules') {
+    results.push(await runDueSchedules(filter));
   }
   return { job: name, ranAt: new Date().toISOString(), results };
 }

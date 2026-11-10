@@ -49,6 +49,8 @@ export function seedListingValues(
     priceOnRequest: init?.priceOnRequest === true,
     commissionRate: str(init?.commissionRate),
     commissionBasis: str(init?.commissionBasis) || 'PERCENT',
+    viewFee: str(init?.viewFee),
+    marketingFeePercent: str(init?.marketingFeePercent),
     sourceChannel: str(init?.sourceChannel) || (shared ? 'MARKETING_AGENT' : 'DIRECT'),
     contactPhone: str(init?.contactPhone),
     contactEmail: str(init?.contactEmail),
@@ -72,6 +74,15 @@ export function validateListing(v: ListingFormValues): Record<string, string> {
       errs.commissionRate = 'Rate must be between 0 and 100'
     }
   }
+  if (str(v.viewFee).trim() && !(Number(str(v.viewFee)) >= 0)) {
+    errs.viewFee = 'View fee must be a positive number'
+  }
+  if (str(v.marketingFeePercent).trim()) {
+    const pct = Number(str(v.marketingFeePercent))
+    if (!Number.isFinite(pct) || pct < 0 || pct > 100) {
+      errs.marketingFeePercent = 'Fee must be between 0 and 100'
+    }
+  }
   return errs
 }
 
@@ -93,6 +104,8 @@ export function listingPayload(v: ListingFormValues): Record<string, unknown> {
     priceOnRequest: v.priceOnRequest === true,
     commissionRate: str(v.commissionRate).trim() ? Number(str(v.commissionRate)) : null,
     commissionBasis: str(v.commissionBasis),
+    viewFee: str(v.viewFee).trim() ? Number(str(v.viewFee)) : null,
+    marketingFeePercent: str(v.marketingFeePercent).trim() ? Number(str(v.marketingFeePercent)) : null,
     sourceChannel: str(v.sourceChannel),
     contactPhone: str(v.contactPhone) || null,
     contactEmail: str(v.contactEmail) || null,
@@ -245,6 +258,22 @@ export function ListingForm({
           type: 'number',
           colSpan: 1,
           disabled: contentOnly,
+        },
+        {
+          name: 'viewFee',
+          label: 'Marketing view fee',
+          type: 'number',
+          colSpan: 1,
+          disabled: contentOnly,
+          helperText: 'Flat fee the marketer charges for this listing.',
+        },
+        {
+          name: 'marketingFeePercent',
+          label: 'Placement fee %',
+          type: 'number',
+          colSpan: 1,
+          disabled: contentOnly,
+          helperText: '% of agreed rent owed on a successful placement.',
         },
         {
           name: 'contactPhone',

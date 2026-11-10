@@ -6,16 +6,23 @@
  * plus a "Generate month" action (POST /api/charges/generate) that creates
  * one month's rent from active leases + utility bills from unit schedules.
  * Idempotent server-side — regenerating a month is a no-op for existing rows.
+ *
+ * UI pass (no schema/API change): months sorted newest-first, collection-rate
+ * summary, outstanding (billed − collected) columns, totals footer, CSV
+ * export of the same authorized rows, and an empty state.
  */
 
-import { useCallback, useEffect, useState } from 'react'
-import { CalendarPlus } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { CalendarPlus, Download } from 'lucide-react'
 import { toast } from '@workspace/ui/components/toast'
 
+import { Badge } from '@workspace/ui/components/badge'
 import { Button } from '@workspace/ui/components/button'
 import { Card, CardContent } from '@workspace/ui/components/card'
 import { PageLoader } from '@workspace/ui/components/loader'
 import { useUiPermission } from '@/components/shell/use-ui-permission'
+import { downloadCsv } from '@/lib/csv'
+import { formatMoney } from '@/app/(dashboard)/_components/domain/format'
 
 type MonthRow = {
   month: string
@@ -23,16 +30,18 @@ type MonthRow = {
   utilities: { billed: string; paid: string; status: string }
 }
 
-const STATUS_TONE: Record<string, string> = {
-  PAID: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
-  PARTIAL: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
-  PENDING: 'bg-blue-500/15 text-blue-700 dark:text-blue-300',
-  NONE: 'bg-muted text-muted-foreground',
+const STATUS_VARIANT: Record<string, 'success' | 'warning' | 'info' | 'neutral'> = {
+  PAID: 'success',
+  PARTIAL: 'warning',
+  PENDING: 'info',
+  NONE: 'neutral',
 }
 
-function money(amount: string, currency: string) {
-  const n = Number(amount)
-  return `${currency} ${n.toLocaleString()}`
+const STATUS_LABEL: Record<string, string> = {
+  PAID: 'Paid',
+  PARTIAL: 'Partial',
+  PENDING: 'Pending',
+  NONE: 'No charges',
 }
 
 function monthLabel(m: string) {
@@ -49,6 +58,18 @@ function monthsAgo(n: number): string {
 
 function thisMonth(): string {
   return new Date().toISOString().slice(0, 7)
+}
+
+function outstanding(billed: string, paid: string): number {
+  return Math.max(0, Number(billed) - Number(paid))
+}
+
+function StatusBadge({ status }: { status: string }) {
+  return (
+    <Badge variant={STATUS_VARIANT[status] ?? 'neutral'} size="sm" shape="pill">
+      {STATUS_LABEL[status] ?? status}
+    </Badge>
+  )
 }
 
 export function PropertyReportTab({
@@ -119,6 +140,44 @@ export function PropertyReportTab({
     }
   }, [propertyId, load])
 
+  const sorted = useMemo(
+    () => [...(rows ?? [])].sort((a, b) => b.month.localeCompare(a.month)),
+    [rows],
+  )
+
+  const cur = currency ?? 'KES'
+  const totals = sorted.reduce(
+    (acc, m) => ({
+      rentBilled: acc.rentBilled + Number(m.rent.billed),
+      rentPaid: acc.rentPaid + Number(m.rent.paid),
+      utilBilled: acc.utilBilled + Number(m.utilities.billed),
+      utilPaid: acc.utilPaid + Number(m.utilities.paid),
+    }),
+    { rentBilled: 0, rentPaid: 0, utilBilled: 0, utilPaid: 0 },
+  )
+  const billedAll = totals.rentBilled + totals.utilBilled
+  const paidAll = totals.rentPaid + totals.utilPaid
+  const collectionRate = billedAll > 0 ? Math.round((paidAll / billedAll) * 100) : null
+
+  const exportCsv = useCallback(() => {
+    downloadCsv(
+      `property-report-${propertyId.slice(0, 8)}`,
+      [
+        { header: 'Month', value: (m: MonthRow) => monthLabel(m.month) },
+        { header: 'Rent billed', value: (m) => m.rent.billed },
+        { header: 'Rent collected', value: (m) => m.rent.paid },
+        { header: 'Rent outstanding', value: (m) => outstanding(m.rent.billed, m.rent.paid).toFixed(2) },
+        { header: 'Rent status', value: (m) => m.rent.status },
+        { header: 'Utilities billed', value: (m) => m.utilities.billed },
+        { header: 'Utilities collected', value: (m) => m.utilities.paid },
+        { header: 'Utilities outstanding', value: (m) => outstanding(m.utilities.billed, m.utilities.paid).toFixed(2) },
+        { header: 'Utilities status', value: (m) => m.utilities.status },
+      ],
+      sorted,
+    )
+    toast.success('Report exported as CSV')
+  }, [sorted, propertyId])
+
   if (!canRead) {
     return (
       <p className="rounded-2xl border border-dashed border-border bg-card p-6 text-center text-sm text-muted-foreground shadow-xs">
@@ -135,83 +194,116 @@ export function PropertyReportTab({
   }
   if (rows === null) return <PageLoader title="Loading report…" description="" />
 
-  const cur = currency ?? 'KES'
-  const totals = rows.reduce(
-    (acc, m) => ({
-      rentBilled: acc.rentBilled + Number(m.rent.billed),
-      rentPaid: acc.rentPaid + Number(m.rent.paid),
-      utilBilled: acc.utilBilled + Number(m.utilities.billed),
-      utilPaid: acc.utilPaid + Number(m.utilities.paid),
-    }),
-    { rentBilled: 0, rentPaid: 0, utilBilled: 0, utilPaid: 0 },
-  )
-
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
-          Billed vs collected, last {rows.length} months (cash basis)
+          Billed vs collected, last {sorted.length} months (cash basis)
+          {collectionRate !== null ? ` · ${collectionRate}% collected overall` : ''}
         </p>
-        {canCreate ? (
-          <Button size="sm" disabled={generating} onClick={generateMonth}>
-            <CalendarPlus className="size-4" aria-hidden="true" />
-            {generating ? 'Generating…' : 'Generate this month'}
-          </Button>
-        ) : null}
+        <div className="flex items-center gap-2">
+          {sorted.length > 0 ? (
+            <Button variant="outline" size="sm" onClick={exportCsv}>
+              <Download className="size-4" aria-hidden="true" />
+              Export CSV
+            </Button>
+          ) : null}
+          {canCreate ? (
+            <Button size="sm" disabled={generating} onClick={generateMonth}>
+              <CalendarPlus className="size-4" aria-hidden="true" />
+              {generating ? 'Generating…' : 'Generate this month'}
+            </Button>
+          ) : null}
+        </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {[
           { label: 'Rent billed', value: totals.rentBilled },
           { label: 'Rent collected', value: totals.rentPaid },
           { label: 'Utilities billed', value: totals.utilBilled },
           { label: 'Utilities collected', value: totals.utilPaid },
+          {
+            label: 'Total outstanding',
+            value: billedAll - paidAll,
+            tone: billedAll - paidAll > 0 ? 'text-amber-700 dark:text-amber-300' : undefined,
+          },
         ].map((t) => (
           <Card key={t.label} variant="outlined" size="sm">
             <CardContent className="p-4">
               <p className="text-xs text-muted-foreground">{t.label}</p>
-              <p className="text-lg font-semibold tabular-nums">{money(t.value.toFixed(2), cur)}</p>
+              <p className={`text-lg font-semibold tabular-nums ${t.tone ?? ''}`}>{formatMoney(t.value, cur)}</p>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-xs">
-        <table className="w-full min-w-[720px] text-sm">
-          <thead>
-            <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
-              <th className="px-4 py-2 font-medium">Month</th>
-              <th className="px-4 py-2 font-medium">Rent billed</th>
-              <th className="px-4 py-2 font-medium">Rent paid</th>
-              <th className="px-4 py-2 font-medium">Rent status</th>
-              <th className="px-4 py-2 font-medium">Utilities billed</th>
-              <th className="px-4 py-2 font-medium">Utilities paid</th>
-              <th className="px-4 py-2 font-medium">Utilities status</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {rows.map((m) => (
-              <tr key={m.month}>
-                <td className="px-4 py-2 font-medium">{monthLabel(m.month)}</td>
-                <td className="px-4 py-2 tabular-nums">{money(m.rent.billed, cur)}</td>
-                <td className="px-4 py-2 tabular-nums">{money(m.rent.paid, cur)}</td>
-                <td className="px-4 py-2">
-                  <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_TONE[m.rent.status] ?? STATUS_TONE.NONE}`}>
-                    {m.rent.status}
-                  </span>
-                </td>
-                <td className="px-4 py-2 tabular-nums">{money(m.utilities.billed, cur)}</td>
-                <td className="px-4 py-2 tabular-nums">{money(m.utilities.paid, cur)}</td>
-                <td className="px-4 py-2">
-                  <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_TONE[m.utilities.status] ?? STATUS_TONE.NONE}`}>
-                    {m.utilities.status}
-                  </span>
-                </td>
+      {sorted.length === 0 ? (
+        <Card variant="outlined" size="sm">
+          <CardContent className="p-8 text-center">
+            <p className="text-sm font-medium">No billing activity yet</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {canCreate
+                ? 'Generate this month to post rent and utility charges, then the report fills in.'
+                : 'Charges appear here once billing runs for this property.'}
+            </p>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-xs">
+          <table className="w-full min-w-[860px] text-sm">
+            <thead>
+              <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
+                <th className="px-4 py-2 font-medium">Month</th>
+                <th className="px-4 py-2 text-right font-medium">Rent billed</th>
+                <th className="px-4 py-2 text-right font-medium">Rent collected</th>
+                <th className="px-4 py-2 text-right font-medium">Rent due</th>
+                <th className="px-4 py-2 font-medium">Rent status</th>
+                <th className="px-4 py-2 text-right font-medium">Utilities billed</th>
+                <th className="px-4 py-2 text-right font-medium">Utilities collected</th>
+                <th className="px-4 py-2 text-right font-medium">Utilities due</th>
+                <th className="px-4 py-2 font-medium">Utilities status</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {sorted.map((m) => {
+                const rentDue = outstanding(m.rent.billed, m.rent.paid)
+                const utilDue = outstanding(m.utilities.billed, m.utilities.paid)
+                return (
+                  <tr key={m.month} className="hover:bg-muted/40">
+                    <td className="px-4 py-2 font-medium">{monthLabel(m.month)}</td>
+                    <td className="px-4 py-2 text-right tabular-nums">{formatMoney(m.rent.billed, cur)}</td>
+                    <td className="px-4 py-2 text-right tabular-nums">{formatMoney(m.rent.paid, cur)}</td>
+                    <td className={`px-4 py-2 text-right tabular-nums ${rentDue > 0 ? 'font-medium text-amber-700 dark:text-amber-300' : 'text-muted-foreground'}`}>
+                      {formatMoney(rentDue, cur)}
+                    </td>
+                    <td className="px-4 py-2"><StatusBadge status={m.rent.status} /></td>
+                    <td className="px-4 py-2 text-right tabular-nums">{formatMoney(m.utilities.billed, cur)}</td>
+                    <td className="px-4 py-2 text-right tabular-nums">{formatMoney(m.utilities.paid, cur)}</td>
+                    <td className={`px-4 py-2 text-right tabular-nums ${utilDue > 0 ? 'font-medium text-amber-700 dark:text-amber-300' : 'text-muted-foreground'}`}>
+                      {formatMoney(utilDue, cur)}
+                    </td>
+                    <td className="px-4 py-2"><StatusBadge status={m.utilities.status} /></td>
+                  </tr>
+                )
+              })}
+            </tbody>
+            <tfoot>
+              <tr className="border-t border-border font-medium">
+                <td className="px-4 py-2">Total ({sorted.length} months)</td>
+                <td className="px-4 py-2 text-right tabular-nums">{formatMoney(totals.rentBilled, cur)}</td>
+                <td className="px-4 py-2 text-right tabular-nums">{formatMoney(totals.rentPaid, cur)}</td>
+                <td className="px-4 py-2 text-right tabular-nums">{formatMoney(totals.rentBilled - totals.rentPaid, cur)}</td>
+                <td className="px-4 py-2" />
+                <td className="px-4 py-2 text-right tabular-nums">{formatMoney(totals.utilBilled, cur)}</td>
+                <td className="px-4 py-2 text-right tabular-nums">{formatMoney(totals.utilPaid, cur)}</td>
+                <td className="px-4 py-2 text-right tabular-nums">{formatMoney(totals.utilBilled - totals.utilPaid, cur)}</td>
+                <td className="px-4 py-2" />
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      )}
     </div>
   )
 }

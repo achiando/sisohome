@@ -292,6 +292,12 @@ const ADJUSTMENT_KEYS = [
 
 const STATEMENT_KEYS = ["statement.read"] as const;
 const RECEIPT_KEYS = ["receipt.issue"] as const;
+const REMITTANCE_KEYS = [
+  "remittance.create",
+  "remittance.read",
+  "remittance.list",
+  "remittance.update",
+] as const;
 
 /**
  * Every applications/ledger key — part of each kind's identical `owner` set.
@@ -305,6 +311,7 @@ const OWNER_LEDGER_KEYS = [
   ...ADJUSTMENT_KEYS,
   ...STATEMENT_KEYS,
   ...RECEIPT_KEYS,
+  ...REMITTANCE_KEYS,
 ];
 
 // ── Phase 2, batch 4: operations (research-property-1 §1.4, §2) ────────────
@@ -339,11 +346,20 @@ const SCHEDULE_KEYS = [
   "schedule.update",
 ] as const;
 
+/** Service rate card — what a service org charges its clients. */
+const SERVICE_RATE_KEYS = [
+  "service_rate.create",
+  "service_rate.read",
+  "service_rate.list",
+  "service_rate.update",
+] as const;
+
 const OWNER_OPS_KEYS = [
   ...MAINTENANCE_KEYS,
   ...WORK_ORDER_KEYS,
   ...INSPECTION_KEYS,
   ...SCHEDULE_KEYS,
+  ...SERVICE_RATE_KEYS,
 ];
 
 // ── Phase 2, batch 5: marketing & sales (research-property-4, §2 matrix) ───
@@ -410,10 +426,12 @@ const PAYMENT_READ = ["payment.read", "payment.list"] as const;
 const EXPENSE_READ = ["expense.read", "expense.list"] as const;
 const ADJUSTMENT_READ = ["adjustment.read", "adjustment.list"] as const;
 const STATEMENT_READ = ["statement.read"] as const;
+const REMITTANCE_READ = ["remittance.read", "remittance.list"] as const;
 const MAINTENANCE_READ = ["maintenance.read", "maintenance.list"] as const;
 const WORK_ORDER_READ = ["work_order.read", "work_order.list"] as const;
 const INSPECTION_READ = ["inspection.read", "inspection.list"] as const;
 const SCHEDULE_READ = ["schedule.read", "schedule.list"] as const;
+const SERVICE_RATE_READ = ["service_rate.read", "service_rate.list"] as const;
 const LISTING_READ = ["listing.read", "listing.list"] as const;
 const LEAD_READ = ["lead.read", "lead.list"] as const;
 const VIEWING_READ = ["viewing.read", "viewing.list"] as const;
@@ -539,6 +557,7 @@ export const KIND_TEMPLATE_ROLES: Record<OrganizationKindValue, KindTemplateRole
         ...WORK_ORDER_EDIT,
         ...INSPECTION_KEYS,
         ...SCHEDULE_KEYS,
+        ...SERVICE_RATE_KEYS,
         ...LISTING_EDIT,
         ...LEAD_EDIT,
         ...VIEWING_KEYS,
@@ -561,8 +580,10 @@ export const KIND_TEMPLATE_ROLES: Record<OrganizationKindValue, KindTemplateRole
         ...CHARGE_READ,
         ...PAYMENT_READ,
         ...STATEMENT_READ,
+        ...REMITTANCE_READ,
         ...MAINTENANCE_READ,
         ...WORK_ORDER_READ,
+        ...SERVICE_RATE_READ,
         ...LISTING_READ,
         ...OFFER_READ,
       ],
@@ -595,10 +616,12 @@ export const KIND_TEMPLATE_ROLES: Record<OrganizationKindValue, KindTemplateRole
         ...EXPENSE_READ,
         ...ADJUSTMENT_READ,
         ...STATEMENT_READ,
+        ...REMITTANCE_READ,
         ...MAINTENANCE_READ,
         ...WORK_ORDER_READ,
         ...INSPECTION_READ,
         ...SCHEDULE_READ,
+        ...SERVICE_RATE_READ,
         ...LISTING_READ,
         ...LEAD_READ,
         ...VIEWING_READ,
@@ -636,11 +659,13 @@ export const KIND_TEMPLATE_ROLES: Record<OrganizationKindValue, KindTemplateRole
         "expense.create",
         ...ADJUSTMENT_READ,
         ...STATEMENT_READ,
+        ...REMITTANCE_READ,
         ...RECEIPT_KEYS,
         ...MAINTENANCE_KEYS,
         ...WORK_ORDER_EDIT,
         ...INSPECTION_KEYS,
         ...SCHEDULE_KEYS,
+        ...SERVICE_RATE_KEYS,
         ...LISTING_OPS,
         ...LEAD_OPS,
         ...VIEWING_KEYS,
@@ -675,6 +700,7 @@ export const KIND_TEMPLATE_ROLES: Record<OrganizationKindValue, KindTemplateRole
         "adjustment.read",
         "adjustment.list",
         ...STATEMENT_READ,
+        ...REMITTANCE_KEYS,
         ...RECEIPT_KEYS,
       ],
     },
@@ -704,6 +730,7 @@ export const KIND_TEMPLATE_ROLES: Record<OrganizationKindValue, KindTemplateRole
         "adjustment.read",
         "adjustment.approve",
         ...STATEMENT_READ,
+        ...REMITTANCE_READ,
       ],
     },
     {
@@ -770,6 +797,7 @@ export const KIND_TEMPLATE_ROLES: Record<OrganizationKindValue, KindTemplateRole
         ...WORK_ORDER_EDIT,
         ...INSPECTION_READ,
         ...SCHEDULE_KEYS,
+        ...SERVICE_RATE_KEYS,
         ...LISTING_READ,
       ],
     },
@@ -806,6 +834,7 @@ export const KIND_TEMPLATE_ROLES: Record<OrganizationKindValue, KindTemplateRole
         ...CHARGE_READ,
         ...PAYMENT_READ,
         ...STATEMENT_READ,
+        ...REMITTANCE_READ,
         ...EXPENSE_READ,
         ...MAINTENANCE_READ,
         ...WORK_ORDER_READ,
@@ -833,6 +862,7 @@ export const KIND_TEMPLATE_ROLES: Record<OrganizationKindValue, KindTemplateRole
         ...WORK_ORDER_READ,
         ...INSPECTION_READ,
         ...SCHEDULE_READ,
+        ...SERVICE_RATE_READ,
       ],
     },
     {
@@ -859,6 +889,7 @@ export const KIND_TEMPLATE_ROLES: Record<OrganizationKindValue, KindTemplateRole
         ...WORK_ORDER_KEYS,
         ...INSPECTION_KEYS,
         ...SCHEDULE_KEYS,
+        ...SERVICE_RATE_KEYS,
       ],
     },
     {
@@ -887,6 +918,7 @@ export const KIND_TEMPLATE_ROLES: Record<OrganizationKindValue, KindTemplateRole
         ...MAINTENANCE_READ,
         ...WORK_ORDER_READ,
         ...INSPECTION_READ,
+        ...SERVICE_RATE_READ,
       ],
     },
   ],

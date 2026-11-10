@@ -3,7 +3,7 @@
 /** /maintenance/schedule/new — recurring job via shared form. */
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 
 import { Button } from '@workspace/ui/components/button'
 import { toast } from '@workspace/ui/components/toast'
@@ -15,8 +15,21 @@ import { ScheduleFormPanel } from '../../_components/schedule-form-panel'
 
 export default function NewSchedulePage() {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const { hasUiPermission } = useUiPermission()
   const [saving, setSaving] = useState(false)
+
+  // ?kind=waste (or ?preset=waste) pre-fills a weekly waste-collection job.
+  // No WASTE enum exists — kind stays MAINTENANCE; the title carries intent
+  // and generated work orders inherit it.
+  const wastePreset =
+    searchParams.get('kind') === 'waste' || searchParams.get('preset') === 'waste'
+      ? {
+          title: 'Waste collection',
+          kind: 'MAINTENANCE',
+          frequency: 'WEEKLY',
+        }
+      : null
 
   if (!hasUiPermission('schedule.create')) {
     return (
@@ -59,10 +72,19 @@ export default function NewSchedulePage() {
           ← Schedules
         </Button>
       </div>
-      <PageHeader title="New recurring schedule" description="The next due date is computed from the frequency and start date." />
+      <PageHeader
+        title={wastePreset ? 'New waste collection schedule' : 'New recurring schedule'}
+        description={
+          wastePreset
+            ? 'Weekly waste collection — each due date creates a work order for your team or contractor.'
+            : 'The next due date is computed from the frequency and start date.'
+        }
+      />
       <div className="rounded-2xl border border-border bg-card p-4 shadow-xs sm:p-6">
         <ScheduleFormPanel
+          key={wastePreset ? 'waste' : 'blank'}
           mode="create"
+          initialValues={wastePreset}
           saving={saving}
           onSubmit={handleSubmit}
           onCancel={() => router.push('/maintenance/schedule')}

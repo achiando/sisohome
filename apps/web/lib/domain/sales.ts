@@ -156,6 +156,8 @@ const LISTING_BASE_SELECT = {
   priceOnRequest: true,
   commissionRate: true,
   commissionBasis: true,
+  viewFee: true,
+  marketingFeePercent: true,
   sourceChannel: true,
   publishedAt: true,
   expiresAt: true,
@@ -232,6 +234,8 @@ function shapeListing(
     priceOnRequest: row.priceOnRequest,
     commissionRate: price(row.commissionRate),
     commissionBasis: row.commissionBasis,
+    viewFee: price(row.viewFee),
+    marketingFeePercent: price(row.marketingFeePercent),
     sourceChannel: row.sourceChannel,
     publishedAt: row.publishedAt ? row.publishedAt.toISOString() : null,
     expiresAt: row.expiresAt ? row.expiresAt.toISOString() : null,
@@ -383,6 +387,8 @@ const LISTING_OWNER_FIELDS = [
   'priceOnRequest',
   'commissionRate',
   'commissionBasis',
+  'viewFee',
+  'marketingFeePercent',
   'sourceChannel',
   'expiresAt',
   'marketingOrganizationId',
@@ -412,6 +418,12 @@ export async function createListing(actor: ScopeActor, raw: unknown) {
   if (commissionRate !== null && (commissionRate < 0 || commissionRate > 100)) {
     throw new RouteError(400, 'commissionRate must be between 0 and 100');
   }
+  const viewFee = numOrNull(body.viewFee, 'viewFee');
+  if (viewFee !== null && viewFee < 0) throw new RouteError(400, 'viewFee must not be negative');
+  const marketingFeePercent = numOrNull(body.marketingFeePercent, 'marketingFeePercent');
+  if (marketingFeePercent !== null && (marketingFeePercent < 0 || marketingFeePercent > 100)) {
+    throw new RouteError(400, 'marketingFeePercent must be between 0 and 100');
+  }
 
   const data: Prisma.ListingCreateInput = {
     organization: { connect: { id: property.portfolioOrganizationId } },
@@ -428,6 +440,8 @@ export async function createListing(actor: ScopeActor, raw: unknown) {
     priceOnRequest: body.priceOnRequest === true,
     commissionRate,
     commissionBasis: oneOf(body.commissionBasis, ['PERCENT', 'FIXED'] as const, 'commissionBasis', 'PERCENT'),
+    viewFee,
+    marketingFeePercent,
     sourceChannel: oneOf(body.sourceChannel, ['DIRECT', 'MARKETING_AGENT', 'IMPORT'] as const, 'sourceChannel', 'DIRECT'),
     listedByUserId: actor.userId,
     contactPhone: str(body.contactPhone),
@@ -533,6 +547,18 @@ export async function updateListing(actor: ScopeActor, id: string, raw: unknown)
   }
   if (Object.prototype.hasOwnProperty.call(body, 'commissionBasis')) {
     data.commissionBasis = oneOf(body.commissionBasis, ['PERCENT', 'FIXED'] as const, 'commissionBasis');
+  }
+  if (Object.prototype.hasOwnProperty.call(body, 'viewFee')) {
+    const fee = numOrNull(body.viewFee, 'viewFee');
+    if (fee !== null && fee < 0) throw new RouteError(400, 'viewFee must not be negative');
+    data.viewFee = fee;
+  }
+  if (Object.prototype.hasOwnProperty.call(body, 'marketingFeePercent')) {
+    const pct = numOrNull(body.marketingFeePercent, 'marketingFeePercent');
+    if (pct !== null && (pct < 0 || pct > 100)) {
+      throw new RouteError(400, 'marketingFeePercent must be between 0 and 100');
+    }
+    data.marketingFeePercent = pct;
   }
   if (Object.prototype.hasOwnProperty.call(body, 'sourceChannel')) {
     data.sourceChannel = oneOf(body.sourceChannel, ['DIRECT', 'MARKETING_AGENT', 'IMPORT'] as const, 'sourceChannel');

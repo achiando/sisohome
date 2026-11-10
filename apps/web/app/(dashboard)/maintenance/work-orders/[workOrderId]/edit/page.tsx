@@ -25,6 +25,7 @@ type WorkOrderDetail = {
   priority: string
   scheduledFor: string | null
   estimatedCost: string | number | null
+  chargeAmount?: string | number | null
   currency: string
 }
 

@@ -37,6 +37,7 @@ export interface WorkOrderFormProps {
     priority?: string
     scheduledFor?: string | null
     estimatedCost?: string | number | null
+    chargeAmount?: string | number | null
     currency?: string
   } | null
   saving?: boolean
@@ -64,6 +65,7 @@ export function seedWorkOrderValues(init?: WorkOrderFormProps['initialValues']):
     priority: init?.priority ?? 'MEDIUM',
     scheduledFor: dateOnly(init?.scheduledFor),
     estimatedCost: init?.estimatedCost === null || init?.estimatedCost === undefined ? '' : String(init.estimatedCost),
+    chargeAmount: init?.chargeAmount === null || init?.chargeAmount === undefined ? '' : String(init.chargeAmount),
     currency: init?.currency ?? 'KES',
   }
 }
@@ -75,6 +77,10 @@ function validateWorkOrder(v: WorkOrderFormValues): Record<string, string> {
   const cost = str(v.estimatedCost).trim()
   if (cost && !(Number.isFinite(Number(cost)) && Number(cost) >= 0)) {
     errs.estimatedCost = 'Estimate must be a non-negative number'
+  }
+  const charge = str(v.chargeAmount).trim()
+  if (charge && !(Number.isFinite(Number(charge)) && Number(charge) >= 0)) {
+    errs.chargeAmount = 'Client charge must be a non-negative number'
   }
   return errs
 }
@@ -202,6 +208,14 @@ export function WorkOrderForm({
           colSpan: 1,
           placeholder: '0.00',
           helperText: 'Pre-authorization estimate.',
+        },
+        {
+          name: 'chargeAmount',
+          label: 'Client charge',
+          type: 'number',
+          colSpan: 1,
+          placeholder: '0.00',
+          helperText: 'What the client org pays — your revenue on this job.',
         },
         {
           name: 'description',

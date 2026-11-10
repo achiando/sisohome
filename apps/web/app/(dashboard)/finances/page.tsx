@@ -16,6 +16,7 @@ import { ChargesTab } from './_components/charges-tab'
 import { PaymentsTab } from './_components/payments-tab'
 import { ReceiptsTab } from './_components/receipts-tab'
 import { AdjustmentsTab } from './_components/adjustments-tab'
+import { ExpensesTab } from './_components/expenses-tab'
 
 export default function FinancesPage() {
   const { hasUiPermission } = useUiPermission()
@@ -42,6 +43,7 @@ propertyId={selectedPropertyId ?? null}
 { id: 'payments', label: 'Payments', content: <PaymentsTab /> },
           { id: 'receipts', label: 'Receipts', content: <ReceiptsTab /> },
           { id: 'adjustments', label: 'Adjustments', content: <AdjustmentsTab /> },
+          { id: 'expenses', label: 'Expenses', content: <ExpensesTab /> },
         ]}
       />
     </div>
