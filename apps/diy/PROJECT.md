@@ -558,9 +558,9 @@ Allow the customer to remove individual products.
 Allow the customer to continue browsing.
 Allow the customer to send the complete quote to WhatsApp.
 
-Do not create an order.
+Do not create an order or checkout.
 
-Do not create a backend quote record.
+Quote submissions may be saved as a backend quote record (`DiyQuoteOrder`) for follow-up before WhatsApp opens — see plan-diy-quote-lead-capture.md rev.2. Do not invent prices or stock.
 
 17. PROJECT PAGE STRUCTURE
 
@@ -926,7 +926,6 @@ And potentially an explicit product/project relationship if the existing Prisma 
 Do NOT create:
 
 DiyCustomer
-DiyQuote
 DiyOrder
 DiyPayment
 DiyCheckout
@@ -935,6 +934,8 @@ DiyReview
 DiyTestimonial
 
 unless a future requirement explicitly calls for them.
+
+**Allowed:** `DiyQuoteOrder` (quote-lead follow-up; plan rev.2 — not ecommerce checkout).
 
 31. PRODUCT ↔ PROJECT RELATIONSHIP IMPLEMENTATION
 

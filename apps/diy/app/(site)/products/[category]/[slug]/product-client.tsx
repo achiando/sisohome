@@ -19,6 +19,7 @@ import { formatKsh } from "@/lib/money"
 import { parseSpecifications } from "@/lib/specifications"
 import { ProductCard } from "@/components/product-card"
 import { ProjectCard } from "@/components/project-card"
+import { ShopMaps } from "@/components/shop-maps"
 
 interface ProductClientProps {
   product: ProductWithCategory
@@ -341,6 +342,10 @@ export function ProductClient({
           </a>
         </div>
       </section>
+
+      <div className="mt-8">
+        <ShopMaps />
+      </div>
     </div>
   )
 }

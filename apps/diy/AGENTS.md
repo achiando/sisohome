@@ -249,7 +249,6 @@ only when actual requirements justify them.
 Do not create unnecessary models for:
 
 * customers
-* quotes
 * orders
 * payments
 * checkout
@@ -261,7 +260,7 @@ Do not create unnecessary models for:
 * warehouses
 * inventory
 
-The quote is initially client-side and sent to WhatsApp.
+**Exception (rev.2 operator rule):** `DiyQuoteOrder` is allowed — each storefront quote submission is saved to the DB first (`POST /api/quote-orders`), then WhatsApp opens. Basket browsing stays client-side until submit.
 
 ---
 
@@ -425,7 +424,7 @@ unless a future requirement explicitly changes the business model.
 
 # 17. QUOTE STATE
 
-The quote basket is temporary client-side state.
+The quote basket is temporary client-side state until submit.
 
 It should:
 
@@ -440,7 +439,7 @@ It should:
 
 Use existing state/persistence patterns where available.
 
-Do not create a server-side quote database.
+On submit, **save `DiyQuoteOrder` first**, then open WhatsApp with the server-built message. Do not open WhatsApp if the save fails. Generic WhatsApp chats (footer, etc.) stay ungated and do not create rows.
 
 ---
 

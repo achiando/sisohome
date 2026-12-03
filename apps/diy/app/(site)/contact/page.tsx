@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { Button } from "@workspace/ui/components/button"
 import { Card, CardContent } from "@workspace/ui/components/card"
 import { getWhatsAppBaseLink } from "@/lib/quote-basket"
+import { ShopMaps } from "@/components/shop-maps"
 import { MessageCircle, Mail, ClipboardList } from "lucide-react"
 
 export const metadata: Metadata = {
@@ -106,6 +107,10 @@ export default function ContactPage() {
           ))}
         </ul>
       </section>
+
+      <div className="mb-16">
+        <ShopMaps />
+      </div>
 
       <section className="rounded-2xl bg-muted/50 p-8 text-center">
         <h2 className="mb-4 text-2xl font-bold">Not sure where to start?</h2>

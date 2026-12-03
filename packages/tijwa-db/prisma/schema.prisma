@@ -231,3 +231,29 @@ model DiyProjectProduct {
   @@index([projectId])
   @@index([productId])
 }
+
+// Saved quote request (lead + line snapshot) for WhatsApp follow-up.
+// Not checkout/payment — quotation only.
+model DiyQuoteOrder {
+  id            String   @id @default(uuid()) @db.Uuid
+  reference     String   @unique
+  name          String
+  address       String   @db.Text
+  phone         String
+  notes         String?  @db.Text
+  status        String   @default("NEW")
+  items         Json
+  itemCount     Int
+  unitCount     Int
+  subtotalCents Int
+  taxCents      Int
+  totalCents    Int
+  source        String?  @default("quote_page")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@map("diy_quote_orders")
+  @@index([status])
+  @@index([createdAt])
+  @@index([phone])
+}

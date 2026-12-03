@@ -231,6 +231,8 @@ Env: loads `packages/tijwa-db/.env` then `apps/diy/.env`. Image dir: `apps/diy/p
 | `money.ts` | `formatKsh`, `VAT_RATE` |
 | `seo.ts` | `siteMeta()` → **Abilahome Electronics**, absolute URLs, JSON-LD |
 | `quote-basket.ts` | Client-only basket (below) |
+| `quote-order.ts` | Lead/item validation, server totals, WhatsApp message, statuses |
+| `shop-maps.ts` | Env-driven Google Maps link(s) for shopping surfaces |
 | `contact.ts` | WhatsApp number display/tel helpers from env |
 | `session.ts` / `admin.ts` | Admin cookie session + `requireAdmin` |
 | `validate.ts` / `product-input.ts` | Admin form sanitize/slug/images |
@@ -240,9 +242,11 @@ Public site queries filter `isActive: true`. Admin CRUD uses server actions unde
 
 ---
 
-## 7. Quote basket (no server model)
+## 7. Quote basket + quote orders
 
-**There is no Quote/Order/Checkout Prisma model.** Basket is browser-only:
+Basket is browser-only until submit; each submitted quote is **saved as a `DiyQuoteOrder` row first**, then WhatsApp opens.
+
+### Basket (client)
 
 | | |
 | --- | --- |
@@ -251,7 +255,21 @@ Public site queries filter `isActive: true`. Admin CRUD uses server actions unde
 | Item | `{ id, name, categorySlug, slug, quantity, unit, price?, priceCents?, sourceProject? }` |
 | Price resolution | Prefer `priceCents`; else parse `price` string → cents |
 | Project add | `addProjectToQuoteBasket` merges required/optional parts |
-| Conversion | `getWhatsAppLink` / `generateWhatsAppMessage` → `NEXT_PUBLIC_WHATSAPP_NUMBER` |
+| Generic WhatsApp | `getWhatsAppBaseLink` / `getWhatsAppLink` → `NEXT_PUBLIC_WHATSAPP_NUMBER` (footer, announcement, product CTA — **no** DB row) |
+
+### `DiyQuoteOrder` (server)
+
+| | |
+| --- | --- |
+| Model | `DiyQuoteOrder` (`@@map("diy_quote_orders")`) |
+| API | `POST /api/quote-orders` (public; `runtime = "nodejs"`) |
+| Flow | Validate lead + items → recompute prices from DB → create row → return `{ order, whatsappUrl }` → client opens WhatsApp **only after** success |
+| Failure | No row (or no WhatsApp): keep basket, show retry |
+| Items JSON | `QuoteOrderItemLine[]` — productId, name, slug, categorySlug, quantity, unit, unitPriceCents, lineTotalCents, sourceProject |
+| Statuses | `NEW` → `CONTACTED` → `QUOTED` → `CONVERTED` → `CLOSED` |
+| Reference | `Q-XXXXXX` (unique, server-generated) |
+| Admin | `/admin/quote-orders` list + `/admin/quote-orders/[id]` detail/status |
+| Libs | `lib/quote-order.ts`, `components/quote-lead-form.tsx` |
 
 UI copy: **Add to Quote / Request Quote** — never Cart/Checkout/Buy (AGENTS §16–19).
 
@@ -267,8 +285,8 @@ UI copy: **Add to Quote / Request Quote** — never Cart/Checkout/Buy (AGENTS §
 | `/products`, `/products/[category]`, `/products/[category]/[slug]` | Catalog + detail + JSON-LD |
 | `/projects`, `/projects/[slug]` | Projects + BOM + add-to-quote |
 | `/search` | Products + categories + projects |
-| `/quote` | Basket review + WhatsApp CTA |
-| `/about`, `/contact` | Static / env-driven contact |
+| `/quote` | Basket review + lead form → `POST /api/quote-orders` + Maps |
+| `/about`, `/contact` | Static / env-driven contact + Maps |
 
 Also: `app/sitemap.ts`, `app/robots.ts`.
 
@@ -277,7 +295,7 @@ Also: `app/sitemap.ts`, `app/robots.ts`.
 | Area | Paths |
 | --- | --- |
 | Auth | `/admin/login`, logout route, `auth-actions.ts` |
-| Panel | `/admin` dashboard · categories · products · projects (list/new/edit) |
+| Panel | `/admin` dashboard · categories · products · projects (list/new/edit) · **quote-orders** (list/detail/status) |
 | Upload | `/admin/api/upload-image` (Cloudinary) |
 
 Guard: `requireAdmin()` on panel layouts/actions.
@@ -296,6 +314,7 @@ Keys live in `apps/diy/.env` (values never commit):
 | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Image upload |
 | `SESSION_SECRET` | Admin session HMAC |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Admin bootstrap (seed/login) |
+| `NEXT_PUBLIC_SHOP_MAPS_URL`, `NEXT_PUBLIC_SHOP_MAPS_LABEL` | Shop Google Maps link on product/quote/contact (optional `_2` variants; component hidden if unset) |
 
 WhatsApp number is read only via `lib/contact.ts` / env — never hardcode in components.
 
@@ -337,7 +356,7 @@ Lint baseline: **0 errors / 5 warnings** (unused `ProjectListItem`, setState-in-
 
 1. Brand strings = **Abilahome Electronics** everywhere customer-facing.  
 2. DIY tables only under `diy_*` / `Diy*`; never contaminate web/welding models.  
-3. Prices in **cents**; quote is **client-side + WhatsApp**.  
+3. Prices in **cents**; basket is client-side until submit — then `DiyQuoteOrder` is saved before WhatsApp.  
 4. One unified product model; specs/images/steps as Json via parsers.  
 5. No orders/payments/inventory/CRM models without an explicit product decision.  
 6. Project `category` is free text; product `categoryId` is a real FK.  

@@ -1,0 +1,175 @@
+import type { Metadata } from "next"
+import Link from "next/link"
+import { notFound } from "next/navigation"
+import { Badge } from "@workspace/ui/components/badge"
+import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card"
+import { Separator } from "@workspace/ui/components/separator"
+import { prisma } from "@/lib/db"
+import { formatKsh, VAT_RATE } from "@/lib/money"
+import type { QuoteOrderItemLine } from "@/lib/quote-order"
+import { QuoteOrderStatusControl } from "./status-control"
+
+export const metadata: Metadata = {
+  title: "Quote Order - Abilahome Electronics Admin",
+}
+
+interface QuoteOrderDetailPageProps {
+  params: Promise<{ id: string }>
+}
+
+function parseItems(raw: unknown): QuoteOrderItemLine[] {
+  if (!Array.isArray(raw)) return []
+  return raw as QuoteOrderItemLine[]
+}
+
+export default async function QuoteOrderDetailPage({
+  params,
+}: QuoteOrderDetailPageProps) {
+  const { id } = await params
+
+  const order = await prisma.diyQuoteOrder.findUnique({ where: { id } })
+  if (!order) notFound()
+
+  const items = parseItems(order.items)
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <Link
+            href="/admin/quote-orders"
+            className="text-sm text-muted-foreground hover:text-foreground"
+          >
+            ← Quote orders
+          </Link>
+          <h1 className="mt-2 text-2xl font-bold">
+            {order.reference}
+            <Badge className="ml-3 align-middle" variant="neutral" shape="pill">
+              {order.status}
+            </Badge>
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Saved {order.createdAt.toLocaleString("en-KE")}
+            {order.source ? ` · source: ${order.source}` : ""}
+          </p>
+        </div>
+        <QuoteOrderStatusControl orderId={order.id} status={order.status} />
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
+        <div className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Line items</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {items.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No line items stored.</p>
+              ) : (
+                <ul className="divide-y">
+                  {items.map((item) => (
+                    <li
+                      key={item.productId}
+                      className="flex flex-wrap items-start justify-between gap-3 py-3"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-medium">{item.name}</p>
+                        <p className="text-sm text-muted-foreground">
+                          Qty {item.quantity}
+                          {item.unit ? ` (${item.unit})` : ""}
+                          {item.sourceProject ? ` · ${item.sourceProject}` : ""}
+                        </p>
+                      </div>
+                      <div className="text-right text-sm tabular-nums">
+                        <div>
+                          {item.unitPriceCents === null
+                            ? "On quotation"
+                            : `${formatKsh(item.unitPriceCents)} each`}
+                        </div>
+                        <div className="font-medium">
+                          {item.lineTotalCents === null
+                            ? "—"
+                            : formatKsh(item.lineTotalCents)}
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Customer</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm">
+              <div>
+                <p className="text-muted-foreground">Name</p>
+                <p className="font-medium">{order.name}</p>
+              </div>
+              <div>
+                <p className="text-muted-foreground">Phone</p>
+                <p className="font-medium">
+                  <a
+                    href={`tel:${order.phone.replace(/\s+/g, "")}`}
+                    className="text-primary hover:underline"
+                  >
+                    {order.phone}
+                  </a>
+                </p>
+              </div>
+              <div>
+                <p className="text-muted-foreground">Address</p>
+                <p className="whitespace-pre-wrap font-medium">{order.address}</p>
+              </div>
+              {order.notes && (
+                <div>
+                  <p className="text-muted-foreground">Notes</p>
+                  <p className="whitespace-pre-wrap">{order.notes}</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Totals</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <dl className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-muted-foreground">Subtotal</dt>
+                  <dd className="font-medium tabular-nums">
+                    {formatKsh(order.subtotalCents)}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-muted-foreground">
+                    VAT ({Math.round(VAT_RATE * 100)}%)
+                  </dt>
+                  <dd className="font-medium tabular-nums">
+                    {formatKsh(order.taxCents)}
+                  </dd>
+                </div>
+                <Separator className="my-2" />
+                <div className="flex justify-between text-base">
+                  <dt className="font-semibold">Total</dt>
+                  <dd className="font-bold tabular-nums">
+                    {formatKsh(order.totalCents)}
+                  </dd>
+                </div>
+              </dl>
+              <p className="mt-3 text-xs text-muted-foreground">
+                {order.itemCount} line{order.itemCount !== 1 ? "s" : ""} ·{" "}
+                {order.unitCount} unit{order.unitCount !== 1 ? "s" : ""}
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  )
+}

@@ -2,25 +2,30 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import { Minus, Plus, ShoppingBasket } from "lucide-react"
+import { Minus, Plus, ShoppingBasket, CheckCircle2 } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { Card, CardContent } from "@workspace/ui/components/card"
 import { Badge } from "@workspace/ui/components/badge"
 import { Separator } from "@workspace/ui/components/separator"
+import { Alert, AlertDescription, AlertTitle } from "@workspace/ui/components/alert"
 import {
   getQuoteBasket,
   removeFromQuoteBasket,
   updateQuoteQuantity,
   clearQuoteBasket,
-  getWhatsAppLink,
   getItemPriceCents,
   type QuoteItem,
 } from "@/lib/quote-basket"
 import { formatKsh, VAT_RATE } from "@/lib/money"
+import { QuoteLeadForm } from "@/components/quote-lead-form"
+import { ShopMaps } from "@/components/shop-maps"
 
 export function QuoteClient() {
   const [quoteItems, setQuoteItems] = useState<QuoteItem[]>([])
   const [hydrated, setHydrated] = useState(false)
+  const [showLeadForm, setShowLeadForm] = useState(false)
+  const [savedReference, setSavedReference] = useState<string | null>(null)
+  const [savedWhatsAppUrl, setSavedWhatsAppUrl] = useState<string | null>(null)
 
   useEffect(() => {
     setQuoteItems(getQuoteBasket())
@@ -38,6 +43,7 @@ export function QuoteClient() {
   const handleClear = () => {
     clearQuoteBasket()
     setQuoteItems([])
+    setShowLeadForm(false)
   }
 
   const totalItems = quoteItems.reduce((sum, item) => sum + item.quantity, 0)
@@ -56,11 +62,32 @@ export function QuoteClient() {
         <p className="mt-2 text-sm text-muted-foreground md:text-base">
           {!hydrated
             ? "Loading your quote…"
-            : quoteItems.length === 0
+            : quoteItems.length === 0 && !savedReference
               ? "Your quote is empty. Add products to request a quotation."
               : `${quoteItems.length} product${quoteItems.length !== 1 ? "s" : ""} — ${totalItems} item${totalItems !== 1 ? "s" : ""} in total`}
         </p>
       </div>
+
+      {savedReference && (
+        <Alert className="mb-6">
+          <CheckCircle2 className="h-4 w-4" />
+          <AlertTitle>Quote saved</AlertTitle>
+          <AlertDescription>
+            Reference <strong>{savedReference}</strong>. Our team will follow
+            up.{" "}
+            {savedWhatsAppUrl && (
+              <a
+                href={savedWhatsAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-primary underline"
+              >
+                Open WhatsApp to send the list
+              </a>
+            )}
+          </AlertDescription>
+        </Alert>
+      )}
 
       {!hydrated ? (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px] lg:items-start">
@@ -82,7 +109,9 @@ export function QuoteClient() {
               <ShoppingBasket className="h-6 w-6" aria-hidden="true" />
             </div>
             <p className="mb-6 text-muted-foreground">
-              No products in your quote yet.
+              {savedReference
+                ? "Your quote basket is empty. The previous request was saved."
+                : "No products in your quote yet."}
             </p>
             <Link href="/products">
               <Button variant="primary" size="lg">
@@ -181,67 +210,83 @@ export function QuoteClient() {
             </div>
           </div>
 
-          {/* Summary */}
+          {/* Summary / Lead */}
           <Card className="lg:sticky lg:top-24">
             <CardContent className="p-4 sm:p-6">
-              <h2 className="mb-4 text-lg font-semibold">Quote Summary</h2>
+              {showLeadForm ? (
+                <QuoteLeadForm
+                  items={quoteItems}
+                  onSaved={({ reference, whatsappUrl }) => {
+                    setQuoteItems([])
+                    setSavedReference(reference)
+                    setSavedWhatsAppUrl(whatsappUrl)
+                    setShowLeadForm(false)
+                  }}
+                />
+              ) : (
+                <>
+                  <h2 className="mb-4 text-lg font-semibold">Quote Summary</h2>
 
-              <dl className="space-y-2 text-sm">
-                <div className="flex items-center justify-between">
-                  <dt className="text-muted-foreground">Subtotal</dt>
-                  <dd className="font-medium tabular-nums">{formatKsh(subtotalCents)}</dd>
-                </div>
-                <div className="flex items-center justify-between">
-                  <dt className="text-muted-foreground">Tax (VAT {Math.round(VAT_RATE * 100)}%)</dt>
-                  <dd className="font-medium tabular-nums">{formatKsh(taxCents)}</dd>
-                </div>
-                <div className="flex items-center justify-between">
-                  <dt className="text-muted-foreground">Shipment</dt>
-                  <dd className="text-muted-foreground">Not included</dd>
-                </div>
-              </dl>
+                  <dl className="space-y-2 text-sm">
+                    <div className="flex items-center justify-between">
+                      <dt className="text-muted-foreground">Subtotal</dt>
+                      <dd className="font-medium tabular-nums">{formatKsh(subtotalCents)}</dd>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <dt className="text-muted-foreground">Tax (VAT {Math.round(VAT_RATE * 100)}%)</dt>
+                      <dd className="font-medium tabular-nums">{formatKsh(taxCents)}</dd>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <dt className="text-muted-foreground">Shipment</dt>
+                      <dd className="text-muted-foreground">Not included</dd>
+                    </div>
+                  </dl>
 
-              <Separator className="my-4" />
+                  <Separator className="my-4" />
 
-              <div className="flex items-center justify-between">
-                <span className="text-base font-semibold">Total</span>
-                <span className="text-xl font-bold tabular-nums">{formatKsh(totalCents)}</span>
-              </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-base font-semibold">Total</span>
+                    <span className="text-xl font-bold tabular-nums">{formatKsh(totalCents)}</span>
+                  </div>
 
-              {hasUnpriced && (
-                <p className="mt-2 text-xs text-muted-foreground">
-                  Items without a listed price are excluded from the total and
-                  priced in your quotation.
-                </p>
+                  {hasUnpriced && (
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      Items without a listed price are excluded from the total and
+                      priced in your quotation.
+                    </p>
+                  )}
+
+                  <div className="mt-5 space-y-3">
+                    <Button
+                      variant="primary"
+                      size="lg"
+                      className="w-full"
+                      onClick={() => setShowLeadForm(true)}
+                    >
+                      Request Quote on WhatsApp
+                    </Button>
+                    <Link href="/products" className="block">
+                      <Button variant="outline" size="lg" className="w-full">
+                        Continue Browsing
+                      </Button>
+                    </Link>
+                  </div>
+
+                  <p className="mt-4 text-xs text-muted-foreground">
+                    You will enter your name, address and phone. We save the quote
+                    for our team first, then open WhatsApp with the full list.
+                    Nothing is ordered or paid for online.
+                  </p>
+                </>
               )}
-
-              <div className="mt-5 space-y-3">
-                <a
-                  href={getWhatsAppLink(quoteItems)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block"
-                >
-                  <Button variant="primary" size="lg" className="w-full">
-                    Request Quote on WhatsApp
-                  </Button>
-                </a>
-                <Link href="/products" className="block">
-                  <Button variant="outline" size="lg" className="w-full">
-                    Continue Browsing
-                  </Button>
-                </Link>
-              </div>
-
-              <p className="mt-4 text-xs text-muted-foreground">
-                This sends your list to us on WhatsApp. Nothing is ordered or
-                paid for online — we reply with a quotation. Prices exclude
-                shipment until confirmed.
-              </p>
             </CardContent>
           </Card>
         </div>
       )}
+
+      <div className="mt-8">
+        <ShopMaps />
+      </div>
     </div>
   )
 }
