@@ -14,9 +14,9 @@ const fontMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
-  title: "ABILA Homes - Products, Projects & Quotations",
+  title: "Abilahome Electronics - Products, Projects & Quotations",
   description:
-    "Discover DIY tools, Homes components and project parts, see what you can build, and request a quotation on WhatsApp.",
+    "Discover DIY tools, electronics components and project parts, see what you can build, and request a quotation on WhatsApp.",
 }
 
 export default function RootLayout({

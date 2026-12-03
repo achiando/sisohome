@@ -5,7 +5,7 @@ import { getAllCategories } from "@/lib/products"
 import { ProductForm, type ProductFormProduct } from "../../product-form"
 
 export const metadata: Metadata = {
-  title: "Edit Product - ABILA Homes Admin",
+  title: "Edit Product - Abilahome Electronics Admin",
 }
 
 export default async function EditProductPage({

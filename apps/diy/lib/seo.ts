@@ -6,7 +6,7 @@ export function absoluteUrl(path: string): string {
 
 export function siteMeta() {
   return {
-    siteName: "ABILA Homes",
+    siteName: "Abilahome Electronics",
     url: siteUrl,
   }
 }

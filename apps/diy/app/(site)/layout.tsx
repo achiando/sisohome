@@ -5,8 +5,8 @@ import { Footer } from "@/components/footer"
 
 export const metadata: Metadata = {
   title: {
-    default: "ABILA Homes - Products, Projects & Quotations",
-    template: "%s | ABILA Homes",
+    default: "Abilahome Electronics - Products, Projects & Quotations",
+    template: "%s | Abilahome Electronics",
   },
 }
 

@@ -1,0 +1,345 @@
+# SCHEMA.md — Abilahome Electronics (DIY)
+
+Schema and data-design reference for `apps/diy`.
+
+**Read order:** root `AGENTS.md` → DIY `AGENTS.md` → **this file** → `PROJECT.md` → Prisma schema → seed sources.
+
+This document describes **what exists today** (as of 2026-12-03), not aspirational models. When this file and AGENTS disagree on implementation detail, inspect `packages/tijwa-db/prisma/schema.prisma` and seed sources; AGENTS still wins on product rules.
+
+---
+
+## 1. Brand & product boundary
+
+| | |
+| --- | --- |
+| App package | `diy` (`apps/diy`) |
+| Brand | **Abilahome Electronics** (must stay Abilahome — not ABILA, not TijwaWelders) |
+| What it is | Product discovery + education + projects + WhatsApp quotation |
+| What it is **not** | Ecommerce checkout, orders, payments, inventory, CRM |
+
+Customer journey:
+
+```text
+Discover → Understand → Add to Quote → Review → WhatsApp → Human Quotation
+```
+
+DB access boundary: DIY uses `@workspace/tijwa-db` only (`packages/tijwa-db`). Do not touch `@workspace/database` (web/property tenancy).
+
+---
+
+## 2. Prisma models (actual)
+
+Source: `packages/tijwa-db/prisma/schema.prisma` (DIY block after the welding catalog).
+
+```text
+Admin  (shared with other apps — session only for DIY admin panel)
+DiyCategory  1 ─── *  DiyProduct  * ─── 1  DiyProjectProduct  1 ─── *  DiyProject
+```
+
+### 2.1 `DiyCategory` → `diy_categories`
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | UUID PK | |
+| `name` | string | Display name |
+| `slug` | string unique | URL segment, kebab-case |
+| `description` | string? | |
+| `sortOrder` | int | Default 0 |
+| `isActive` | bool | Soft hide; seed `--prune` deactivates |
+| `createdAt` / `updatedAt` | DateTime | |
+
+Indexes: `slug`, `sortOrder`, `isActive`.
+
+### 2.2 `DiyProduct` → `diy_products`
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | UUID PK | |
+| `categoryId` | UUID FK → DiyCategory | `onDelete: Cascade` |
+| `name` | string | Packs include `(Pack of N)` in the name |
+| `slug` | string unique | kebab-case; seed validates pattern |
+| `shortDesc` | string | Card / list blurb |
+| `description` | text? | Long copy = short + use-case prose |
+| `unit` | string? | Seed: `Each`, `Pack of N`, `Kit`, `Set`, `Pair`, `Roll` |
+| `specifications` | **Json?** | Array of `{ label, material?, pieces? }` |
+| `priceCents` | int | **KSh cents only** — never float KSh |
+| `images` | **Json?** | Array of `{ url, alt }` |
+| `isActive` | bool | |
+| `isFeatured` | bool | Homepage / featured rails |
+| `sortOrder` | int | |
+| `seoTitle` / `seoDesc` | string? | |
+| timestamps | DateTime | |
+
+Indexes: `slug`, `categoryId`, `isActive`, `isFeatured`, `sortOrder`.
+
+**There is no separate `DiyProductImage` model.** Images live on the product (and project) as Json. AGENTS §10’s “expected concepts” list is directional; do not invent image tables without a requirement.
+
+**Unified product model:** one `DiyProduct` for resistors, sensors, kits, tools, etc. Specs stay flexible Json — never per-technical-column models or hundreds of nullable columns (AGENTS §12–13).
+
+### 2.3 `DiyProject` → `diy_projects`
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | UUID PK | |
+| `title` | string | |
+| `slug` | string unique | |
+| `category` | string? | **Free-text label**, not FK — e.g. `Electronics Projects`, `Robotics Projects`, `Beginner Projects`, `IoT Projects` |
+| `shortDesc` / `description` | string? / text? | |
+| `steps` | **Json?** | Array of `{ title, body }`; seed requires ≥ 3 steps |
+| `images` | **Json?** | `{ url, alt }[]` — seed uses hero product image |
+| `isActive` / `isFeatured` / `sortOrder` | | |
+| `seoTitle` / `seoDesc` | string? | |
+| timestamps | DateTime | |
+
+Indexes: `slug`, `category`, `isActive`, `isFeatured`, `sortOrder`.
+
+### 2.4 `DiyProjectProduct` → `diy_project_products`
+
+Join row: project ↔ product BOM (bill of materials).
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | UUID PK | |
+| `projectId` / `productId` | UUID FKs | `onDelete: Cascade` both ways |
+| `quantity` | int default 1 | |
+| `isRequired` | bool default true | Required vs optional parts |
+| `sortOrder` | int | |
+
+Constraints: `@@unique([projectId, productId])`.
+
+Seed rebuilds links with `deleteMany: {}` + `create` on every project upsert.
+
+### 2.5 `Admin` (shared)
+
+`Admin` is not DIY-only (used by other apps’ admin surfaces). DIY uses:
+
+- Cookie session `tijwa_admin_session` (HMAC-signed, `SESSION_SECRET`, 7-day TTL)
+- `requireAdmin()` → loads admin by `session.adminId`, requires `isActive`
+- Passwords hashed via `@workspace/tijwa-db` password helper (not DIY-local)
+
+Do not add DIY-specific columns to `Admin`.
+
+---
+
+## 3. Money & VAT
+
+- **Storage:** `priceCents: Int` only. Seed writes `Math.round(product.price * 100)` from KSh floats in seed data.
+- **Display:** `formatKsh(cents)` in `apps/diy/lib/money.ts` → `KSh …` (`en-KE` locale).
+- **VAT:** `VAT_RATE = 0.16` (16%) exported from the same module — apply only where product/UI requires it; quote WhatsApp copy is the main consumer today.
+- **JSON-LD offers:** `productJsonLd` converts cents → `price` string with `priceCurrency: "KES"`.
+
+Never store prices as decimal KSh in the DB.
+
+---
+
+## 4. JSON shapes (authoritative parse helpers)
+
+| Column | Shape | Parser |
+| --- | --- | --- |
+| `DiyProduct.specifications` | `{ label: string; material?: string; pieces?: number }[]` | `lib/specifications.ts` → `parseSpecifications` |
+| `DiyProduct.images` | `{ url: string; alt?: string }[]` | `lib/product-input.ts` → `parseProductImages` |
+| `DiyProject.steps` | `{ title: string; body: string }[]` | `lib/projects.ts` → `parseProjectSteps` |
+| `DiyProject.images` | `{ url: string; alt?: string }[]` | `lib/project-images.ts` → `parseProjectImages` |
+
+When writing admin forms, always go through these parsers — never assume raw Json.
+
+---
+
+## 5. Seed pipeline
+
+| Piece | Path | Role |
+| --- | --- | --- |
+| Data + engine | `packages/tijwa-db/src/seed-diy-data.ts` | Types, categories, generated product rows, projects |
+| Runner | `packages/tijwa-db/src/seed-diy.ts` | Validate / seed / images / prune |
+| Image credits | `apps/diy/public/seed/credits.json` | Source URLs + authors (Wikimedia Commons etc.) |
+| Placeholder images | `apps/diy/scripts/generate-seed-images.py` | Watermarked placeholders under `apps/diy/public/seed/` |
+| Package script | `pnpm --filter @workspace/tijwa-db db:seed:diy` | |
+
+### Seed types (`DiySeed*`)
+
+```text
+DiySeedCategory  { name, slug, description, sortOrder }
+DiySeedProduct   { categorySlug, name, slug, shortDesc, description, unit, price /* KSh */,
+                   specifications, images, isFeatured, sortOrder, seoTitle, seoDesc }
+DiySeedProject   { title, slug, category, shortDesc, description, steps, images,
+                   isFeatured, sortOrder, seoTitle, seoDesc,
+                   products: [{ productSlug, quantity, isRequired }] }
+```
+
+Products are built from compact `Row` tuples via generator helpers (`r()`, pack series, colour maps). Projects use the `project()` helper (SEO titles already branded `Abilahome Electronics`).
+
+### Commands
+
+```bash
+pnpm --filter @workspace/tijwa-db db:seed:diy -- --validate   # data only, no DB/network
+pnpm --filter @workspace/tijwa-db db:seed:diy                 # upsert into DATABASE_URL
+pnpm --filter @workspace/tijwa-db db:seed:diy -- --prune      # + deactivate slugs not in seed
+pnpm --filter @workspace/tijwa-db db:seed:diy -- --images     # fetch missing Commons images then seed
+pnpm --filter @workspace/tijwa-db db:seed:diy -- --images-only
+pnpm --filter @workspace/tijwa-db db:seed:diy -- --images --force
+```
+
+Env: loads `packages/tijwa-db/.env` then `apps/diy/.env`. Image dir: `apps/diy/public/seed/`.
+
+### Validation rules (must pass `--validate`)
+
+- Unique category/product/project slugs
+- Product `categorySlug` exists; slug `^[a-z0-9]+(-[a-z0-9]+)*$`
+- Price finite ≥ 0; name/shortDesc/description present; ≥ 1 specification
+- `Pack of N` ⇒ spec `Pack size` pieces === N and name contains `(Pack of N)`
+- Every product has `diyImageQueries[slug]`
+- Project: ≥ 1 product link, ≥ 1 required, ≥ 3 steps, known unique product slugs
+
+### Live catalog (validated 2026-12-03)
+
+| | Seed count |
+| --- | --- |
+| Categories | **12** |
+| Products | **835** (450 sold as packs) |
+| Projects | **32** (16 Electronics / 7 Robotics / 5 Beginner / 4 IoT) |
+| Project links | rebuilt per project upsert |
+
+**Category slugs (order):**
+
+1. `starter-kits` — Starter Kits & Bundles  
+2. `electronics-components` — Electronics Components  
+3. `semiconductors` — Semiconductors & ICs  
+4. `switches-connectors` — Switches & Connectors  
+5. `sensors` — Sensors  
+6. `modules-boards` — Modules & Boards  
+7. `wireless-iot` — Wireless & IoT  
+8. `prototyping` — Prototyping  
+9. `electrical` — Electrical & Power  
+10. `tools-workshop` — Tools & Workshop  
+11. `enclosures-hardware` — Enclosures & Hardware  
+12. `robotics-automation` — Robotics & Automation  
+
+**Featured products (seed `featured` set):** Uno R3, ESP32 DevKit V1, HC-SR04, 1-ch relay, 830-pt breadboard, DMM, resistor kit, LED kit, SG90, 60W iron, 2WD chassis, jumper wires, student/Arduino/ESP32/sensor starter kits.
+
+**Known open item:** live DB `seoTitle` values may still say `TijwaWelders DIY` until a full re-seed (`db:seed:diy`, optionally `--prune`). Seed source strings are already Abilahome.
+
+---
+
+## 6. App data access layer (`apps/diy/lib`)
+
+| Module | Responsibility |
+| --- | --- |
+| `db.ts` | Re-export `prisma` from `@workspace/tijwa-db` |
+| `products.ts` | Category/product queries, search (`tokenizeQuery`) |
+| `projects.ts` | Project list/detail, BOM, related, reverse product→project |
+| `search.ts` | Token variants (`kohm` ↔ `kΩ`, `ohm` ↔ `Ω`, …) |
+| `money.ts` | `formatKsh`, `VAT_RATE` |
+| `seo.ts` | `siteMeta()` → **Abilahome Electronics**, absolute URLs, JSON-LD |
+| `quote-basket.ts` | Client-only basket (below) |
+| `contact.ts` | WhatsApp number display/tel helpers from env |
+| `session.ts` / `admin.ts` | Admin cookie session + `requireAdmin` |
+| `validate.ts` / `product-input.ts` | Admin form sanitize/slug/images |
+| `specifications.ts` / `project-images.ts` | Json parsers |
+
+Public site queries filter `isActive: true`. Admin CRUD uses server actions under `app/admin/(panel)/…/actions.ts`.
+
+---
+
+## 7. Quote basket (no server model)
+
+**There is no Quote/Order/Checkout Prisma model.** Basket is browser-only:
+
+| | |
+| --- | --- |
+| Storage | `localStorage` key `tijwa_diy_quote_basket` |
+| Event | `tijwa:diy-quote-updated` |
+| Item | `{ id, name, categorySlug, slug, quantity, unit, price?, priceCents?, sourceProject? }` |
+| Price resolution | Prefer `priceCents`; else parse `price` string → cents |
+| Project add | `addProjectToQuoteBasket` merges required/optional parts |
+| Conversion | `getWhatsAppLink` / `generateWhatsAppMessage` → `NEXT_PUBLIC_WHATSAPP_NUMBER` |
+
+UI copy: **Add to Quote / Request Quote** — never Cart/Checkout/Buy (AGENTS §16–19).
+
+---
+
+## 8. Routes map
+
+### Public (`app/(site)`)
+
+| Route | Data |
+| --- | --- |
+| `/` | Featured categories, products, projects |
+| `/products`, `/products/[category]`, `/products/[category]/[slug]` | Catalog + detail + JSON-LD |
+| `/projects`, `/projects/[slug]` | Projects + BOM + add-to-quote |
+| `/search` | Products + categories + projects |
+| `/quote` | Basket review + WhatsApp CTA |
+| `/about`, `/contact` | Static / env-driven contact |
+
+Also: `app/sitemap.ts`, `app/robots.ts`.
+
+### Admin (`app/admin`)
+
+| Area | Paths |
+| --- | --- |
+| Auth | `/admin/login`, logout route, `auth-actions.ts` |
+| Panel | `/admin` dashboard · categories · products · projects (list/new/edit) |
+| Upload | `/admin/api/upload-image` (Cloudinary) |
+
+Guard: `requireAdmin()` on panel layouts/actions.
+
+---
+
+## 9. Environment (DIY)
+
+Keys live in `apps/diy/.env` (values never commit):
+
+| Key | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Postgres for `@workspace/tijwa-db` |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Canonical conversion number (`254…`) |
+| `NEXT_PUBLIC_SITE_URL` | Absolute URL / SEO base |
+| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Image upload |
+| `SESSION_SECRET` | Admin session HMAC |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Admin bootstrap (seed/login) |
+
+WhatsApp number is read only via `lib/contact.ts` / env — never hardcode in components.
+
+---
+
+## 10. URLs & SEO data rules
+
+- Catalog: `/products/{categorySlug}/{productSlug}`
+- Projects: `/projects/{projectSlug}` (category is display label, not URL segment)
+- Per-row `seoTitle` / `seoDesc` override defaults; brand in seed SEO = **Abilahome Electronics**
+- Structured data: `breadcrumbJsonLd`, `productJsonLd` from `lib/seo.ts`
+- No fake review stars, fake stock, or invented technical specs (AGENTS §13, §45)
+
+---
+
+## 11. Verification commands
+
+```bash
+# Schema
+npx prisma validate --schema packages/tijwa-db/prisma/schema.prisma
+
+# Seed data integrity (no DB)
+pnpm --filter @workspace/tijwa-db db:seed:diy -- --validate
+
+# DIY typecheck / lint (package name is `diy`, not @workspace/diy)
+pnpm --filter "./apps/diy" typecheck
+pnpm --filter "./apps/diy" lint
+
+# Optional: push schema + re-seed live catalog
+pnpm --filter @workspace/tijwa-db db:push
+pnpm --filter @workspace/tijwa-db db:seed:diy          # add --prune if needed
+```
+
+Lint baseline: **0 errors / 5 warnings** (unused `ProjectListItem`, setState-in-effect in `quote-client`, unused `Geist`, 2× `any` in `lib/products.ts`).
+
+---
+
+## 12. Hard rules (quick checklist)
+
+1. Brand strings = **Abilahome Electronics** everywhere customer-facing.  
+2. DIY tables only under `diy_*` / `Diy*`; never contaminate web/welding models.  
+3. Prices in **cents**; quote is **client-side + WhatsApp**.  
+4. One unified product model; specs/images/steps as Json via parsers.  
+5. No orders/payments/inventory/CRM models without an explicit product decision.  
+6. Project `category` is free text; product `categoryId` is a real FK.  
+7. Re-seed is the source of catalog truth for demo content; admin edits win for live overrides until re-seed.  
+8. Always run `--validate` before considering seed edits done.

@@ -4,7 +4,7 @@ import { firstProductImageUrl } from "@/lib/product-input"
 import { ProductsList, type AdminProduct } from "./products-list"
 
 export const metadata: Metadata = {
-  title: "Products - ABILA Homes Admin",
+  title: "Products - Abilahome Electronics Admin",
 }
 
 export default async function AdminProductsPage() {

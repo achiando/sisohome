@@ -36,23 +36,24 @@ They must operate as one connected system.
 
 Before modifying any DIY code, the agent MUST read and understand:
 
-1. The monorepo root `AGENTS.md`.
-2. The DIY `PROJECT.md`.
-3. The technical architecture/performance document.
-4. The SEO document.
-5. Relevant existing application documentation.
-6. The existing Prisma schema.
-7. Relevant Prisma migrations.
-8. Existing shared UI components.
-9. Existing design tokens.
-10. Existing image/media infrastructure.
-11. Existing SEO utilities.
-12. Existing authentication/admin infrastructure.
-13. Existing quote/contact/WhatsApp infrastructure if present.
+1. **The monorepo root `AGENTS.md`.**
+2. **DIY `SCHEMA.md`** (`apps/diy/SCHEMA.md`) — **primary schema/data-design reference**: Prisma `Diy*` models, money/VAT, Json shapes, seed pipeline, quote basket, routes, env keys, verification commands, brand rules (Abilahome Electronics).
+3. **DIY `PROJECT.md`** — product requirements and definition of done.
+4. Relevant existing application documentation (SEO / architecture notes when present).
+5. The existing Prisma schema (`packages/tijwa-db/prisma/schema.prisma`) and DIY migrations if any.
+6. Seed sources: `packages/tijwa-db/src/seed-diy.ts` + `seed-diy-data.ts` (run `db:seed:diy -- --validate` after data edits).
+7. Existing shared UI components and design tokens (`@workspace/ui`).
+8. Existing image/media infrastructure (`public/seed/`, credits, Cloudinary upload).
+9. Existing SEO utilities (`lib/seo.ts`) and authentication/admin infrastructure (`lib/session.ts`, `lib/admin.ts`).
+10. Existing quote/contact/WhatsApp infrastructure (`lib/quote-basket.ts`, `lib/contact.ts`).
+
+**Quick start:** root `AGENTS.md` → this file → **`SCHEMA.md`** → `PROJECT.md` → schema + seed sources.
 
 Do not begin implementation before understanding these systems.
 
 If one of the required documents is missing, locate it using the repository's existing structure before making assumptions.
+
+When this file and `SCHEMA.md` disagree on a **product rule**, this file (and root `AGENTS.md`) win. When they disagree on an **implementation fact** (table/column/seed detail), trust `SCHEMA.md` + live schema/seed sources and fix the stale doc.
 
 ---
 
@@ -683,8 +684,8 @@ Use:
 Example:
 
 ```text
-/products/Homes/resistors/10k-ohm-resistor
-/projects/Homes/automatic-plant-watering-system
+/products/electronics/resistors/10k-ohm-resistor
+/projects/electronics/automatic-plant-watering-system
 /guides/how-to-choose-a-power-supply
 ```
 

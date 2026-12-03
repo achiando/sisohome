@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db"
 import { CategoriesList, type AdminCategory } from "./categories-list"
 
 export const metadata: Metadata = {
-  title: "Categories - ABILA Homes Admin",
+  title: "Categories - Abilahome Electronics Admin",
 }
 
 export default async function AdminCategoriesPage() {
