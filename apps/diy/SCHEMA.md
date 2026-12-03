@@ -292,7 +292,7 @@ Keys live in `apps/diy/.env` (values never commit):
 | --- | --- |
 | `DATABASE_URL` | Postgres for `@workspace/tijwa-db` |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | Canonical conversion number (`254…`) |
-| `NEXT_PUBLIC_SITE_URL` | Absolute URL / SEO base |
+| `NEXT_PUBLIC_SITE_URL` | Absolute URL / SEO base — **`https://abilahome.com`** (prod falls back to this; never localhost) |
 | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Image upload |
 | `SESSION_SECRET` | Admin session HMAC |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Admin bootstrap (seed/login) |

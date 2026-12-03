@@ -4,7 +4,13 @@ import { Geist, Geist_Mono, Inter } from "next/font/google"
 import "@workspace/ui/globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@workspace/ui/lib/utils"
-import { jsonLdScript, organizationJsonLd, siteMeta } from "@/lib/seo"
+import {
+  jsonLdScript,
+  organizationJsonLd,
+  siteMeta,
+  siteUrl,
+  websiteJsonLd,
+} from "@/lib/seo"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
 
@@ -19,9 +25,7 @@ const siteDescription =
   "Discover DIY tools, electronics components and project parts, see what you can build, and request a quotation on WhatsApp."
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
-  ),
+  metadataBase: new URL(siteUrl()),
   title: siteTitle,
   description: siteDescription,
   openGraph: {
@@ -30,11 +34,20 @@ export const metadata: Metadata = {
     title: siteTitle,
     description: siteDescription,
     url: site.url,
+    images: [
+      {
+        url: site.ogImage,
+        width: 1200,
+        height: 630,
+        alt: "Abilahome Electronics",
+      },
+    ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: siteTitle,
     description: siteDescription,
+    images: [site.ogImage],
   },
 }
 
@@ -57,7 +70,13 @@ export default function RootLayout({
       <body>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: jsonLdScript(organizationJsonLd()) }}
+          dangerouslySetInnerHTML={{
+            __html: jsonLdScript(organizationJsonLd()),
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdScript(websiteJsonLd()) }}
         />
         <ThemeProvider>{children}</ThemeProvider>
       </body>

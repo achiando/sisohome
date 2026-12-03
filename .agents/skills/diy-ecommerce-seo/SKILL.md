@@ -37,7 +37,7 @@ Audit date: **2026-12-03** (source audit; re-verify after every SEO-affecting ch
 | Descriptive hierarchical URLs | `/products/{category}/{slug}`, `/projects/{slug}` — no DB ids | ✅ |
 | Unique URL per paginated page | Category/product lists render full sets (no `?page=` yet); if pagination is added, each page needs its own URL + sequential `<a href>` | ⚠️ future |
 | Don't use `#fragments` for content | N/A | ✅ |
-| Empty categories: noindex or 404 | Empty category still indexable with empty-state copy | ❌ **gap** |
+| Empty categories: noindex | Empty category `robots.index: false` when `products.length === 0` | ✅ |
 
 ### Site structure / internal links (crawl graph)
 
@@ -54,8 +54,8 @@ Audit date: **2026-12-03** (source audit; re-verify after every SEO-affecting ch
 | Google guidance | DIY | Status |
 | --- | --- | --- |
 | Unique title + description per important page | Root + `(site)` layout template `%s \| Abilahome Electronics`; per-route `generateMetadata` / `metadata` | ✅ |
-| `metadataBase` for absolute URLs | `app/layout.tsx` from `NEXT_PUBLIC_SITE_URL` | ⚠️ falls back to `http://localhost:3000` if env missing |
-| OG / Twitter cards | Root `app/layout.tsx` openGraph + twitter (summary card; no image until real brand asset) | ✅ |
+| `metadataBase` for absolute URLs | `siteUrl()` in `lib/seo.ts` — env or prod hard-fail / **`https://abilahome.com`** | ✅ |
+| OG / Twitter cards | Root `app/layout.tsx` openGraph + twitter `summary_large_image` + `/og/abilahome-1200x630.png` | ✅ |
 | Brand consistency in titles | `siteMeta().siteName` + layout template = Abilahome Electronics | ✅ |
 
 ### Structured data (ecommerce types)
@@ -65,9 +65,10 @@ Google-relevant types: `BreadcrumbList`, `Organization`, `LocalBusiness` (if phy
 | Type | DIY | Status |
 | --- | --- | --- |
 | `BreadcrumbList` | `lib/seo.ts` `breadcrumbJsonLd` + `components/breadcrumbs.tsx` on major pages | ✅ |
-| `Product` + `Offer` | `productJsonLd` on product detail: name, description, image[], url, price (cents→string), `priceCurrency: "KES"` when `priceCents` set | ⚠️ partial |
-| Product extras | Offer includes price, currency KES, `url`, `availability: PreOrder` when priced; brand/sku/gtin still optional gaps if data exists later | ⚠️ partial |
-| `Organization` | `organizationJsonLd()` in root `app/layout.tsx` (name + url; no fabricated NAP/logo) | ✅ |
+| `Product` + `Offer` | `productJsonLd` on product detail: name, description, image[], url, price (cents→string), `priceCurrency: "KES"`, `availability: PreOrder`, `seller` Organization | ✅ |
+| Product extras | `brand`/`sku`/`gtin` omitted until real product fields exist (never invent) | ⏸️ data |
+| `Organization` | `organizationJsonLd()` in root layout (name + url + `info@abilahome.com`; no fabricated NAP) | ✅ |
+| `WebSite` + SearchAction | `websiteJsonLd()` → `/search?q=` | ✅ |
 | `LocalBusiness` | Only if real store address/hours exist — do not fabricate | ⏸️ N/A until real NAP |
 | `Review` / ratings | Never fake (DIY AGENTS §31/§45) | ✅ policy |
 | Quote-only offers | Prices indicative; Offer uses `availability: PreOrder` (request quote), never fake `InStock` checkout | ✅ policy |
@@ -111,14 +112,16 @@ Google-relevant types: `BreadcrumbList`, `Organization`, `LocalBusiness` (if phy
 
 1. ~~P0 Contact/footer email~~ — **done**: public contact uses **`info@abilahome.com`** (contact + footer); admin login placeholder `admin@abilahome.com`.
 2. ~~P0 Organization JSON-LD~~ — **done** (`organizationJsonLd` on root layout).
-3. ~~P1 Open Graph + Twitter~~ — **done** on root layout (image deferred until real brand asset).
+3. ~~P1 Open Graph + Twitter~~ — **done** with branded `public/og/abilahome-1200x630.png` + `summary_large_image`.
 4. ~~P1 Empty category noindex~~ — **done** in category `generateMetadata` when `products.length === 0`.
-5. ~~P1 productJsonLd completeness~~ — **done** for availability/url; add `brand`/`sku` only when product data has real fields.
+5. ~~P1 productJsonLd completeness~~ — **done** for availability/url/seller; `brand`/`sku` only when real product fields exist.
 6. ~~P2 Home H1~~ — already present via hero carousel first-slide `<h1>`.
-7. **P2 — `NEXT_PUBLIC_SITE_URL` required in prod** — fail fast or log if missing so sitemap/canonicals never ship `localhost`.
-8. **P2 — Sitemap `lastModified`** optional polish from product/project `updatedAt`.
+7. ~~P2 — Site URL~~ — **done**: `NEXT_PUBLIC_SITE_URL=https://abilahome.com`; `siteUrl()` never ships localhost in production (throws if env missing in prod build).
+8. ~~P2 — Sitemap `lastModified`~~ — **done** from category/product/project `updatedAt`.
 9. **P3 — Merchant Center** only if Shopping tab is a goal.
 10. **P3 — Pagination** only if a single category page becomes too large; then unique URLs + sequential links.
+11. **P3 — Guides pillar** content (AGENTS §25) — future content, not a technical blocker.
+12. **Ops — GSC** verify + submit `https://abilahome.com/sitemap.xml` after deploy (external).
 
 ---
 
@@ -126,8 +129,9 @@ Google-relevant types: `BreadcrumbList`, `Organization`, `LocalBusiness` (if phy
 
 | Concern | Path |
 | --- | --- |
-| SEO helpers | `apps/diy/lib/seo.ts` (`siteMeta`, `breadcrumbJsonLd`, `productJsonLd`, `jsonLdScript`, `absoluteUrl`) |
-| Root metadata | `apps/diy/app/layout.tsx` |
+| SEO helpers | `apps/diy/lib/seo.ts` (`siteUrl`, `absoluteUrl`, `siteMeta`, `breadcrumbJsonLd`, `organizationJsonLd`, `websiteJsonLd`, `productJsonLd`, `jsonLdScript`) |
+| Root metadata | `apps/diy/app/layout.tsx` (metadataBase, OG/Twitter + image, Organization + WebSite LD) |
+| OG image | `apps/diy/public/og/abilahome-1200x630.png` |
 | Title template | `apps/diy/app/(site)/layout.tsx` |
 | Sitemap | `apps/diy/app/sitemap.ts` |
 | Robots | `apps/diy/app/robots.ts` |
