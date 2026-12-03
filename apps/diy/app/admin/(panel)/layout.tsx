@@ -1,8 +1,13 @@
 import Link from "next/link"
+import type { Metadata } from "next"
 import { Badge } from "@workspace/ui/components/badge"
 import { requireAdmin } from "@/lib/admin"
 import { AdminNav } from "./admin-nav"
 import { LogoutButton } from "./logout-button"
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+}
 
 export default async function AdminPanelLayout({
   children,

@@ -26,6 +26,17 @@ export function breadcrumbJsonLd(items: Crumb[]) {
   }
 }
 
+export function organizationJsonLd() {
+  const { siteName, url } = siteMeta()
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: siteName,
+    url: absoluteUrl("/"),
+    ...(url ? { sameAs: [absoluteUrl("/")] } : {}),
+  }
+}
+
 export function productJsonLd(product: {
   name: string
   description: string
@@ -46,6 +57,10 @@ export function productJsonLd(product: {
             "@type": "Offer",
             price: (product.priceCents / 100).toFixed(2),
             priceCurrency: "KES",
+            // Quote-first catalog: price is indicative; availability means
+            // "available to request a quotation", not checkout stock.
+            availability: "https://schema.org/PreOrder",
+            url: absoluteUrl(product.url),
           },
         }
       : {}),

@@ -114,10 +114,10 @@ export async function Footer() {
               </li>
               <li className="text-muted-foreground">
                 <a
-                  href="mailto:info@tijwawelders.com"
+                  href="mailto:info@abilahome.com"
                   className="hover:text-foreground"
                 >
-                  info@tijwawelders.com
+                  info@abilahome.com
                 </a>
               </li>
               <li>

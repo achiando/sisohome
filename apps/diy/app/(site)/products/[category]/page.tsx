@@ -21,13 +21,21 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   const category = await getCategoryBySlug(slug)
   if (!category) return { title: "Category Not Found" }
 
-  return {
+  const products = await getProductsByCategory(slug)
+  const base = {
     title: category.name,
     description:
       category.description ||
       `Browse ${category.name} products. Add what you need to your quote and request a quotation on WhatsApp.`,
     alternates: { canonical: `/products/${category.slug}` },
   }
+
+  // Google: empty categories should not be indexed as thin doorway pages.
+  if (products.length === 0) {
+    return { ...base, robots: { index: false } }
+  }
+
+  return base
 }
 
 export default async function CategoryPage({ params }: CategoryPageProps) {

@@ -38,16 +38,17 @@ Before modifying any DIY code, the agent MUST read and understand:
 
 1. **The monorepo root `AGENTS.md`.**
 2. **DIY `SCHEMA.md`** (`apps/diy/SCHEMA.md`) — **primary schema/data-design reference**: Prisma `Diy*` models, money/VAT, Json shapes, seed pipeline, quote basket, routes, env keys, verification commands, brand rules (Abilahome Electronics).
-3. **DIY `PROJECT.md`** — product requirements and definition of done.
-4. Relevant existing application documentation (SEO / architecture notes when present).
-5. The existing Prisma schema (`packages/tijwa-db/prisma/schema.prisma`) and DIY migrations if any.
-6. Seed sources: `packages/tijwa-db/src/seed-diy.ts` + `seed-diy-data.ts` (run `db:seed:diy -- --validate` after data edits).
-7. Existing shared UI components and design tokens (`@workspace/ui`).
-8. Existing image/media infrastructure (`public/seed/`, credits, Cloudinary upload).
-9. Existing SEO utilities (`lib/seo.ts`) and authentication/admin infrastructure (`lib/session.ts`, `lib/admin.ts`).
-10. Existing quote/contact/WhatsApp infrastructure (`lib/quote-basket.ts`, `lib/contact.ts`).
+3. **DIY SEO skill** (`.agents/skills/diy-ecommerce-seo/SKILL.md`) — Google ecommerce compliance checklist, file map, priority gaps, and SEO verification commands. Any route/metadata/sitemap/structured-data change MUST follow it.
+4. **DIY `PROJECT.md`** — product requirements and definition of done.
+5. Relevant existing application documentation (SEO / architecture notes when present).
+6. The existing Prisma schema (`packages/tijwa-db/prisma/schema.prisma`) and DIY migrations if any.
+7. Seed sources: `packages/tijwa-db/src/seed-diy.ts` + `seed-diy-data.ts` (run `db:seed:diy -- --validate` after data edits).
+8. Existing shared UI components and design tokens (`@workspace/ui`).
+9. Existing image/media infrastructure (`public/seed/`, credits, Cloudinary upload).
+10. Existing SEO utilities (`lib/seo.ts`) and authentication/admin infrastructure (`lib/session.ts`, `lib/admin.ts`).
+11. Existing quote/contact/WhatsApp infrastructure (`lib/quote-basket.ts`, `lib/contact.ts`).
 
-**Quick start:** root `AGENTS.md` → this file → **`SCHEMA.md`** → `PROJECT.md` → schema + seed sources.
+**Quick start:** root `AGENTS.md` → this file → **`SCHEMA.md`** → **SEO skill** → `PROJECT.md` → schema + seed sources.
 
 Do not begin implementation before understanding these systems.
 

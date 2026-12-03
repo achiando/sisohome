@@ -22,7 +22,7 @@ export function LoginForm() {
         name="email"
         type="email"
         autoComplete="username"
-        placeholder="admin@tijwawelders.com"
+        placeholder="admin@abilahome.com"
         required
       />
 

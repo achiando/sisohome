@@ -1,0 +1,209 @@
+---
+name: diy-ecommerce-seo
+description: >
+  Abilahome Electronics (apps/diy) Google ecommerce SEO compliance checklist and audit status.
+  Use when changing DIY routes, metadata, sitemap, robots, structured data, internal links,
+  product/category/project pages, or when asked whether DIY is SEO-friendly / Google-accessible.
+  Grounded in Google Search Central ecommerce docs (fetched via webfetch/agent-reach).
+---
+
+# DIY Ecommerce SEO — Abilahome Electronics
+
+**Authority:** Google Search Central ecommerce guide  
+https://developers.google.com/search/docs/specialty/ecommerce
+
+**Brand (non-negotiable):** **Abilahome Electronics** only — never ABILA, ODHERU, or TijwaWelders as the site identity (`apps/diy/SCHEMA.md`).
+
+**Business model:** Product discovery + **quotation** (WhatsApp), **not** checkout. Language stays *Add to Quote* / *Request a Quote* — never *Add to Cart* / *Buy Now* unless the model changes.
+
+**When researching Google docs:** prefer `webfetch` on the URLs below (or agent-reach if webfetch fails). Do not invent SEO rules from memory when a doc URL is listed.
+
+---
+
+## 1. Google ecommerce checklist → DIY status
+
+Audit date: **2026-12-03** (source audit; re-verify after every SEO-affecting change).
+
+### Crawl / index / launch
+
+| Google guidance | DIY implementation | Status |
+| --- | --- | --- |
+| Verify site + submit sitemap (launch doc) | `app/sitemap.ts` + `app/robots.ts` point at `/sitemap.xml` | ✅ present (ops: GSC verify still external) |
+| robots.txt | `allow: /`, `disallow: /admin`, sitemap URL | ✅ |
+| Search results / filters not indexed | `/search` `robots.index: false` | ✅ |
+| Filter/sort variants noindexed | `/projects?category=` → `robots.index: false` when filter set | ✅ |
+| Quote basket not a landing page | `/quote` `robots.index: false` | ✅ |
+| Self-canonical on indexable pages | `alternates.canonical` on home, products, categories, product detail, projects, project detail, about, contact, quote | ✅ |
+| Descriptive hierarchical URLs | `/products/{category}/{slug}`, `/projects/{slug}` — no DB ids | ✅ |
+| Unique URL per paginated page | Category/product lists render full sets (no `?page=` yet); if pagination is added, each page needs its own URL + sequential `<a href>` | ⚠️ future |
+| Don't use `#fragments` for content | N/A | ✅ |
+| Empty categories: noindex or 404 | Empty category still indexable with empty-state copy | ❌ **gap** |
+
+### Site structure / internal links (crawl graph)
+
+| Google guidance | DIY | Status |
+| --- | --- | --- |
+| Menu → categories → products | Header + home category chips + `/products` + category pages | ✅ |
+| Category links to **all** products in category | `getProductsByCategory` full list on category page; sitemap lists every active product | ✅ |
+| Real `<a href>` / Next `Link` (not JS-only nav) | Server-rendered `Link` / `<a>` throughout site pages | ✅ |
+| Promote important pages with internal links | Home → featured products/projects/categories; project → products; product → related products/projects | ✅ |
+| Meaningful anchors | Product/project titles as link text | ✅ |
+
+### Metadata / titles / descriptions
+
+| Google guidance | DIY | Status |
+| --- | --- | --- |
+| Unique title + description per important page | Root + `(site)` layout template `%s \| Abilahome Electronics`; per-route `generateMetadata` / `metadata` | ✅ |
+| `metadataBase` for absolute URLs | `app/layout.tsx` from `NEXT_PUBLIC_SITE_URL` | ⚠️ falls back to `http://localhost:3000` if env missing |
+| OG / Twitter cards | Root `app/layout.tsx` openGraph + twitter (summary card; no image until real brand asset) | ✅ |
+| Brand consistency in titles | `siteMeta().siteName` + layout template = Abilahome Electronics | ✅ |
+
+### Structured data (ecommerce types)
+
+Google-relevant types: `BreadcrumbList`, `Organization`, `LocalBusiness` (if physical store), `Product` (+ variants), `Review` (only real reviews), `VideoObject`.
+
+| Type | DIY | Status |
+| --- | --- | --- |
+| `BreadcrumbList` | `lib/seo.ts` `breadcrumbJsonLd` + `components/breadcrumbs.tsx` on major pages | ✅ |
+| `Product` + `Offer` | `productJsonLd` on product detail: name, description, image[], url, price (cents→string), `priceCurrency: "KES"` when `priceCents` set | ⚠️ partial |
+| Product extras | Offer includes price, currency KES, `url`, `availability: PreOrder` when priced; brand/sku/gtin still optional gaps if data exists later | ⚠️ partial |
+| `Organization` | `organizationJsonLd()` in root `app/layout.tsx` (name + url; no fabricated NAP/logo) | ✅ |
+| `LocalBusiness` | Only if real store address/hours exist — do not fabricate | ⏸️ N/A until real NAP |
+| `Review` / ratings | Never fake (DIY AGENTS §31/§45) | ✅ policy |
+| Quote-only offers | Prices indicative; Offer uses `availability: PreOrder` (request quote), never fake `InStock` checkout | ✅ policy |
+
+### Product data sharing (Merchant Center)
+
+| Guidance | DIY | Status |
+| --- | --- | --- |
+| Structured data on product pages | Partial (see above) | ⚠️ |
+| Merchant Center feed for Shopping tab | Not set up; optional for quote-first business | ⏸️ optional |
+| Don't disable add-to-cart as fake stock control | Site has no cart — OK | ✅ |
+
+### Pagination / incremental load
+
+| Guidance | DIY | Status |
+| --- | --- | --- |
+| Sequential crawlable next links if paginated | Not paginated yet | ⏸️ |
+| Prefer sitemap for large catalogs | Sitemap includes all active products/categories/projects | ✅ (835 products / 12 cats / 32 projects at seed) |
+| Block filter/sort indexes | Projects filter noindexed; search noindexed | ✅ |
+
+### Content quality (Google: useful content is the ultimate practice)
+
+| Guidance | DIY | Status |
+| --- | --- | --- |
+| Thin / doorway / fake reviews forbidden | DIY AGENTS §22, §44–45 | ✅ policy |
+| Projects must be real builds with products | `DiyProject` + `DiyProjectProduct` links | ✅ model |
+| Guides pillar (AGENTS) | **Not built yet** — no `/guides` routes | ⏸️ future content |
+| Brand email consistency | Contact + footer = `info@abilahome.com`; admin login placeholder `admin@abilahome.com` | ✅ |
+
+### Images / performance / a11y (support SEO)
+
+| Item | Status |
+| --- | --- |
+| Alt on product/project images | Present (`alt` fallback to product/project name) |
+| H1 per page | Hero carousel renders `<h1>` for the first slide (subsequent slides `<h2>`); products, category, product detail, projects, project detail, about, contact, search have H1 |
+| Server rendering of catalog pages | RSC + `revalidate = 60` on home/products/projects/sitemap |
+
+---
+
+## 2. Priority gaps (fix order)
+
+1. ~~P0 Contact/footer email~~ — **done**: public contact uses **`info@abilahome.com`** (contact + footer); admin login placeholder `admin@abilahome.com`.
+2. ~~P0 Organization JSON-LD~~ — **done** (`organizationJsonLd` on root layout).
+3. ~~P1 Open Graph + Twitter~~ — **done** on root layout (image deferred until real brand asset).
+4. ~~P1 Empty category noindex~~ — **done** in category `generateMetadata` when `products.length === 0`.
+5. ~~P1 productJsonLd completeness~~ — **done** for availability/url; add `brand`/`sku` only when product data has real fields.
+6. ~~P2 Home H1~~ — already present via hero carousel first-slide `<h1>`.
+7. **P2 — `NEXT_PUBLIC_SITE_URL` required in prod** — fail fast or log if missing so sitemap/canonicals never ship `localhost`.
+8. **P2 — Sitemap `lastModified`** optional polish from product/project `updatedAt`.
+9. **P3 — Merchant Center** only if Shopping tab is a goal.
+10. **P3 — Pagination** only if a single category page becomes too large; then unique URLs + sequential links.
+
+---
+
+## 3. File map (touch points)
+
+| Concern | Path |
+| --- | --- |
+| SEO helpers | `apps/diy/lib/seo.ts` (`siteMeta`, `breadcrumbJsonLd`, `productJsonLd`, `jsonLdScript`, `absoluteUrl`) |
+| Root metadata | `apps/diy/app/layout.tsx` |
+| Title template | `apps/diy/app/(site)/layout.tsx` |
+| Sitemap | `apps/diy/app/sitemap.ts` |
+| Robots | `apps/diy/app/robots.ts` |
+| Breadcrumb UI + JSON-LD | `apps/diy/components/breadcrumbs.tsx` |
+| Product detail + Product LD | `apps/diy/app/(site)/products/[category]/[slug]/page.tsx` |
+| Category indexability | `apps/diy/app/(site)/products/[category]/page.tsx` |
+| Projects filter noindex | `apps/diy/app/(site)/projects/page.tsx` |
+| Search noindex | `apps/diy/app/(site)/search/page.tsx` |
+| Quote noindex | `apps/diy/app/(site)/quote/page.tsx` |
+| Brand contact leaks | `apps/diy/app/(site)/contact/page.tsx`, `apps/diy/components/footer.tsx` |
+| Product/project SEO fields | Seed `seoTitle` / `seoDesc` in `packages/tijwa-db/src/seed-diy-data.ts` |
+
+---
+
+## 4. Invariants (never break)
+
+1. Brand string **Abilahome Electronics** in titles, `siteName`, Organization name, visible copy.
+2. Every **indexable** public page: unique title, description, **self-canonical**.
+3. `/admin/**` blocked in robots.txt; no admin URLs in sitemap.
+4. `/search` and `/quote` stay **noindex**; filtered `/projects?category=` stays noindex.
+5. Sitemap = static hubs + **active** categories + **active** products (with category slug) + **active** projects only.
+6. Structured data only mirrors **visible, truthful** content — no fake reviews, fake stock, fake prices.
+7. Internal navigation uses crawlable `Link`/`<a href>`, not click-handlers alone.
+8. Quote language ≠ cart language.
+9. Do not expose DB ids in URLs or JSON-LD `url` fields.
+10. After any change to routes/metadata/sitemap/LD: run the verification block below.
+
+---
+
+## 5. Verification (run after SEO-affecting changes)
+
+```bash
+# From repo root — DIY package scripts (adjust if names differ)
+pnpm --filter @tijwa/diy typecheck 2>/dev/null || (cd apps/diy && pnpm typecheck)
+
+# Static greps (rg may be unavailable — use grep)
+grep -R "tijwawelders\|ABILA \|ODHERU\|Homes components" apps/diy --include='*.ts' --include='*.tsx' || true
+grep -R "Abilahome Electronics" apps/diy/lib/seo.ts apps/diy/app/layout.tsx apps/diy/app/\(site\)/layout.tsx
+
+# Ensure robots/sitemap/LD files still exist
+test -f apps/diy/app/sitemap.ts && test -f apps/diy/app/robots.ts && echo OK
+```
+
+Manual / runtime checks (dev server + real `NEXT_PUBLIC_SITE_URL`):
+
+1. `GET /robots.txt` → allows `/`, disallows `/admin`, lists sitemap.
+2. `GET /sitemap.xml` → includes home, `/products`, category, product, project URLs; **excludes** `/admin`, `/search`, `/quote`.
+3. View-source product page → one `Product` JSON-LD + `BreadcrumbList`; canonical = product URL.
+4. View-source `/search` and `/quote` → `noindex`.
+5. Lighthouse / GSC URL inspection on one product + one project after deploy.
+6. Optional: Rich Results Test or Schema.org validator on product JSON-LD.
+
+---
+
+## 6. Google doc index (re-fetch when rules unclear)
+
+| Topic | URL |
+| --- | --- |
+| Ecommerce hub | https://developers.google.com/search/docs/specialty/ecommerce |
+| Structured data types | .../ecommerce/include-structured-data-relevant-to-ecommerce |
+| URL structure | .../ecommerce/designing-a-url-structure-for-ecommerce-sites |
+| Site structure / links | .../ecommerce/help-google-understand-your-ecommerce-site-structure |
+| Pagination | .../ecommerce/pagination-and-incremental-page-loading |
+| Share product data / Merchant Center | .../ecommerce/share-your-product-data-with-google |
+| Launch a new ecommerce site | .../ecommerce/how-to-launch-an-ecommerce-website |
+| Product rich results | https://developers.google.com/search/docs/appearance/structured-data/product |
+| Breadcrumb | https://developers.google.com/search/docs/appearance/structured-data/breadcrumb |
+| Organization | https://developers.google.com/search/docs/appearance/structured-data/organization |
+
+---
+
+## 7. Related skills / docs
+
+- DIY operating rules: `apps/diy/AGENTS.md` (SEO sections §27–31, §55)
+- Schema/data: `apps/diy/SCHEMA.md`
+- Generic external-site SEO audit (GEO/AEO, DOCX reports): global skill `seo-geo-aeo` — **not** a substitute for this DIY compliance checklist
+- Research platform routing: `agent-reach` skill (when fetching non-Google sources)
+
+**Definition of done for SEO work on DIY:** checklist in §1 still accurate or updated in this file · gaps in §2 that the change touches are closed or explicitly deferred · §4 invariants hold · §5 verification run · `STATUS.md` snapshot updated in the same commit.

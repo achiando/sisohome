@@ -64,9 +64,9 @@ export default function ContactPage() {
             <p className="mb-4 text-muted-foreground">
               For detailed requests and attachments
             </p>
-            <a href="mailto:info@tijwawelders.com" className="block">
+            <a href="mailto:info@abilahome.com" className="block">
               <Button variant="outline" size="lg" className="w-full">
-                info@tijwawelders.com
+                info@abilahome.com
               </Button>
             </a>
           </CardContent>
