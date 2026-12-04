@@ -82,7 +82,7 @@ export function ProductsList({ products }: { products: AdminProduct[] }) {
         <div className="min-w-0">
           <Link
             href={`/admin/products/${product.id}/edit`}
-            className="font-medium text-foreground transition-colors hover:text-primary"
+            className="font-medium text-foreground transition-colors hover:text-brand"
           >
             {product.name}
           </Link>

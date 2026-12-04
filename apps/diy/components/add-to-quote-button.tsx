@@ -17,8 +17,12 @@ interface AddToQuoteButtonProduct {
 
 export function AddToQuoteButton({
   product,
+  variant = "dark",
+  className,
 }: {
   product: AddToQuoteButtonProduct
+  variant?: "dark" | "yellow"
+  className?: string
 }) {
   const [added, setAdded] = useState(false)
 
@@ -47,14 +51,18 @@ export function AddToQuoteButton({
       type="button"
       variant={added ? "secondary" : "primary"}
       size="md"
-      className="w-full"
-      aria-label={added ? "Added to quote" : "Add to quote"}
+      className={[
+        "w-full rounded-[10px] font-semibold",
+        added ? "" : variant === "dark" ? "!bg-ink !text-white" : "",
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      aria-label={added ? "Added to quote" : `Add ${product.name} to quote`}
       onClick={handleAdd}
     >
       <Icon className="size-4" aria-hidden="true" />
-      <span className="hidden sm:inline">
-        {added ? "Added to Cart" : "Add to Cart"}
-      </span>
+      <span>{added ? "Added to quote" : "Add to quote"}</span>
     </Button>
   )
 }

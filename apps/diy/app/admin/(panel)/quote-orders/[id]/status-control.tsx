@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
-import { QUOTE_ORDER_STATUSES } from "@/lib/quote-order"
+import { QUOTE_ORDER_STATUSES } from "@/lib/quote-order-status"
 import { updateQuoteOrderStatus } from "../actions"
 
 interface QuoteOrderStatusControlProps {

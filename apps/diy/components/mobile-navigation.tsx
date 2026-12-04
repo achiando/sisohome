@@ -15,14 +15,22 @@ import {
   getWhatsAppBaseLink,
   QUOTE_BASKET_EVENT,
 } from "@/lib/quote-basket"
+import type { CategoryList } from "@/lib/products"
 
-const navigation = [
-  { name: "Products", href: "/products" },
+const baseNavigation = [
+  { name: "All products", href: "/products" },
   { name: "Projects", href: "/projects" },
-  { name: "Quote", href: "/quote" },
+  { name: "Project Assistant", href: "/assistant" },
+  { name: "Your quote", href: "/quote" },
+  { name: "About", href: "/about" },
+  { name: "Contact", href: "/contact" },
 ]
 
-export function MobileNavigation() {
+export function MobileNavigation({
+  categories = [],
+}: {
+  categories?: CategoryList[]
+}) {
   const [isOpen, setIsOpen] = useState(false)
   const [quoteCount, setQuoteCount] = useState(0)
 
@@ -36,7 +44,10 @@ export function MobileNavigation() {
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetTrigger asChild>
-        <button className="-mr-2 p-2 md:hidden" aria-label="Open menu">
+        <button
+          className="-ml-2 p-2 text-ink md:hidden"
+          aria-label="Open menu"
+        >
           <svg
             className="h-6 w-6"
             fill="none"
@@ -48,30 +59,51 @@ export function MobileNavigation() {
               strokeLinecap="round"
               strokeLinejoin="round"
               strokeWidth={2}
-              d="M4 6h16M4 12h16M4 18h16"
+              d="M4 7h16M4 12h16M4 17h16"
             />
           </svg>
         </button>
       </SheetTrigger>
-      <SheetContent side="right" className="w-80">
-        <SheetTitle className="text-xl font-bold">
-          Abilahome Electronics
+      <SheetContent side="left" className="w-80 border-line bg-white">
+        <SheetTitle className="font-heading text-xl font-bold text-ink">
+          Abilahome <span className="text-brand">Electronics</span>
         </SheetTitle>
 
         <nav className="mt-6 flex-1" aria-label="Mobile navigation">
-          <ul className="space-y-4">
-            {navigation.map((item) => (
+          <ul className="space-y-1">
+            {baseNavigation.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
                   onClick={() => setIsOpen(false)}
-                  className="block text-lg font-medium transition-colors hover:text-primary"
+                  className="flex min-h-11 items-center rounded-lg px-2 text-base font-medium text-ink transition-colors hover:bg-accent hover:text-brand"
                 >
                   {item.name}
                 </Link>
               </li>
             ))}
           </ul>
+
+          {categories.length > 0 && (
+            <>
+              <p className="mt-6 mb-2 px-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                Categories
+              </p>
+              <ul className="space-y-1">
+                {categories.slice(0, 8).map((category) => (
+                  <li key={category.id}>
+                    <Link
+                      href={`/products/${category.slug}`}
+                      onClick={() => setIsOpen(false)}
+                      className="flex min-h-11 items-center rounded-lg px-2 text-base text-ink transition-colors hover:bg-accent hover:text-brand"
+                    >
+                      {category.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </nav>
 
         <div className="mt-6 space-y-3">
@@ -81,7 +113,11 @@ export function MobileNavigation() {
             rel="noopener noreferrer"
             onClick={() => setIsOpen(false)}
           >
-            <Button variant="primary" size="lg" className="w-full">
+            <Button
+              variant="primary"
+              size="lg"
+              className="w-full rounded-[10px] font-semibold"
+            >
               WhatsApp
             </Button>
           </a>
@@ -90,11 +126,15 @@ export function MobileNavigation() {
             onClick={() => setIsOpen(false)}
             className="relative block"
           >
-            <Button variant="outline" size="lg" className="w-full">
+            <Button
+              variant="outline"
+              size="lg"
+              className="w-full rounded-[10px] border-ink font-semibold text-ink"
+            >
               Get a Quote
             </Button>
             {quoteCount > 0 && (
-              <Badge className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-white">
+              <Badge className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-cta text-xs font-bold text-ink">
                 {quoteCount}
               </Badge>
             )}

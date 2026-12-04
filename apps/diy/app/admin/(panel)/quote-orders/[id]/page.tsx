@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/componen
 import { Separator } from "@workspace/ui/components/separator"
 import { prisma } from "@/lib/db"
 import { formatKsh, VAT_RATE } from "@/lib/money"
-import type { QuoteOrderItemLine } from "@/lib/quote-order"
+import type { QuoteOrderDetails, QuoteOrderItemLine } from "@/lib/quote-order"
 import { QuoteOrderStatusControl } from "./status-control"
 
 export const metadata: Metadata = {
@@ -22,6 +22,11 @@ function parseItems(raw: unknown): QuoteOrderItemLine[] {
   return raw as QuoteOrderItemLine[]
 }
 
+function parseDetails(raw: unknown): QuoteOrderDetails | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null
+  return raw as QuoteOrderDetails
+}
+
 export default async function QuoteOrderDetailPage({
   params,
 }: QuoteOrderDetailPageProps) {
@@ -31,6 +36,7 @@ export default async function QuoteOrderDetailPage({
   if (!order) notFound()
 
   const items = parseItems(order.items)
+  const details = parseDetails(order.details)
 
   return (
     <div className="space-y-6">
@@ -115,7 +121,7 @@ export default async function QuoteOrderDetailPage({
                 <p className="font-medium">
                   <a
                     href={`tel:${order.phone.replace(/\s+/g, "")}`}
-                    className="text-primary hover:underline"
+                    className="text-brand hover:underline"
                   >
                     {order.phone}
                   </a>
@@ -130,6 +136,75 @@ export default async function QuoteOrderDetailPage({
                   <p className="text-muted-foreground">Notes</p>
                   <p className="whitespace-pre-wrap">{order.notes}</p>
                 </div>
+              )}
+              {details && (
+                <>
+                  <Separator />
+                  <div>
+                    <p className="text-muted-foreground">Quote for</p>
+                    <p className="font-medium">
+                      {details.quoteFor === "company"
+                        ? "Company / Institution"
+                        : "Individual"}
+                    </p>
+                  </div>
+                  {details.email && (
+                    <div>
+                      <p className="text-muted-foreground">Email</p>
+                      <p className="font-medium">{details.email}</p>
+                    </div>
+                  )}
+                  <div>
+                    <p className="text-muted-foreground">Delivery</p>
+                    <p className="font-medium">
+                      {details.deliveryMethod === "collect"
+                        ? "Collect from shop"
+                        : "Countrywide delivery"}
+                    </p>
+                    {details.deliveryMethod === "delivery" && details.receivingTown && (
+                      <p className="text-muted-foreground">
+                        Receiving: {details.receivingTown}
+                      </p>
+                    )}
+                    {details.deliveryMethod === "delivery" && details.receiverPhone && (
+                      <p className="text-muted-foreground">
+                        Receiver: {details.receiverPhone}
+                      </p>
+                    )}
+                  </div>
+                  {details.quoteFor === "company" && (
+                    <>
+                      <Separator />
+                      <div>
+                        <p className="text-muted-foreground">eTIMS</p>
+                        {details.companyName && (
+                          <p className="font-medium">{details.companyName}</p>
+                        )}
+                        {details.kraPin && (
+                          <p className="text-muted-foreground">
+                            KRA PIN {details.kraPin}
+                          </p>
+                        )}
+                        {details.orgType && (
+                          <p className="text-muted-foreground">{details.orgType}</p>
+                        )}
+                        {details.businessEmail && (
+                          <p className="text-muted-foreground">
+                            Invoice: {details.businessEmail}
+                          </p>
+                        )}
+                        {details.lpoNumber && (
+                          <p className="text-muted-foreground">
+                            LPO: {details.lpoNumber}
+                          </p>
+                        )}
+                        <p className="text-muted-foreground">
+                          PDF quotation: {details.needPdf ? "Requested" : "No"}
+                        </p>
+                      </div>
+                    </>
+                  )}
+                </>
               )}
             </CardContent>
           </Card>

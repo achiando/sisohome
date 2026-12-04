@@ -83,7 +83,7 @@ export function ProjectsList({ projects }: { projects: AdminProject[] }) {
         <div className="min-w-0">
           <Link
             href={`/admin/projects/${project.id}/edit`}
-            className="font-medium text-foreground transition-colors hover:text-primary"
+            className="font-medium text-foreground transition-colors hover:text-brand"
           >
             {project.title}
           </Link>

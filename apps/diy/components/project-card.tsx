@@ -1,7 +1,5 @@
 import Link from "next/link"
 import Image from "next/image"
-import { Badge } from "@workspace/ui/components/badge"
-import { Card, CardContent } from "@workspace/ui/components/card"
 import { parseProjectImages } from "@/lib/project-images"
 import type { ProjectListItem } from "@/lib/projects"
 
@@ -10,9 +8,9 @@ export function ProjectCard({ project }: { project: ProjectListItem }) {
   const first = images[0]
 
   return (
-    <Card className="h-full overflow-hidden transition-shadow hover:shadow-lg">
+    <article className="diy-card h-full overflow-hidden transition-shadow hover:shadow-md">
       <Link href={`/projects/${project.slug}`} className="group block h-full">
-        <div className="relative aspect-video overflow-hidden bg-muted">
+        <div className="diy-placeholder relative aspect-video overflow-hidden">
           {first ? (
             <Image
               src={first.url}
@@ -23,32 +21,30 @@ export function ProjectCard({ project }: { project: ProjectListItem }) {
             />
           ) : (
             <div className="flex h-full items-center justify-center">
-              <p className="text-xs text-muted-foreground sm:text-sm">Image coming soon</p>
+              <p className="text-xs text-muted-foreground">Image coming soon</p>
             </div>
           )}
         </div>
 
-        <CardContent className="flex flex-col gap-1.5 p-3 sm:gap-2 sm:p-6">
-          <div className="hidden flex-wrap gap-2 sm:flex">
-            {project.category && (
-              <Badge variant="neutral" shape="pill" className="self-start">
-                {project.category}
-              </Badge>
-            )}
-          </div>
-          <h3 className="line-clamp-2 text-sm font-semibold sm:text-lg">
+        <div className="flex flex-col gap-1.5 p-3.5">
+          {project.category && (
+            <p className="text-xs text-muted-foreground">
+              {project.category}
+            </p>
+          )}
+          <h3 className="line-clamp-2 text-[15px] leading-snug font-semibold text-ink group-hover:text-brand">
             {project.title}
           </h3>
           {project.shortDesc && (
-            <p className="line-clamp-1 text-xs text-muted-foreground sm:line-clamp-2 sm:text-sm">
+            <p className="line-clamp-2 text-[13px] leading-snug text-muted-foreground">
               {project.shortDesc}
             </p>
           )}
-          <span className="mt-1 text-xs font-medium text-primary sm:mt-2 sm:text-sm">
+          <span className="mt-1 text-sm font-semibold text-brand">
             View project →
           </span>
-        </CardContent>
+        </div>
       </Link>
-    </Card>
+    </article>
   )
 }

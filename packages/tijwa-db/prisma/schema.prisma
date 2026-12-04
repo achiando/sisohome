@@ -243,6 +243,8 @@ model DiyQuoteOrder {
   notes         String?  @db.Text
   status        String   @default("NEW")
   items         Json
+  /// Optional lead extras: audience, eTIMS fields, delivery choice.
+  details       Json?
   itemCount     Int
   unitCount     Int
   subtotalCents Int

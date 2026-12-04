@@ -1,6 +1,5 @@
 import Link from "next/link"
 import type { Metadata } from "next"
-import { Button } from "@workspace/ui/components/button"
 import {
   getAllProjects,
   getFeaturedProjects,
@@ -8,9 +7,9 @@ import {
   getProjectsByCategory,
   type ProjectListItem,
 } from "@/lib/projects"
-import { Badge } from "@workspace/ui/components/badge"
 import { ProjectCard } from "@/components/project-card"
 import { Breadcrumbs } from "@/components/breadcrumbs"
+import { QuoteBar } from "@/components/quote-bar"
 
 interface ProjectsPageProps {
   searchParams: Promise<{ category?: string }>
@@ -45,12 +44,14 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
     : [...featured, ...all.filter((p) => !featured.some((f) => f.id === p.id))].slice(0, 50)
 
   return (
-    <div className="container mx-auto px-4 py-12">
+    <div className="container mx-auto px-4 py-8 sm:py-10">
       <Breadcrumbs items={[{ name: "Projects", path: "/projects" }]} />
 
-      <div className="mb-8">
-        <h1 className="text-4xl font-bold mb-4">Projects</h1>
-        <p className="text-xl text-muted-foreground max-w-2xl">
+      <div className="mb-6">
+        <h1 className="font-heading text-2xl font-bold text-ink sm:text-3xl">
+          Projects
+        </h1>
+        <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
           Practical things you can build, repair or automate. Each project lists
           the products you need, with quantities, so you know exactly what to ask
           for.
@@ -58,42 +59,44 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
       </div>
 
       {categories.length > 0 && (
-        <nav aria-label="Project categories" className="mb-10 flex flex-wrap gap-2">
-          <Link href="/projects">
-            <Badge
-              variant="neutral"
-              size="lg"
-              shape="pill"
-              className="cursor-pointer transition hover:opacity-85 active:scale-[0.98]"
-              selected={!activeCategory}
-            >
-              All
-            </Badge>
+        <nav
+          aria-label="Project categories"
+          className="mb-8 flex flex-wrap gap-2"
+        >
+          <Link
+            href="/projects"
+            className={`diy-chip ${
+              !activeCategory
+                ? "border-ink bg-ink text-white"
+                : "bg-white text-ink"
+            }`}
+          >
+            All
           </Link>
           {categories.map((cat) => (
-            <Link key={cat} href={`/projects?category=${encodeURIComponent(cat)}`}>
-              <Badge
-                variant="neutral"
-                size="lg"
-                shape="pill"
-                className="cursor-pointer transition hover:opacity-85 active:scale-[0.98]"
-                selected={activeCategory === cat}
-              >
-                {cat}
-              </Badge>
+            <Link
+              key={cat}
+              href={`/projects?category=${encodeURIComponent(cat)}`}
+              className={`diy-chip ${
+                activeCategory === cat
+                  ? "border-ink bg-ink text-white"
+                  : "bg-white text-ink"
+              }`}
+            >
+              {cat}
             </Link>
           ))}
         </nav>
       )}
 
       {shown.length > 0 ? (
-        <div className="mb-16 grid grid-cols-2 gap-3 md:gap-6 lg:grid-cols-3">
+        <div className="mb-12 grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3">
           {shown.map((project) => (
             <ProjectCard key={project.id} project={project} />
           ))}
         </div>
       ) : (
-        <div className="mb-16 bg-muted/50 rounded-2xl p-8">
+        <div className="diy-card mb-12 p-8 text-center">
           <p className="text-muted-foreground">
             {activeCategory
               ? "No published projects in this category yet"
@@ -105,17 +108,22 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
         </div>
       )}
 
-      <div className="bg-muted/50 rounded-2xl p-8 text-center">
-        <h2 className="text-2xl font-bold mb-4">Building One of These?</h2>
-        <p className="text-muted-foreground mb-6">
+      <div className="diy-card p-6 text-center sm:p-8">
+        <h2 className="font-heading text-xl font-bold text-ink sm:text-2xl">
+          Building One of These?
+        </h2>
+        <p className="mx-auto mb-5 max-w-md text-[15px] text-muted-foreground">
           Add the products you need to your quote and send it to us on WhatsApp
         </p>
-        <Link href="/quote">
-          <Button variant="primary" size="lg">
-            View Your Quote
-          </Button>
+        <Link
+          href="/quote"
+          className="diy-btn inline-flex bg-cta px-6 text-cta-foreground"
+        >
+          View Your Quote
         </Link>
       </div>
+
+      <QuoteBar />
     </div>
   )
 }

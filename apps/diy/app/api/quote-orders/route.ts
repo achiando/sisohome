@@ -5,6 +5,7 @@ import {
   buildValidatedQuoteOrder,
   buildWhatsAppUrl,
   parseQuoteItemInputs,
+  validateQuoteDetails,
   validateQuoteLead,
 } from "@/lib/quote-order"
 
@@ -35,13 +36,18 @@ export async function POST(request: Request) {
     return fieldErrorResponse(lead.fieldErrors)
   }
 
+  const details = validateQuoteDetails(raw.details, lead)
+  if ("fieldErrors" in details) {
+    return fieldErrorResponse(details.fieldErrors)
+  }
+
   const items = parseQuoteItemInputs(raw.items)
   if (!Array.isArray(items)) {
     return fieldErrorResponse(items.fieldErrors)
   }
 
   try {
-    const order = await buildValidatedQuoteOrder(lead, items)
+    const order = await buildValidatedQuoteOrder(lead, items, details)
 
     const created = await prisma.diyQuoteOrder.create({
       data: {
@@ -52,6 +58,7 @@ export async function POST(request: Request) {
         notes: order.notes,
         status: "NEW",
         items: JSON.parse(JSON.stringify(order.items)) as object,
+        details: JSON.parse(JSON.stringify(order.details)) as object,
         itemCount: order.itemCount,
         unitCount: order.unitCount,
         subtotalCents: order.subtotalCents,
@@ -79,6 +86,7 @@ export async function POST(request: Request) {
         address: order.address,
         phone: order.phone,
         notes: order.notes,
+        details: order.details,
         items: order.items,
         subtotalCents: created.subtotalCents,
         taxCents: created.taxCents,
@@ -90,6 +98,7 @@ export async function POST(request: Request) {
       success: true,
       order: created,
       whatsappUrl,
+      details: order.details,
     })
   } catch (error) {
     if (error && typeof error === "object" && "fieldErrors" in error) {

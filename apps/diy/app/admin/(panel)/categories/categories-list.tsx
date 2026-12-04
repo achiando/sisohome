@@ -69,7 +69,7 @@ export function CategoriesList({ categories }: { categories: AdminCategory[] }) 
         <div className="min-w-0">
           <Link
             href={`/admin/categories/${category.id}/edit`}
-            className="font-medium text-foreground transition-colors hover:text-primary"
+            className="font-medium text-foreground transition-colors hover:text-brand"
           >
             {category.name}
           </Link>

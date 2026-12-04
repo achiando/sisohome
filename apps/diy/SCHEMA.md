@@ -266,10 +266,12 @@ Basket is browser-only until submit; each submitted quote is **saved as a `DiyQu
 | Flow | Validate lead + items → recompute prices from DB → create row → return `{ order, whatsappUrl }` → client opens WhatsApp **only after** success |
 | Failure | No row (or no WhatsApp): keep basket, show retry |
 | Items JSON | `QuoteOrderItemLine[]` — productId, name, slug, categorySlug, quantity, unit, unitPriceCents, lineTotalCents, sourceProject |
+| Details JSON | `QuoteOrderDetails?` — quoteFor (`individual`\|`company`), email, companyName, kraPin, orgType, businessEmail, lpoNumber, needPdf, deliveryMethod (`collect`\|`delivery`), receivingTown, receiverPhone |
 | Statuses | `NEW` → `CONTACTED` → `QUOTED` → `CONVERTED` → `CLOSED` |
 | Reference | `Q-XXXXXX` (unique, server-generated) |
-| Admin | `/admin/quote-orders` list + `/admin/quote-orders/[id]` detail/status |
-| Libs | `lib/quote-order.ts`, `components/quote-lead-form.tsx` |
+| Admin | `/admin/quote-orders` list + `/admin/quote-orders/[id]` detail/status (shows customer + eTIMS/delivery details) |
+| Libs | `lib/quote-order.ts` (`validateQuoteLead`, `validateQuoteDetails`, `buildValidatedQuoteOrder`, WhatsApp + mailto builders), `components/quote-lead-form.tsx` |
+| UI | Quote page: basket steppers → lead form (audience, details, eTIMS when company, delivery radios) → save → open WhatsApp; confirmation shows reference + next steps |
 
 UI copy: **Add to Quote / Request Quote** — never Cart/Checkout/Buy (AGENTS §16–19).
 

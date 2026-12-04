@@ -17,7 +17,7 @@ export function ShopMaps({ className = "" }: { className?: string }) {
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-tint text-brand">
             <MapPin className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>

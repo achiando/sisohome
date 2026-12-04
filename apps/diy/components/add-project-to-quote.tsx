@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Button } from "@workspace/ui/components/button"
+import Link from "next/link"
 import {
   addProjectToQuoteBasket,
   getQuoteBasketCount,
@@ -25,7 +25,18 @@ type ProjectPayload = {
   products: ProjectProduct[]
 }
 
-export function AddProjectToQuote({ project }: { project: ProjectPayload }) {
+export function AddProjectToQuote({
+  project,
+  quantities,
+  label = "Add all parts to quote",
+  helperText,
+}: {
+  project: ProjectPayload
+  /** Optional per-product quantity overrides (e.g. assistant steppers). */
+  quantities?: Record<string, number>
+  label?: string
+  helperText?: string
+}) {
   const [added, setAdded] = useState(false)
   const [quoteCount, setQuoteCount] = useState(0)
 
@@ -37,7 +48,7 @@ export function AddProjectToQuote({ project }: { project: ProjectPayload }) {
       name: product.name,
       categorySlug: product.categorySlug,
       slug: product.slug,
-      quantity: product.quantity,
+      quantity: quantities?.[product.id] ?? product.quantity,
       unit: product.unit,
       price: product.price,
       priceCents: product.priceCents ?? null,
@@ -50,15 +61,29 @@ export function AddProjectToQuote({ project }: { project: ProjectPayload }) {
     setTimeout(() => setAdded(false), 4000)
   }
 
+  const helper =
+    helperText ??
+    `Adds all ${project.products.length} products with their suggested quantities. You can edit everything in your quote.`
+
   return (
-    <div className="mt-4">
-      <Button variant="primary" size="lg" className="w-full" onClick={handleAdd}>
-        {added ? `Added to Quote ✓ (${quoteCount})` : "Add Project to Quote"}
-      </Button>
-      <p className="mt-2 text-center text-xs text-muted-foreground">
-        Adds all {project.products.length} products with their suggested
-        quantities. You can edit everything in your quote.
+    <div>
+      <button
+        type="button"
+        onClick={handleAdd}
+        className="diy-btn w-full bg-cta text-cta-foreground"
+      >
+        {added ? `Added to quote ✓ (${quoteCount})` : label}
+      </button>
+      <p className="mt-2 text-center text-[12px] text-muted-foreground">
+        {helper}
       </p>
+      {added && (
+        <Link href="/quote" className="mt-2 block">
+          <span className="diy-btn w-full border-[1.5px] border-ink bg-transparent text-ink">
+            View quote →
+          </span>
+        </Link>
+      )}
     </div>
   )
 }

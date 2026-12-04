@@ -1,9 +1,18 @@
 import Link from "next/link"
 import { Button } from "@workspace/ui/components/button"
-import { Separator } from "@workspace/ui/components/separator"
 import { getAllCategories } from "@/lib/products"
 import { getWhatsAppBaseLink } from "@/lib/quote-basket"
 import { getPhoneDisplay, getPhoneTel } from "@/lib/contact"
+
+const quickLinks = [
+  { href: "/products", label: "Products" },
+  { href: "/projects", label: "Projects" },
+  { href: "/assistant", label: "Project Assistant" },
+  { href: "/search", label: "Search" },
+  { href: "/quote", label: "Your quote" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+]
 
 export async function Footer() {
   const categories = await getAllCategories()
@@ -12,30 +21,52 @@ export async function Footer() {
   const phoneTel = getPhoneTel()
 
   return (
-    <footer className="border-t bg-background">
-      <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
+    <footer className="mt-auto bg-ink text-cream">
+      <div className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-4">
           <div className="space-y-4">
-            <h3 className="text-lg font-bold">
-              <span className="flex items-center gap-1.5 text-xl font-extrabold tracking-tight text-slate-950">
-                Abilahome <span className="text-amber-600">Electronics</span>
-              </span>
-            </h3>
-            <p className="text-sm text-muted-foreground">
+            <p className="font-heading text-lg font-bold tracking-tight">
+              Abilahome <span className="text-brand">Electronics</span>
+            </p>
+            <p className="text-sm leading-relaxed text-cream/70">
               Tools, electronics components and project parts with practical
               project ideas — request a quotation when you know what you need.
             </p>
+            <div className="flex flex-col gap-2 text-sm">
+              {phoneTel && (
+                <a
+                  href={phoneTel}
+                  className="font-semibold text-cta hover:underline"
+                >
+                  {phoneDisplay}
+                </a>
+              )}
+              <a
+                href={whatsappLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-cta hover:underline"
+              >
+                WhatsApp us
+              </a>
+              <a
+                href="mailto:info@abilahome.com"
+                className="text-cream/70 hover:text-cream"
+              >
+                info@abilahome.com
+              </a>
+            </div>
           </div>
 
           <div className="space-y-4">
-            <h4 className="text-sm font-semibold">Products</h4>
+            <h4 className="text-sm font-semibold text-cream">Products</h4>
             <ul className="space-y-2 text-sm">
               {categories.length > 0 ? (
                 categories.slice(0, 6).map((category) => (
                   <li key={category.id}>
                     <Link
                       href={`/products/${category.slug}`}
-                      className="text-muted-foreground hover:text-foreground"
+                      className="text-cream/70 hover:text-cta"
                     >
                       {category.name}
                     </Link>
@@ -45,7 +76,7 @@ export async function Footer() {
                 <li>
                   <Link
                     href="/products"
-                    className="text-muted-foreground hover:text-foreground"
+                    className="text-cream/70 hover:text-cta"
                   >
                     All Products
                   </Link>
@@ -55,99 +86,60 @@ export async function Footer() {
           </div>
 
           <div className="space-y-4">
-            <h4 className="text-sm font-semibold">Quick Links</h4>
+            <h4 className="text-sm font-semibold text-cream">Quick Links</h4>
             <ul className="space-y-2 text-sm">
-              <li>
-                <Link
-                  href="/products"
-                  className="text-muted-foreground hover:text-foreground"
-                >
-                  Products
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/projects"
-                  className="text-muted-foreground hover:text-foreground"
-                >
-                  Projects
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/search"
-                  className="text-muted-foreground hover:text-foreground"
-                >
-                  Search
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/quote"
-                  className="text-muted-foreground hover:text-foreground"
-                >
-                  Your Quote
-                </Link>
-              </li>
+              {quickLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="text-cream/70 hover:text-cta"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
           <div className="space-y-4">
-            <h4 className="text-sm font-semibold">Contact</h4>
-            <ul className="space-y-2 text-sm">
-              {phoneTel && (
-                <li className="text-muted-foreground">
-                  <a href={phoneTel} className="hover:text-foreground">
-                    {phoneDisplay}
-                  </a>
-                </li>
-              )}
-              <li className="text-muted-foreground">
-                <a
-                  href={whatsappLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-foreground"
-                >
-                  WhatsApp
-                </a>
-              </li>
-              <li className="text-muted-foreground">
-                <a
-                  href="mailto:info@abilahome.com"
-                  className="hover:text-foreground"
-                >
-                  info@abilahome.com
-                </a>
-              </li>
-              <li>
-                <Link
-                  href="/about"
-                  className="text-muted-foreground hover:text-foreground"
-                >
-                  About
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/contact"
-                  className="text-muted-foreground hover:text-foreground"
-                >
-                  Contact
-                </Link>
-              </li>
-            </ul>
+            <h4 className="text-sm font-semibold text-cream">Get a quote</h4>
+            <p className="text-sm text-cream/70">
+              Add products to your quote and send it on WhatsApp — we respond
+              with a full quotation. Lab and institution quotes include eTIMS
+              invoicing details.
+            </p>
             <Link href="/quote">
-              <Button variant="primary" size="md" className="w-full">
-                Get a Quote
+              <Button
+                variant="primary"
+                size="md"
+                className="w-full rounded-[10px] font-semibold"
+              >
+                Request a Quote
               </Button>
+            </Link>
+            <Link
+              href="/assistant"
+              className="block text-sm font-semibold text-cta hover:underline"
+            >
+              Try the Project Assistant →
             </Link>
           </div>
         </div>
 
-        <Separator className="my-8" />
-
-        <div className="flex flex-col items-center justify-between text-sm text-muted-foreground md:flex-row">
+        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-cream/15 pt-6 text-sm text-cream/60 md:flex-row md:items-center">
+          <p className="font-heading font-semibold text-cream">
+            Abilahome Electronics
+          </p>
+          <p>
+            {quickLinks.map((link, i) => (
+              <span key={link.href}>
+                {i > 0 && <span className="mx-1.5">·</span>}
+                <Link href={link.href} className="hover:text-cream">
+                  {link.label}
+                </Link>
+              </span>
+            ))}
+          </p>
           <p>
             &copy; {new Date().getFullYear()} Abilahome Electronics. All rights
             reserved.

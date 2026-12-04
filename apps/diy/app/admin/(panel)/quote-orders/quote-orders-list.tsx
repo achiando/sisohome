@@ -87,7 +87,7 @@ export function QuoteOrdersList({ orders }: { orders: AdminQuoteOrderRow[] }) {
               <td className="px-4 py-3 text-right">
                 <Link
                   href={`/admin/quote-orders/${order.id}`}
-                  className="font-medium text-primary hover:underline"
+                  className="font-medium text-brand hover:underline"
                 >
                   Open
                 </Link>

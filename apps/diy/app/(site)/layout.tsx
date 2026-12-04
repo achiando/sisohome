@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { AnnouncementBar } from "@/components/announcement-bar"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
+import { getAllCategories } from "@/lib/products"
 
 export const metadata: Metadata = {
   title: {
@@ -10,15 +11,17 @@ export const metadata: Metadata = {
   },
 }
 
-export default function SiteLayout({
+export default async function SiteLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const categories = await getAllCategories()
+
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <AnnouncementBar />
-      <Header />
+      <Header categories={categories} />
       <main className="flex-1">{children}</main>
       <Footer />
     </div>

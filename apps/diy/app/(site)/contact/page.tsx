@@ -34,9 +34,9 @@ export default function ContactPage() {
       </div>
 
       <div className="mb-16 grid grid-cols-1 gap-6 md:grid-cols-3">
-        <Card className="border-2 border-primary">
+        <Card className="border-2 border-brand">
           <CardContent className="p-6 text-center">
-            <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-tint text-brand">
               <MessageCircle className="h-5 w-5" aria-hidden="true" />
             </div>
             <h2 className="mb-2 text-xl font-bold">WhatsApp</h2>
@@ -58,7 +58,7 @@ export default function ContactPage() {
 
         <Card variant="outlined">
           <CardContent className="p-6 text-center">
-            <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-tint text-brand">
               <Mail className="h-5 w-5" aria-hidden="true" />
             </div>
             <h2 className="mb-2 text-xl font-bold">Email</h2>
@@ -75,7 +75,7 @@ export default function ContactPage() {
 
         <Card variant="outlined">
           <CardContent className="p-6 text-center">
-            <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-tint text-brand">
               <ClipboardList className="h-5 w-5" aria-hidden="true" />
             </div>
             <h2 className="mb-2 text-xl font-bold">Your Quote</h2>
@@ -99,7 +99,7 @@ export default function ContactPage() {
         <ul className="space-y-3">
           {quoteTips.map((tip) => (
             <li key={tip} className="flex items-start">
-              <span className="mr-2 text-primary" aria-hidden="true">
+              <span className="mr-2 text-brand" aria-hidden="true">
                 ✓
               </span>
               <span className="text-muted-foreground">{tip}</span>

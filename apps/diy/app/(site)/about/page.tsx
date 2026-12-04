@@ -77,7 +77,7 @@ export default function AboutPage() {
           {steps.map((step, index) => (
             <Card key={step.title} variant="outlined">
               <CardContent className="p-6">
-                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-tint text-brand">
                   <step.icon className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <p className="mb-1 text-xs font-semibold text-muted-foreground uppercase">
@@ -96,7 +96,7 @@ export default function AboutPage() {
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <Card variant="outlined">
             <CardContent className="p-6">
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-tint text-brand">
                 <Wrench className="h-5 w-5" aria-hidden="true" />
               </div>
               <h3 className="mb-2 text-lg font-semibold">Products</h3>
@@ -115,7 +115,7 @@ export default function AboutPage() {
 
           <Card variant="outlined">
             <CardContent className="p-6">
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-tint text-brand">
                 <FolderKanban className="h-5 w-5" aria-hidden="true" />
               </div>
               <h3 className="mb-2 text-lg font-semibold">Projects</h3>

@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import type { CategoryList } from "@/lib/products"
@@ -45,14 +44,19 @@ export function CategoryChips({
   }, [updateEdgeState, categories.length])
 
   const scroll = (direction: -1 | 1) => {
-    scrollRef.current?.scrollBy({ left: direction * SCROLL_STEP, behavior: "smooth" })
+    scrollRef.current?.scrollBy({
+      left: direction * SCROLL_STEP,
+      behavior: "smooth",
+    })
   }
 
   if (categories.length === 0) return null
 
   const chipClass = (selected: boolean) =>
     cn(
-      "cursor-pointer transition hover:opacity-85 active:scale-[0.98]",
+      "diy-chip inline-flex cursor-pointer items-center gap-1.5 transition active:scale-[0.98]",
+      selected && "border-ink bg-ink font-semibold text-white",
+      !selected && !onDark && "text-ink hover:border-ink",
       onDark &&
         !selected &&
         "border-white/25 bg-white/10 text-white hover:bg-white/20",
@@ -68,7 +72,7 @@ export function CategoryChips({
           aria-label="Scroll categories left"
           disabled={atStart}
           onClick={() => scroll(-1)}
-          className="hidden shrink-0 rounded-full md:inline-flex"
+          className="hidden shrink-0 rounded-full border-line md:inline-flex"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </Button>
@@ -81,15 +85,12 @@ export function CategoryChips({
         className="scrollbar-none flex min-w-0 flex-1 gap-2 overflow-x-auto"
       >
         <Link href="/products" className="shrink-0">
-          <Badge
-            variant="neutral"
-            size="lg"
-            shape="pill"
-            className={chipClass(!activeSlug)}
-            selected={!activeSlug}
-          >
+          <span className={chipClass(!activeSlug)}>
             All
-          </Badge>
+            <span className="text-xs opacity-70">
+              {Object.values(counts).reduce((a, b) => a + b, 0) || ""}
+            </span>
+          </span>
         </Link>
 
         {categories.map((category) => {
@@ -100,18 +101,12 @@ export function CategoryChips({
               href={`/products/${category.slug}`}
               className="shrink-0"
             >
-              <Badge
-                variant="neutral"
-                size="lg"
-                shape="pill"
-                className={chipClass(selected)}
-                selected={selected}
-              >
+              <span className={chipClass(selected)}>
                 {category.name}
-                <span className="ml-1.5 text-xs opacity-70">
+                <span className="text-xs opacity-70">
                   {counts[category.slug] ?? 0}
                 </span>
-              </Badge>
+              </span>
             </Link>
           )
         })}
@@ -125,7 +120,7 @@ export function CategoryChips({
           aria-label="Scroll categories right"
           disabled={atEnd}
           onClick={() => scroll(1)}
-          className="hidden shrink-0 rounded-full md:inline-flex"
+          className="hidden shrink-0 rounded-full border-line md:inline-flex"
         >
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </Button>

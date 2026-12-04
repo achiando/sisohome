@@ -1,16 +1,14 @@
-import Link from "next/link"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { Button } from "@workspace/ui/components/button"
 import {
   getAllCategories,
   getCategoryBySlug,
   getCategoryCounts,
   getProductsByCategory,
 } from "@/lib/products"
-import { CategoryChips } from "@/components/category-chips"
-import { ProductCard } from "@/components/product-card"
 import { Breadcrumbs } from "@/components/breadcrumbs"
+import { CategorySidebar } from "@/components/category-sidebar"
+import { ProductCatalog } from "@/components/product-catalog"
 
 interface CategoryPageProps {
   params: Promise<{ category: string }>
@@ -48,7 +46,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const counts = await getCategoryCounts()
 
   return (
-    <div className="container mx-auto px-4 py-12">
+    <div className="container mx-auto px-4 py-8 sm:py-10">
       <Breadcrumbs
         items={[
           { name: "Products", path: "/products" },
@@ -56,41 +54,22 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         ]}
       />
 
-      <div className="mb-8">
-        <h1 className="text-4xl font-bold mb-4">{category.name}</h1>
-        {category.description && (
-          <p className="text-xl text-muted-foreground max-w-2xl">
-            {category.description}
-          </p>
-        )}
-      </div>
-
-      <CategoryChips categories={categories} counts={counts} activeSlug={slug} />
-
-      {products.length > 0 ? (
-        <div className="mb-16">
-          <div className="grid grid-cols-2 gap-3 md:gap-6 lg:grid-cols-3">
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        </div>
-      ) : (
-        <div className="mb-16 bg-muted/50 rounded-2xl p-8">
-          <p className="text-muted-foreground">No products published in this category yet</p>
-        </div>
-      )}
-
-      <div className="bg-muted/50 rounded-2xl p-8 text-center">
-        <h2 className="text-2xl font-bold mb-4">Can&apos;t Find What You Need?</h2>
-        <p className="text-muted-foreground mb-6">
-          Tell us what you&apos;re looking for and we&apos;ll help you source it
-        </p>
-        <Link href="/quote">
-          <Button variant="primary" size="lg">
-            Request a Quote
-          </Button>
-        </Link>
+      <div className="grid gap-6 lg:grid-cols-[250px_1fr] lg:gap-6">
+        <CategorySidebar
+          categories={categories}
+          counts={counts}
+          activeSlug={slug}
+        />
+        <ProductCatalog
+          title={category.name}
+          description={category.description}
+          subtitle={`${products.length} product${products.length === 1 ? "" : "s"}`}
+          products={products}
+          categories={categories}
+          counts={counts}
+          activeSlug={slug}
+          searchPlaceholder={`Search in ${category.name}`}
+        />
       </div>
     </div>
   )
