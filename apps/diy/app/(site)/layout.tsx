@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { AnnouncementBar } from "@/components/announcement-bar"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
+import { FooterGate } from "@/components/footer-gate"
 import { BottomTabBar } from "@/components/bottom-tab-bar"
 import { getAllCategories } from "@/lib/products"
 
@@ -24,7 +25,9 @@ export default async function SiteLayout({
       <AnnouncementBar />
       <Header categories={categories} />
       <main className="flex-1">{children}</main>
-      <Footer />
+      <FooterGate>
+        <Footer />
+      </FooterGate>
       <BottomTabBar />
     </div>
   )

@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { Search, ShoppingBasket } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
@@ -10,9 +11,8 @@ import { getQuoteBasketCount, QUOTE_BASKET_EVENT } from "@/lib/quote-basket"
 import { useEffect, useState } from "react"
 import type { CategoryList } from "@/lib/products"
 
-const QUICK_SEARCHES = ["Soldering", "Arduino", "Sensors", "Starter kits"]
-
 export function Header({ categories = [] }: { categories?: CategoryList[] }) {
+  const pathname = usePathname()
   const [quoteCount, setQuoteCount] = useState(0)
 
   useEffect(() => {
@@ -22,6 +22,9 @@ export function Header({ categories = [] }: { categories?: CategoryList[] }) {
     return () => window.removeEventListener(QUOTE_BASKET_EVENT, syncCount)
   }, [])
 
+  // No category list on the focused Assistant / Quote pages (design: plain Back header)
+  const hideCategories =
+    pathname === "/assistant" || pathname === "/quote"
   const navCategories = categories.slice(0, 6)
 
   return (
@@ -32,7 +35,7 @@ export function Header({ categories = [] }: { categories?: CategoryList[] }) {
 
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-1.5 font-heading text-lg font-bold tracking-tight text-ink sm:text-xl"
+          className="flex flex-1 items-center gap-1.5 font-heading text-lg font-bold tracking-tight text-ink md:flex-none md:shrink-0 sm:text-xl"
         >
           Abilahome
           <span className="text-brand">Electronics</span>
@@ -71,7 +74,7 @@ export function Header({ categories = [] }: { categories?: CategoryList[] }) {
               ? `Your quote, ${quoteCount} item${quoteCount === 1 ? "" : "s"}`
               : "Your quote"
           }
-          className="relative hidden sm:block"
+          className="relative hidden md:block"
         >
           <Button
             variant="secondary"
@@ -83,7 +86,14 @@ export function Header({ categories = [] }: { categories?: CategoryList[] }) {
           </Button>
         </Link>
 
-        {/* Mobile: basket icon with badge */}
+        {/* Mobile: search + cart icons (no words) */}
+        <Link
+          href="/search"
+          aria-label="Search"
+          className="rounded-xl p-2.5 text-ink hover:bg-muted md:hidden"
+        >
+          <Search className="h-6 w-6" aria-hidden="true" />
+        </Link>
         <Link
           href="/quote"
           aria-label={
@@ -91,7 +101,7 @@ export function Header({ categories = [] }: { categories?: CategoryList[] }) {
               ? `Your quote, ${quoteCount} item${quoteCount === 1 ? "" : "s"}`
               : "Your quote"
           }
-          className="relative -mr-1 rounded-xl p-2.5 text-ink hover:bg-muted sm:hidden"
+          className="relative -mr-1 rounded-xl p-2.5 text-ink hover:bg-muted md:hidden"
         >
           <ShoppingBasket className="h-6 w-6" aria-hidden="true" />
           {quoteCount > 0 && (
@@ -102,64 +112,41 @@ export function Header({ categories = [] }: { categories?: CategoryList[] }) {
         </Link>
       </div>
 
-      {/* Mobile: search bar + quick chips (design) */}
-      <div className="border-t border-line bg-white px-4 pt-3 pb-3 md:hidden">
-        <form action="/search" method="get" role="search">
-          <Input
-            type="search"
-            name="q"
-            placeholder="Search parts, e.g. HC-SR04, 10k resistor"
-            aria-label="Search products and projects"
-            leftIcon={<Search className="size-4" aria-hidden="true" />}
-            className="diy-input h-12 border-ink bg-cream pl-11 text-ink placeholder:text-muted-foreground focus-visible:border-ink focus-visible:ring-cta"
-          />
-        </form>
-        <div className="scrollbar-none -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-0.5">
-          {QUICK_SEARCHES.map((query) => (
+      {/* Second row: category nav (hidden on /assistant and /quote) */}
+      {!hideCategories && (
+        <nav
+          className="mx-auto hidden max-w-[1200px] gap-7 overflow-x-auto px-6 text-sm font-medium md:flex"
+          aria-label="Main navigation"
+        >
+          <Link
+            href="/products"
+            className="flex min-h-11 items-center font-semibold text-ink hover:text-brand"
+          >
+            All products
+          </Link>
+          {navCategories.map((category) => (
             <Link
-              key={query}
-              href={`/search?q=${encodeURIComponent(query)}`}
-              className="shrink-0 rounded-full border border-line bg-cream px-3.5 py-2 text-[13px] whitespace-nowrap text-ink"
+              key={category.id}
+              href={`/products/${category.slug}`}
+              className="flex min-h-11 items-center whitespace-nowrap text-ink hover:text-brand"
             >
-              {query}
+              {category.name}
             </Link>
           ))}
-        </div>
-      </div>
-
-      {/* Second row: category nav */}
-      <nav
-        className="mx-auto hidden max-w-[1200px] gap-7 overflow-x-auto px-6 text-sm font-medium md:flex"
-        aria-label="Main navigation"
-      >
-        <Link
-          href="/products"
-          className="flex min-h-11 items-center font-semibold text-ink hover:text-brand"
-        >
-          All products
-        </Link>
-        {navCategories.map((category) => (
           <Link
-            key={category.id}
-            href={`/products/${category.slug}`}
+            href="/projects"
             className="flex min-h-11 items-center whitespace-nowrap text-ink hover:text-brand"
           >
-            {category.name}
+            Projects
           </Link>
-        ))}
-        <Link
-          href="/projects"
-          className="flex min-h-11 items-center whitespace-nowrap text-ink hover:text-brand"
-        >
-          Projects
-        </Link>
-        <Link
-          href="/quote"
-          className="ml-auto flex min-h-11 items-center whitespace-nowrap font-semibold text-brand hover:underline"
-        >
-          Lab &amp; institution quotes
-        </Link>
-      </nav>
+          <Link
+            href="/quote"
+            className="ml-auto flex min-h-11 items-center whitespace-nowrap font-semibold text-brand hover:underline"
+          >
+            Lab &amp; institution quotes
+          </Link>
+        </nav>
+      )}
     </header>
   )
 }

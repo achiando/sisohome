@@ -28,7 +28,7 @@ export function ProductCard({ product }: { product: ProductWithCategory }) {
               src={imageUrl}
               alt={imageAlt}
               fill
-              sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+              sizes="(min-width: 1024px) 25vw, 50vw"
               className="object-cover transition-transform duration-300 group-hover:scale-105"
             />
           ) : (

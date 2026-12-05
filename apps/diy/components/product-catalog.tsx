@@ -9,6 +9,8 @@ import type { CategoryList, ProductWithCategory } from "@/lib/products"
 
 type SortKey = "popular" | "price-asc" | "price-desc" | "name"
 
+const PAGE_SIZE = 24
+
 const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "popular", label: "Popular" },
   { value: "price-asc", label: "Price: low to high" },
@@ -53,6 +55,7 @@ export function ProductCatalog({
 }: ProductCatalogProps) {
   const [query, setQuery] = useState("")
   const [sort, setSort] = useState<SortKey>("popular")
+  const [visible, setVisible] = useState(PAGE_SIZE)
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -69,6 +72,8 @@ export function ProductCatalog({
   }, [products, query, sort])
 
   const total = products.length
+  const shown = filtered.slice(0, visible)
+  const remaining = filtered.length - shown.length
 
   return (
     <div className="pb-6">
@@ -107,7 +112,10 @@ export function ProductCatalog({
           <input
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value)
+              setVisible(PAGE_SIZE)
+            }}
             placeholder={searchPlaceholder || `Search in ${title}`}
             className="diy-input h-12 rounded-xl border-ink bg-cream pl-10 text-[14px] outline-none focus:ring-2 focus:ring-cta"
           />
@@ -117,7 +125,10 @@ export function ProductCatalog({
           Sort
           <select
             value={sort}
-            onChange={(e) => setSort(e.target.value as SortKey)}
+            onChange={(e) => {
+              setSort(e.target.value as SortKey)
+              setVisible(PAGE_SIZE)
+            }}
             className="diy-input h-12 w-full min-w-[180px] sm:w-auto"
           >
             {SORT_OPTIONS.map((opt) => (
@@ -136,11 +147,25 @@ export function ProductCatalog({
       </p>
 
       {filtered.length > 0 ? (
-        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
-          {filtered.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {shown.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+
+          {remaining > 0 && (
+            <div className="mt-6 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setVisible((current) => current + PAGE_SIZE)}
+                className="diy-btn min-w-[200px] bg-ink px-6 text-white"
+              >
+                Show more ({remaining} remaining)
+              </button>
+            </div>
+          )}
+        </>
       ) : (
         <div className="diy-card p-8 text-center">
           <p className="text-muted-foreground">

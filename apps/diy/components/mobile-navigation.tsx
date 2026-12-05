@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { Button } from "@workspace/ui/components/button"
 import {
   Sheet,
@@ -31,8 +32,13 @@ export function MobileNavigation({
 }: {
   categories?: CategoryList[]
 }) {
+  const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
   const [quoteCount, setQuoteCount] = useState(0)
+
+  // No category list on the focused Assistant / Quote pages
+  const hideCategories =
+    pathname === "/assistant" || pathname === "/quote"
 
   useEffect(() => {
     const syncCount = () => setQuoteCount(getQuoteBasketCount())
@@ -84,7 +90,7 @@ export function MobileNavigation({
             ))}
           </ul>
 
-          {categories.length > 0 && (
+          {categories.length > 0 && !hideCategories && (
             <>
               <p className="mt-6 mb-2 px-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                 Categories

@@ -191,6 +191,20 @@ export function AssistantClient({ suggestions }: AssistantClientProps) {
     if (element) element.scrollTop = element.scrollHeight
   }, [messages, loading])
 
+  // Chat page: the document never scrolls — only the message list does.
+  useEffect(() => {
+    const html = document.documentElement
+    const body = document.body
+    const prevHtml = html.style.overflow
+    const prevBody = body.style.overflow
+    html.style.overflow = "hidden"
+    body.style.overflow = "hidden"
+    return () => {
+      html.style.overflow = prevHtml
+      body.style.overflow = prevBody
+    }
+  }, [])
+
   const latest = [...messages].reverse().find((message) => message.result)
 
   const handleQuantity = useCallback((id: string, quantity: number) => {
@@ -387,12 +401,12 @@ export function AssistantClient({ suggestions }: AssistantClientProps) {
     latest?.result?.type === "products" ? latest.result.products : null
 
   return (
-    <div className="pb-6">
-      <div className="mx-auto w-full max-w-[1200px] px-4 py-5 sm:px-6 sm:py-6">
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.5fr_1fr] lg:gap-6">
+    <div className="flex h-[calc(100dvh-100px-65px-env(safe-area-inset-bottom))] flex-col md:h-[calc(100dvh-100px)]">
+      <div className="mx-auto flex min-h-0 w-full max-w-[1200px] flex-1 flex-col px-4 py-4 sm:px-6 sm:py-5">
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[1.5fr_1fr] lg:gap-6">
           {/* Conversation */}
           <section
-            className="diy-card flex flex-col overflow-hidden lg:min-h-[720px]"
+            className="diy-card flex min-h-0 flex-col overflow-hidden"
             aria-label="Project Assistant conversation"
           >
             <header className="border-b border-line px-4 py-4 sm:px-5">
@@ -407,7 +421,7 @@ export function AssistantClient({ suggestions }: AssistantClientProps) {
             <div
               ref={scrollRef}
               aria-live="polite"
-              className="flex max-h-[55vh] flex-1 flex-col gap-3 overflow-y-auto bg-cream p-4 sm:p-5 lg:max-h-[560px]"
+              className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto bg-cream p-4 sm:p-5"
             >
               {messages.map((message) => (
                 <div
@@ -528,7 +542,7 @@ export function AssistantClient({ suggestions }: AssistantClientProps) {
           </section>
 
           {/* Desktop side panel */}
-          <aside className="sticky top-24 hidden lg:block">
+          <aside className="hidden min-h-0 overflow-y-auto lg:block">
             {latestProject ? (
               <div className="diy-card flex flex-col gap-3 p-5">
                 <div>
