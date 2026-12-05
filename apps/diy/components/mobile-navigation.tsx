@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -17,15 +18,6 @@ import {
   QUOTE_BASKET_EVENT,
 } from "@/lib/quote-basket"
 import type { CategoryList } from "@/lib/products"
-
-const baseNavigation = [
-  { name: "All products", href: "/products" },
-  { name: "Projects", href: "/projects" },
-  { name: "Project Assistant", href: "/assistant" },
-  { name: "Your quote", href: "/quote" },
-  { name: "About", href: "/about" },
-  { name: "Contact", href: "/contact" },
-]
 
 export function MobileNavigation({
   categories = [],
@@ -72,27 +64,20 @@ export function MobileNavigation({
       </SheetTrigger>
       <SheetContent side="left" className="w-80 border-line bg-white">
         <SheetTitle className="font-heading text-xl font-bold text-ink">
-          Abilahome <span className="text-brand">Electronics</span>
+          <Image
+            src="/abila-home-logo-preview.png"
+            alt="Abilahome Electronics"
+            width={1200}
+            height={420}
+            className="h-10 w-auto"
+          />
         </SheetTitle>
 
+        {/* Base nav links live in the footer — sheet keeps categories only */}
         <nav className="mt-6 flex-1" aria-label="Mobile navigation">
-          <ul className="space-y-1">
-            {baseNavigation.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  onClick={() => setIsOpen(false)}
-                  className="flex min-h-11 items-center rounded-lg px-2 text-base font-medium text-ink transition-colors hover:bg-accent hover:text-brand"
-                >
-                  {item.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-
           {categories.length > 0 && !hideCategories && (
             <>
-              <p className="mt-6 mb-2 px-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              <p className="mb-2 px-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                 Categories
               </p>
               <ul className="space-y-1">

@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import Image from "next/image"
 import { Search, ShoppingBasket } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
@@ -12,7 +12,6 @@ import { useEffect, useState } from "react"
 import type { CategoryList } from "@/lib/products"
 
 export function Header({ categories = [] }: { categories?: CategoryList[] }) {
-  const pathname = usePathname()
   const [quoteCount, setQuoteCount] = useState(0)
 
   useEffect(() => {
@@ -22,23 +21,25 @@ export function Header({ categories = [] }: { categories?: CategoryList[] }) {
     return () => window.removeEventListener(QUOTE_BASKET_EVENT, syncCount)
   }, [])
 
-  // No category list on the focused Assistant / Quote pages (design: plain Back header)
-  const hideCategories =
-    pathname === "/assistant" || pathname === "/quote"
-  const navCategories = categories.slice(0, 6)
-
   return (
     <header className="sticky top-0 z-50 w-full border-b border-line bg-white">
-      {/* Top row: logo · search · actions */}
+      {/* Single row: menu · logo · search · actions (base nav lives in the footer) */}
       <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-3 px-4 sm:gap-6 sm:px-6">
         <MobileNavigation categories={categories} />
 
         <Link
           href="/"
-          className="flex flex-1 items-center gap-1.5 font-heading text-lg font-bold tracking-tight text-ink md:flex-none md:shrink-0 sm:text-xl"
+          className="flex flex-1 items-center md:flex-none md:shrink-0"
+          aria-label="Abilahome Electronics — home"
         >
-          Abilahome
-          <span className="text-brand">Electronics</span>
+          <Image
+            src="/abila-home-logo-preview.png"
+            alt="Abilahome Electronics"
+            width={1200}
+            height={420}
+            priority
+            className="h-9 w-auto sm:h-10"
+          />
         </Link>
 
         <form
@@ -111,42 +112,6 @@ export function Header({ categories = [] }: { categories?: CategoryList[] }) {
           )}
         </Link>
       </div>
-
-      {/* Second row: category nav (hidden on /assistant and /quote) */}
-      {!hideCategories && (
-        <nav
-          className="mx-auto hidden max-w-[1200px] gap-7 overflow-x-auto px-6 text-sm font-medium md:flex"
-          aria-label="Main navigation"
-        >
-          <Link
-            href="/products"
-            className="flex min-h-11 items-center font-semibold text-ink hover:text-brand"
-          >
-            All products
-          </Link>
-          {navCategories.map((category) => (
-            <Link
-              key={category.id}
-              href={`/products/${category.slug}`}
-              className="flex min-h-11 items-center whitespace-nowrap text-ink hover:text-brand"
-            >
-              {category.name}
-            </Link>
-          ))}
-          <Link
-            href="/projects"
-            className="flex min-h-11 items-center whitespace-nowrap text-ink hover:text-brand"
-          >
-            Projects
-          </Link>
-          <Link
-            href="/quote"
-            className="ml-auto flex min-h-11 items-center whitespace-nowrap font-semibold text-brand hover:underline"
-          >
-            Lab &amp; institution quotes
-          </Link>
-        </nav>
-      )}
     </header>
   )
 }
