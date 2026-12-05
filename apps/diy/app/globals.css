@@ -8,60 +8,56 @@
 
 @theme inline {
   --font-heading: var(--font-space-grotesk, var(--font-sans));
-  --color-ink: #16231d;
-  --color-cream: #f6f4ef;
-  --color-line: #e2ded3;
-  --color-brand: #0b5d45;
-  --color-brand-soft: #d8ebe3;
-  --color-brand-tint: #e4f0ea;
-  --color-cta: #f5b301;
-  --color-cta-foreground: #16231d;
-  --color-muted-warm: #e9e5da;
-  --color-placeholder: #cfcabd;
+  --color-ink: #092F5B;
+  --color-cream: #FFFFFF;
+  --color-line: #d9e2ec;
+  --color-brand: #092F5B;
+  --color-brand-soft: #e6f4f9;
+  --color-brand-tint: #eaf7fb;
+  --color-cta: #00A6CE;
+  --color-cta-foreground: #FFFFFF;
+  --color-muted-warm: #eef3f8;
+  --color-placeholder: #b7c9d9;
 }
 
 :root {
-  --background: #f6f4ef;
-  --foreground: #16231d;
-  --card: #ffffff;
-  --card-foreground: #16231d;
-  --popover: #ffffff;
-  --popover-foreground: #16231d;
-  /* Yellow CTA — dark label (design buttons) */
-  --primary: #f5b301;
-  --primary-foreground: #16231d;
-  /* Green — links, accents, secondary panels */
-  --secondary: #0b5d45;
-  --secondary-foreground: #ffffff;
-  --muted: #e9e5da;
-  --muted-foreground: #55625b;
-  --accent: #e4f0ea;
-  --accent-foreground: #0b5d45;
+  --background: #FFFFFF;
+  --foreground: #092F5B;
+  --card: #FFFFFF;
+  --card-foreground: #092F5B;
+  --popover: #FFFFFF;
+  --popover-foreground: #092F5B;
+  /* Cyan CTA */
+  --primary: #00A6CE;
+  --primary-foreground: #FFFFFF;
+  /* Navy — links, accents, secondary panels */
+  --secondary: #092F5B;
+  --secondary-foreground: #FFFFFF;
+  --muted: #eef3f8;
+  --muted-foreground: #3b5a7a;
+  --accent: #eaf7fb;
+  --accent-foreground: #092F5B;
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --border: #e2ded3;
-  --input: #cfcabd;
-  --ring: #f5b301;
-  --chart-1: #0b5d45;
-  --chart-2: #f5b301;
-  --chart-3: #55625b;
-  --chart-4: #d8ebe3;
-  --chart-5: #16231d;
+  --border: #d9e2ec;
+  --input: #b7c9d9;
+  --ring: #00A6CE;
+  --chart-1: #092F5B;
+  --chart-2: #00A6CE;
+  --chart-3: #3b5a7a;
+  --chart-4: #e6f4f9;
+  --chart-5: #092F5B;
   --radius: 0.75rem;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #16231d;
-  --sidebar-primary: #0b5d45;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e4f0ea;
-  --sidebar-accent-foreground: #0b5d45;
-  --sidebar-border: #e2ded3;
-  --sidebar-ring: #0b5d45;
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #092F5B;
+  --sidebar-primary: #092F5B;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #eaf7fb;
+  --sidebar-accent-foreground: #092F5B;
+  --sidebar-border: #d9e2ec;
+  --sidebar-ring: #00A6CE;
 }
 
-/*
- * Dark mode kept functional for the admin hotkey (cmd+D).
- * Storefront ships light-only per design.
- */
 .dark {
   --background: #16231d;
   --foreground: #f6f4ef;

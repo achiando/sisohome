@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+  <title id="title">ABILA HOME logo</title>
+  <desc id="desc">A minimalist navy and cyan logo combining a stylized letter A, a home roofline, and electronic circuit connections.</desc>
+  <defs>
+    <style>
+      .navy{fill:#092F5B}
+      .cyan{fill:#00A6CE}
+      .word{font-family:Arial,Helvetica,sans-serif;font-weight:700;letter-spacing:5px}
+      .sub{font-family:Arial,Helvetica,sans-serif;font-weight:600;letter-spacing:15px}
+    </style>
+  </defs>
+  <!-- Symbol: architectural A / roof form -->
+  <g transform="translate(45 42)">
+    <path class="navy" d="M18 260 157 34q9-14 25-14h45q16 0 25 14l88 144h-66l-69-111-115 193z"/>
+    <path class="navy" d="M230 260h-69l40-66h69z"/>
+    <!-- Open doorway / home detail -->
+    <path class="navy" d="M265 260h-28l27-44 28 44z" opacity=".0"/>
+    <!-- Circuit sweep and three branches -->
+    <path d="M34 249C104 164 170 131 254 131h51l27-27h63" fill="none" stroke="#00A6CE" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M188 154h108l25-25h74" fill="none" stroke="#00A6CE" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M218 178h79l25 25h73" fill="none" stroke="#00A6CE" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <g fill="#FFFFFF" stroke="#00A6CE" stroke-width="10">
+      <circle cx="404" cy="104" r="13"/><circle cx="404" cy="129" r="13"/><circle cx="404" cy="203" r="13"/>
+    </g>
+    <!-- Small four-pane window -->
+    <g class="cyan"><rect x="100" y="211" width="22" height="22" rx="2"/><rect x="128" y="211" width="22" height="22" rx="2"/><rect x="100" y="239" width="22" height="22" rx="2"/><rect x="128" y="239" width="22" height="22" rx="2"/></g>
+  </g>
+  <!-- Divider -->
+  <path d="M535 76v268" stroke="#D7E1EA" stroke-width="3"/>
+  <!-- Wordmark -->
+  <text x="600" y="218" class="navy word" font-size="112">ABILA</text>
+  <path d="M604 264h98M1000 264h98" stroke="#00A6CE" stroke-width="7" stroke-linecap="square"/>
+  <text x="728" y="282" class="cyan sub" font-size="38">HOME</text>
+</svg>
