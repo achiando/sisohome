@@ -13,7 +13,7 @@ import {
 } from "@/lib/projects"
 import { ProductCard } from "@/components/product-card"
 import { ProjectCard } from "@/components/project-card"
-import { MessageCircle, Package } from "lucide-react"
+import { MessageCircle, Package, Truck } from "lucide-react"
 import {
   getWhatsAppLinkWithMessage,
 } from "@/lib/quote-basket"
@@ -83,7 +83,8 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
+          {/* Desktop-only: design mobile home goes hero → categories */}
+          <div className="hidden gap-3 lg:grid lg:grid-cols-1">
             <div className="diy-card flex flex-col justify-center gap-1.5 p-5">
               <b className="font-heading text-[28px] leading-none font-bold text-ink">
                 {totalProducts}
@@ -213,6 +214,35 @@ export default async function HomePage() {
           </div>
         </section>
       )}
+
+      {/* Countrywide delivery */}
+      <section className="mx-auto w-full max-w-[1200px] px-4 pt-6 sm:px-6 md:pt-8">
+        <div className="diy-card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:gap-5 sm:p-6">
+          <span
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-brand-tint text-brand"
+            aria-hidden="true"
+          >
+            <Truck className="h-5 w-5" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold tracking-[0.06em] text-brand uppercase">
+              Countrywide delivery
+            </p>
+            <h2 className="mt-1 font-heading text-lg font-bold text-ink sm:text-xl">
+              We deliver countrywide
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Through our courier partners. Delivery orders are prepaid.
+            </p>
+          </div>
+          <Link
+            href="/quote"
+            className="diy-btn shrink-0 bg-cta px-5 text-cta-foreground sm:ml-auto"
+          >
+            Request a quote
+          </Link>
+        </div>
+      </section>
 
       {/* Tip cards */}
       <section className="mx-auto w-full max-w-[1200px] px-4 pt-6 pb-8 sm:px-6 md:pt-8 md:pb-12">

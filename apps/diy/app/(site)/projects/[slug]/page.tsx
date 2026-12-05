@@ -12,7 +12,6 @@ import { getWhatsAppBaseLink } from "@/lib/quote-basket"
 import { formatKsh } from "@/lib/money"
 import { Breadcrumbs } from "@/components/breadcrumbs"
 import { ProjectCard } from "@/components/project-card"
-import { QuoteBar } from "@/components/quote-bar"
 import { AddProjectToQuote } from "@/components/add-project-to-quote"
 
 interface ProjectPageProps {
@@ -372,8 +371,6 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
           </section>
         )}
       </div>
-
-      <QuoteBar />
     </div>
   )
 }

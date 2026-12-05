@@ -20,7 +20,6 @@ import { formatKsh } from "@/lib/money"
 import { parseSpecifications } from "@/lib/specifications"
 import { ProductCard } from "@/components/product-card"
 import { ProjectCard } from "@/components/project-card"
-import { QuoteBar } from "@/components/quote-bar"
 import { ShopMaps } from "@/components/shop-maps"
 
 interface ProductClientProps {
@@ -78,7 +77,7 @@ export function ProductClient({
   const scrollItem = "w-[68%] shrink-0 snap-start sm:w-[45%] md:w-[31%] lg:w-[23%]"
 
   return (
-    <div className="pb-24 lg:pb-0">
+    <div className="pb-6">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_1fr] lg:gap-8">
         {/* Product image gallery */}
         <div>
@@ -425,8 +424,6 @@ export function ProductClient({
       <div className="mt-8">
         <ShopMaps />
       </div>
-
-      <QuoteBar />
     </div>
   )
 }

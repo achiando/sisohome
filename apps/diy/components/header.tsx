@@ -10,6 +10,8 @@ import { getQuoteBasketCount, QUOTE_BASKET_EVENT } from "@/lib/quote-basket"
 import { useEffect, useState } from "react"
 import type { CategoryList } from "@/lib/products"
 
+const QUICK_SEARCHES = ["Soldering", "Arduino", "Sensors", "Starter kits"]
+
 export function Header({ categories = [] }: { categories?: CategoryList[] }) {
   const [quoteCount, setQuoteCount] = useState(0)
 
@@ -51,14 +53,6 @@ export function Header({ categories = [] }: { categories?: CategoryList[] }) {
             className="diy-input h-12 border-ink bg-cream pl-11 text-ink placeholder:text-muted-foreground focus-visible:border-ink focus-visible:ring-cta"
           />
         </form>
-
-        <Link
-          href="/search"
-          aria-label="Search products and projects"
-          className="p-2 text-ink md:hidden"
-        >
-          <Search className="h-5 w-5" aria-hidden="true" />
-        </Link>
 
         <Link href="/assistant" className="hidden lg:block">
           <Button
@@ -106,6 +100,31 @@ export function Header({ categories = [] }: { categories?: CategoryList[] }) {
             </Badge>
           )}
         </Link>
+      </div>
+
+      {/* Mobile: search bar + quick chips (design) */}
+      <div className="border-t border-line bg-white px-4 pt-3 pb-3 md:hidden">
+        <form action="/search" method="get" role="search">
+          <Input
+            type="search"
+            name="q"
+            placeholder="Search parts, e.g. HC-SR04, 10k resistor"
+            aria-label="Search products and projects"
+            leftIcon={<Search className="size-4" aria-hidden="true" />}
+            className="diy-input h-12 border-ink bg-cream pl-11 text-ink placeholder:text-muted-foreground focus-visible:border-ink focus-visible:ring-cta"
+          />
+        </form>
+        <div className="scrollbar-none -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-0.5">
+          {QUICK_SEARCHES.map((query) => (
+            <Link
+              key={query}
+              href={`/search?q=${encodeURIComponent(query)}`}
+              className="shrink-0 rounded-full border border-line bg-cream px-3.5 py-2 text-[13px] whitespace-nowrap text-ink"
+            >
+              {query}
+            </Link>
+          ))}
+        </div>
       </div>
 
       {/* Second row: category nav */}

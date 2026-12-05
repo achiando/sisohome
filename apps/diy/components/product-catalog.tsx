@@ -5,7 +5,6 @@ import Link from "next/link"
 import { Search } from "lucide-react"
 import { CategoryChips } from "@/components/category-chips"
 import { ProductCard } from "@/components/product-card"
-import { QuoteBar } from "@/components/quote-bar"
 import type { CategoryList, ProductWithCategory } from "@/lib/products"
 
 type SortKey = "popular" | "price-asc" | "price-desc" | "name"
@@ -72,7 +71,7 @@ export function ProductCatalog({
   const total = products.length
 
   return (
-    <div className="pb-24 lg:pb-0">
+    <div className="pb-6">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-heading text-2xl font-bold text-ink sm:text-3xl">
@@ -173,8 +172,6 @@ export function ProductCatalog({
           Request a Quote
         </Link>
       </div>
-
-      <QuoteBar />
     </div>
   )
 }

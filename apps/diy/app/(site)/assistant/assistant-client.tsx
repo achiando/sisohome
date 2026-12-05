@@ -387,7 +387,7 @@ export function AssistantClient({ suggestions }: AssistantClientProps) {
     latest?.result?.type === "products" ? latest.result.products : null
 
   return (
-    <div className="pb-24 lg:pb-0">
+    <div className="pb-6">
       <div className="mx-auto w-full max-w-[1200px] px-4 py-5 sm:px-6 sm:py-6">
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.5fr_1fr] lg:gap-6">
           {/* Conversation */}

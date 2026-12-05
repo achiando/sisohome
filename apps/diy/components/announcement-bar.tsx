@@ -23,8 +23,7 @@ export function AnnouncementBar() {
               aria-label={`Call us on ${phoneDisplay}`}
             >
               <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">{phoneDisplay}</span>
-              <span className="sm:hidden">Call</span>
+              <span>{phoneDisplay}</span>
             </a>
           )}
           <a

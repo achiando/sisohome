@@ -9,7 +9,6 @@ import {
 } from "@/lib/projects"
 import { ProjectCard } from "@/components/project-card"
 import { Breadcrumbs } from "@/components/breadcrumbs"
-import { QuoteBar } from "@/components/quote-bar"
 
 interface ProjectsPageProps {
   searchParams: Promise<{ category?: string }>
@@ -122,8 +121,6 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
           View Your Quote
         </Link>
       </div>
-
-      <QuoteBar />
     </div>
   )
 }
