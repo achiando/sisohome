@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { getAllCategories } from "@/lib/products"
+import { getAllCategories, getProductPickerOptions } from "@/lib/products"
 import { ProductForm } from "../product-form"
 
 export const metadata: Metadata = {
@@ -7,7 +7,10 @@ export const metadata: Metadata = {
 }
 
 export default async function NewProductPage() {
-  const categories = await getAllCategories()
+  const [categories, productOptions] = await Promise.all([
+    getAllCategories(),
+    getProductPickerOptions(),
+  ])
 
   return (
     <ProductForm
@@ -15,6 +18,7 @@ export default async function NewProductPage() {
         id: category.id,
         name: category.name,
       }))}
+      productOptions={productOptions}
     />
   )
 }

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ChevronLeft, Plus, X } from "lucide-react"
+import { ChevronLeft, Plus, Search, X } from "lucide-react"
 import { Alert, AlertDescription } from "@workspace/ui/components/alert"
 import { Button } from "@workspace/ui/components/button"
 import { UniversalForm } from "@workspace/ui/components/form"
@@ -18,6 +18,11 @@ import {
 import { parseSpecifications, type SpecificationItem } from "@/lib/specifications"
 
 interface FormCategory {
+  id: string
+  name: string
+}
+
+export interface FormProductOption {
   id: string
   name: string
 }
@@ -38,6 +43,7 @@ export interface ProductFormProduct {
   seoDesc: string | null
   specifications: unknown
   images: unknown
+  oftenBoughtWith?: string[] | null
 }
 
 interface SpecRow {
@@ -148,12 +154,122 @@ function SpecificationsEditor({
   )
 }
 
+function OftenBoughtWithEditor({
+  value,
+  onChange,
+  options,
+}: {
+  value: unknown
+  onChange: (next: unknown) => void
+  options: FormProductOption[]
+}) {
+  const [query, setQuery] = useState("")
+  const selected: string[] = Array.isArray(value)
+    ? (value as unknown[]).filter((id): id is string => typeof id === "string")
+    : []
+  const selectedSet = new Set(selected)
+
+  const toggle = (id: string) => {
+    if (selectedSet.has(id)) {
+      onChange(selected.filter((existing) => existing !== id))
+    } else if (selected.length < 12) {
+      onChange([...selected, id])
+    }
+  }
+
+  const q = query.trim().toLowerCase()
+  const filtered = q
+    ? options.filter((option) => option.name.toLowerCase().includes(q))
+    : options
+  const nameById = new Map(options.map((option) => [option.id, option.name]))
+
+  return (
+    <div className="space-y-3">
+      <p className="text-xs text-muted-foreground">
+        Products shown in &quot;Often bought with&quot; on this product&apos;s page,
+        ahead of quote-history suggestions. Leave empty to use quote history only.
+      </p>
+
+      {selected.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {selected.map((id) => (
+            <span
+              key={id}
+              className="inline-flex max-w-full items-center gap-1 rounded-full border border-border bg-muted px-2.5 py-1 text-xs"
+            >
+              <span className="truncate">{nameById.get(id) ?? id}</span>
+              <button
+                type="button"
+                aria-label={`Remove ${nameById.get(id) ?? "product"}`}
+                onClick={() => toggle(id)}
+                className="shrink-0 rounded-full p-0.5 hover:bg-background"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+
+      <div className="relative">
+        <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          id="often-bought-search"
+          inputSize="sm"
+          placeholder="Search products to add…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          className="pl-9"
+        />
+      </div>
+
+      <div className="max-h-56 overflow-y-auto rounded-xl border border-border/70">
+        {filtered.length === 0 ? (
+          <p className="p-3 text-xs text-muted-foreground">No products match.</p>
+        ) : (
+          <ul>
+            {filtered.map((option) => {
+              const isSelected = selectedSet.has(option.id)
+              const disabled = !isSelected && selected.length >= 12
+              return (
+                <li key={option.id} className="border-b border-border/50 last:border-b-0">
+                  <button
+                    type="button"
+                    onClick={() => toggle(option.id)}
+                    disabled={disabled}
+                    aria-pressed={isSelected}
+                    className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-sm transition hover:bg-muted/60 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <span className="truncate">{option.name}</span>
+                    <span
+                      className={`shrink-0 text-xs font-medium ${
+                        isSelected ? "text-brand" : "text-muted-foreground"
+                      }`}
+                    >
+                      {isSelected ? "Selected ✓" : "Add"}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </div>
+      <p className="text-[11px] text-muted-foreground">
+        {selected.length}/12 selected
+      </p>
+    </div>
+  )
+}
+
 export function ProductForm({
   product,
   categories,
+  productOptions = [],
 }: {
   product?: ProductFormProduct
   categories: FormCategory[]
+  productOptions?: FormProductOption[]
 }) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
@@ -174,6 +290,9 @@ export function ProductForm({
     seoDesc: product?.seoDesc ?? "",
     specifications: toSpecRows(product?.specifications),
     images: toImageRows(product?.images),
+    oftenBoughtWith: Array.isArray(product?.oftenBoughtWith)
+      ? product.oftenBoughtWith
+      : [],
   }))
 
   const handleChange = (name: string, value: unknown) => {
@@ -218,6 +337,11 @@ export function ProductForm({
       images: imageRows
         .map((row): ProductImageInput => ({ url: row.url.trim(), alt: row.alt.trim() }))
         .filter((row) => row.url || row.alt),
+      oftenBoughtWith: Array.isArray(source.oftenBoughtWith)
+        ? (source.oftenBoughtWith as unknown[]).filter(
+            (id): id is string => typeof id === "string" && id.trim().length > 0,
+          )
+        : [],
     }
   }
 
@@ -364,6 +488,29 @@ export function ProductForm({
                   colSpan: "full",
                   render: ({ value, onChange }) => (
                     <SpecificationsEditor value={value} onChange={onChange} />
+                  ),
+                },
+              ],
+            },
+            {
+              id: "affinity",
+              title: "Frequently bought together",
+              description: "Products shown in “Often bought with” on this product page.",
+              columns: 4,
+              fields: [
+                {
+                  name: "oftenBoughtWith",
+                  label: "Often bought with",
+                  type: "custom",
+                  colSpan: "full",
+                  render: ({ value, onChange }) => (
+                    <OftenBoughtWithEditor
+                      value={value}
+                      onChange={onChange}
+                      options={productOptions.filter(
+                        (option) => option.id !== product?.id,
+                      )}
+                    />
                   ),
                 },
               ],

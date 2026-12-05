@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/db"
-import { getAllCategories } from "@/lib/products"
+import { getAllCategories, getProductPickerOptions } from "@/lib/products"
 import { ProductForm, type ProductFormProduct } from "../../product-form"
 
 export const metadata: Metadata = {
@@ -22,7 +22,10 @@ export default async function EditProductPage({
 
   if (!product) notFound()
 
-  const categories = await getAllCategories()
+  const [categories, productOptions] = await Promise.all([
+    getAllCategories(),
+    getProductPickerOptions(),
+  ])
   const categoryOptions = categories.map((category) => ({
     id: category.id,
     name: category.name,
@@ -53,7 +56,14 @@ export default async function EditProductPage({
     seoDesc: product.seoDesc,
     specifications: product.specifications,
     images: product.images,
+    oftenBoughtWith: product.oftenBoughtWith,
   }
 
-  return <ProductForm product={formProduct} categories={categoryOptions} />
+  return (
+    <ProductForm
+      product={formProduct}
+      categories={categoryOptions}
+      productOptions={productOptions}
+    />
+  )
 }

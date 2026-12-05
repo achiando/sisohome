@@ -24,14 +24,16 @@ import { ShopMaps } from "@/components/shop-maps"
 
 interface ProductClientProps {
   product: ProductWithCategory
-  relatedProducts: ProductWithCategory[]
+  oftenBoughtWith: ProductWithCategory[]
+  recommendedProducts: ProductWithCategory[]
   relatedProjects: ProjectListItem[]
   projectsTitle: string
 }
 
 export function ProductClient({
   product,
-  relatedProducts,
+  oftenBoughtWith,
+  recommendedProducts,
   relatedProjects,
   projectsTitle,
 }: ProductClientProps) {
@@ -40,6 +42,9 @@ export function ProductClient({
   const [selectedImage, setSelectedImage] = useState(0)
   const [quantity, setQuantity] = useState(1)
   const price = formatKsh(product.priceCents)
+  const packMatch = product.unit?.match(/^Pack of (\d+)$/)
+  const packSize = packMatch ? Number(packMatch[1]) : null
+  const soldPer = product.unit && product.unit !== "Each" ? product.unit : null
 
   const handleAddToQuote = () => {
     const quoteItem: QuoteItem = {
@@ -159,10 +164,15 @@ export function ProductClient({
           </p>
 
           {price ? (
-            <div className="mt-1 flex flex-wrap items-baseline gap-3">
+            <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span className="font-heading text-[28px] font-bold text-ink sm:text-4xl">
                 {price}
               </span>
+              {soldPer && (
+                <span className="text-[13px] font-semibold text-ink">
+                  per {soldPer}
+                </span>
+              )}
               <span className="text-[13px] font-semibold text-brand">
                 Final pricing confirmed in your quote
               </span>
@@ -175,12 +185,36 @@ export function ProductClient({
             </div>
           )}
 
+          {soldPer && (
+            <p className="text-[13px] text-muted-foreground">
+              Sold per{" "}
+              <span className="font-medium text-ink">{soldPer}</span>
+              {packSize ? (
+                <>
+                  {" "}
+                  — the quantity below counts{" "}
+                  <span className="font-medium text-ink">
+                    packs, not individual pieces
+                  </span>
+                  {" "}
+                  ({product.unit} = {packSize} pieces)
+                </>
+              ) : null}
+            </p>
+          )}
+
           {/* Quantity + primary CTA */}
           <div className="mt-2 flex gap-2.5">
             <div
               className="diy-card flex h-12 flex-[0_0_130px] items-center justify-between px-1"
               role="group"
-              aria-label="Quantity"
+              aria-label={
+                packSize
+                  ? `Quantity — number of packs of ${packSize}`
+                  : soldPer
+                    ? `Quantity — number of ${soldPer.toLowerCase()}s`
+                    : "Quantity"
+              }
             >
               <button
                 type="button"
@@ -236,13 +270,6 @@ export function ProductClient({
           >
             Ask about this part on WhatsApp
           </a>
-
-          {product.unit && product.unit !== "Each" && (
-            <p className="mt-1 text-[13px] text-muted-foreground">
-              Sold per{" "}
-              <span className="font-medium text-ink">{product.unit}</span>
-            </p>
-          )}
 
           <div className="diy-card mt-2 p-3.5 text-[13px] leading-relaxed">
             <b className="font-semibold text-ink">
@@ -351,12 +378,30 @@ export function ProductClient({
         </section>
       )}
 
-      {/* Often bought with / related products */}
-      {relatedProducts.length > 0 && (
-        <section className="mt-10 lg:mt-14" aria-label="Related products">
+      {/* Often bought with — admin picks + quote-history co-occurrence */}
+      {oftenBoughtWith.length > 0 && (
+        <section className="mt-10 lg:mt-14" aria-label="Often bought with">
           <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
             <h2 className="font-heading text-lg font-bold text-ink sm:text-xl md:text-2xl">
               Often bought with
+            </h2>
+          </div>
+          <div className={scrollRow}>
+            {oftenBoughtWith.map((related) => (
+              <div key={related.id} className={scrollItem}>
+                <ProductCard product={related} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Recommended — same-category siblings (always available fallback) */}
+      {recommendedProducts.length > 0 && (
+        <section className="mt-10 lg:mt-14" aria-label="Recommended products">
+          <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+            <h2 className="font-heading text-lg font-bold text-ink sm:text-xl md:text-2xl">
+              Recommended
             </h2>
             <Link
               href={`/products/${product.category.slug}`}
@@ -366,7 +411,7 @@ export function ProductClient({
             </Link>
           </div>
           <div className={scrollRow}>
-            {relatedProducts.map((related) => (
+            {recommendedProducts.map((related) => (
               <div key={related.id} className={scrollItem}>
                 <ProductCard product={related} />
               </div>

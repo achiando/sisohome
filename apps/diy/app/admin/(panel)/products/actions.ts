@@ -66,10 +66,47 @@ interface ValidatedProduct {
   seoDesc: string | null
   specifications: SpecificationItem[]
   images: ProductImageInput[]
+  oftenBoughtWith: string[]
+}
+
+const OFTEN_BOUGHT_MAX = 12
+
+async function sanitizeOftenBoughtWith(
+  raw: unknown,
+  fieldErrors: Record<string, string>,
+  excludeId?: string,
+): Promise<string[]> {
+  if (!Array.isArray(raw)) return []
+
+  const ids: string[] = []
+  const seen = new Set<string>(excludeId ? [excludeId] : [])
+  for (const entry of raw) {
+    if (typeof entry !== "string") continue
+    const id = entry.trim()
+    if (!id || seen.has(id)) continue
+    seen.add(id)
+    ids.push(id)
+    if (ids.length >= OFTEN_BOUGHT_MAX) break
+  }
+  if (ids.length === 0) return []
+
+  const existing = await prisma.diyProduct.findMany({
+    where: { id: { in: ids } },
+    select: { id: true },
+  })
+  const validIds = new Set(existing.map((row) => row.id))
+  const missing = ids.filter((id) => !validIds.has(id))
+  if (missing.length > 0) {
+    fieldErrors.oftenBoughtWith =
+      "One or more selected products no longer exist. Re-pick them and save again."
+    return []
+  }
+  return ids
 }
 
 async function validateProduct(
   input: ProductInput,
+  editingId?: string,
 ): Promise<{ valid: ValidatedProduct } | { fieldErrors: Record<string, string> }> {
   const fieldErrors: Record<string, string> = {}
 
@@ -112,6 +149,9 @@ async function validateProduct(
   ) {
     fieldErrors.unit = "Use a standard unit or 'Pack of N' (e.g. Pack of 100)."
   }
+  if (isPackOfN && name && !name.includes(`(${unit})`)) {
+    fieldErrors.name = `Pack-of-N products must include "(${unit})" in the name, e.g. "Self Drilling Screws (Pack of 50)".`
+  }
 
   const rawPrice = cleanText(input.price)
   let priceCents = 0
@@ -133,6 +173,11 @@ async function validateProduct(
 
   const specifications = sanitizeSpecifications(input.specifications, fieldErrors)
   const images = sanitizeImages(input.images, fieldErrors)
+  const oftenBoughtWith = await sanitizeOftenBoughtWith(
+    input.oftenBoughtWith,
+    fieldErrors,
+    editingId,
+  )
 
   if (Object.keys(fieldErrors).length > 0) return { fieldErrors }
 
@@ -152,6 +197,7 @@ async function validateProduct(
       seoDesc: cleanText(input.seoDesc) || null,
       specifications,
       images,
+      oftenBoughtWith,
     },
   }
 }
@@ -200,7 +246,7 @@ export async function updateProduct(
     return { ok: false, error: "That product no longer exists." }
   }
 
-  const result = await validateProduct(input)
+  const result = await validateProduct(input, id)
   if ("fieldErrors" in result) return { ok: false, fieldErrors: result.fieldErrors }
 
   const conflict = await assertSlugAvailable(result.valid.slug, id)

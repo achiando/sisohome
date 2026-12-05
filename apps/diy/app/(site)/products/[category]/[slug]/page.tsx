@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { getProductBySlug, getRelatedProducts } from "@/lib/products"
+import { getProductBySlug, getOftenBoughtWith, getRelatedProducts } from "@/lib/products"
 import {
   getProjectsUsingProduct,
   getFeaturedProjects,
@@ -40,7 +40,8 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     notFound()
   }
 
-  const relatedProducts = await getRelatedProducts(product.categoryId, product.id)
+  const oftenBoughtWith = await getOftenBoughtWith(product)
+  const recommendedProducts = await getRelatedProducts(product.categoryId, product.id)
 
   let relatedProjects = await getProjectsUsingProduct(product.id, 8)
   let projectsTitle = "Projects Using This Product"
@@ -80,7 +81,8 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
         <ProductClient
           product={product}
-          relatedProducts={relatedProducts}
+          oftenBoughtWith={oftenBoughtWith}
+          recommendedProducts={recommendedProducts}
           relatedProjects={relatedProjects}
           projectsTitle={projectsTitle}
         />

@@ -68,6 +68,7 @@ Indexes: `slug`, `sortOrder`, `isActive`.
 | `isFeatured` | bool | Homepage / featured rails |
 | `sortOrder` | int | |
 | `seoTitle` / `seoDesc` | string? | |
+| `oftenBoughtWith` | **string[]** | Product ids for "Often bought with" (admin picks, ahead of quote-history co-occurrence via `getOftenBoughtWith`) |
 | timestamps | DateTime | |
 
 Indexes: `slug`, `categoryId`, `isActive`, `isFeatured`, `sortOrder`.

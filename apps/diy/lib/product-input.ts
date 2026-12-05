@@ -30,6 +30,8 @@ export interface ProductInput {
   seoDesc: string
   specifications: SpecificationItem[]
   images: ProductImageInput[]
+  /** Product ids shown in "Often bought with" ahead of quote-history co-occurrence. */
+  oftenBoughtWith: string[]
 }
 
 export interface ProductSaveResult {
