@@ -2,17 +2,21 @@
 
 import Link from "next/link"
 import Image from "next/image"
-import { Search, ShoppingBasket } from "lucide-react"
+import { Search, ShoppingBasket, X } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
-import { Input } from "@workspace/ui/components/input"
 import { MobileNavigation } from "./mobile-navigation"
+import { SearchBox } from "./search-box"
 import { getQuoteBasketCount, QUOTE_BASKET_EVENT } from "@/lib/quote-basket"
 import { useEffect, useState } from "react"
 import type { CategoryList } from "@/lib/products"
 
+const SEARCH_INPUT_CLASS =
+  "diy-input h-12 border-ink bg-cream pl-11 text-ink placeholder:text-muted-foreground focus-visible:border-ink focus-visible:ring-cta"
+
 export function Header({ categories = [] }: { categories?: CategoryList[] }) {
   const [quoteCount, setQuoteCount] = useState(0)
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
 
   useEffect(() => {
     const syncCount = () => setQuoteCount(getQuoteBasketCount())
@@ -25,11 +29,26 @@ export function Header({ categories = [] }: { categories?: CategoryList[] }) {
     <header className="sticky top-0 z-50 w-full border-b border-line bg-white">
       {/* Single row: menu · logo · search · actions (base nav lives in the footer) */}
       <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-3 px-4 sm:gap-6 sm:px-6">
-        <MobileNavigation categories={categories} />
+        {!mobileSearchOpen && <MobileNavigation categories={categories} />}
+
+        {mobileSearchOpen && (
+          <button
+            type="button"
+            onClick={() => setMobileSearchOpen(false)}
+            aria-label="Close search"
+            className="rounded-xl p-2.5 text-ink hover:bg-muted md:hidden"
+          >
+            <X className="h-6 w-6" aria-hidden="true" />
+          </button>
+        )}
 
         <Link
           href="/"
-          className="flex flex-1 items-center md:flex-none md:shrink-0"
+          className={
+            mobileSearchOpen
+              ? "hidden md:flex md:items-center"
+              : "flex flex-1 items-center md:flex-none md:shrink-0"
+          }
           aria-label="Abilahome Electronics — home"
         >
           <Image
@@ -42,21 +61,11 @@ export function Header({ categories = [] }: { categories?: CategoryList[] }) {
           />
         </Link>
 
-        <form
-          action="/search"
-          method="get"
-          role="search"
+        {/* Desktop combobox — always mounted so resizing keeps a full header */}
+        <SearchBox
           className="hidden min-w-0 flex-1 md:block"
-        >
-          <Input
-            type="search"
-            name="q"
-            placeholder="Search parts, e.g. HC-SR04, 10k resistor"
-            aria-label="Search products and projects"
-            leftIcon={<Search className="size-4" aria-hidden="true" />}
-            className="diy-input h-12 border-ink bg-cream pl-11 text-ink placeholder:text-muted-foreground focus-visible:border-ink focus-visible:ring-cta"
-          />
-        </form>
+          inputClassName={SEARCH_INPUT_CLASS}
+        />
 
         <Link href="/assistant" className="hidden lg:block">
           <Button
@@ -87,30 +96,41 @@ export function Header({ categories = [] }: { categories?: CategoryList[] }) {
           </Button>
         </Link>
 
-        {/* Mobile: search + cart icons (no words) */}
-        <Link
-          href="/search"
-          aria-label="Search"
-          className="rounded-xl p-2.5 text-ink hover:bg-muted md:hidden"
-        >
-          <Search className="h-6 w-6" aria-hidden="true" />
-        </Link>
-        <Link
-          href="/quote"
-          aria-label={
-            quoteCount > 0
-              ? `Your quote, ${quoteCount} item${quoteCount === 1 ? "" : "s"}`
-              : "Your quote"
-          }
-          className="relative -mr-1 rounded-xl p-2.5 text-ink hover:bg-muted md:hidden"
-        >
-          <ShoppingBasket className="h-6 w-6" aria-hidden="true" />
-          {quoteCount > 0 && (
-            <Badge className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-cta px-1 text-xs font-bold text-ink">
-              {quoteCount > 99 ? "99+" : quoteCount}
-            </Badge>
-          )}
-        </Link>
+        {/* Mobile: inline search row, or search + cart icons (no words) */}
+        {mobileSearchOpen ? (
+          <SearchBox
+            autoFocus
+            className="min-w-0 flex-1 md:hidden"
+            inputClassName={SEARCH_INPUT_CLASS}
+          />
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() => setMobileSearchOpen(true)}
+              aria-label="Search"
+              className="rounded-xl p-2.5 text-ink hover:bg-muted md:hidden"
+            >
+              <Search className="h-6 w-6" aria-hidden="true" />
+            </button>
+            <Link
+              href="/quote"
+              aria-label={
+                quoteCount > 0
+                  ? `Your quote, ${quoteCount} item${quoteCount === 1 ? "" : "s"}`
+                  : "Your quote"
+              }
+              className="relative -mr-1 rounded-xl p-2.5 text-ink hover:bg-muted md:hidden"
+            >
+              <ShoppingBasket className="h-6 w-6" aria-hidden="true" />
+              {quoteCount > 0 && (
+                <Badge className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-cta px-1 text-xs font-bold text-ink">
+                  {quoteCount > 99 ? "99+" : quoteCount}
+                </Badge>
+              )}
+            </Link>
+          </>
+        )}
       </div>
     </header>
   )

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { prisma } from "@/lib/db"
 import { requireAdmin } from "@/lib/admin"
+import { invalidateProductSearchIndex } from "@/lib/search-index"
 import type {
   ProductImageInput,
   ProductInput,
@@ -229,6 +230,7 @@ export async function createProduct(input: ProductInput): Promise<ProductSaveRes
 
   await prisma.diyProduct.create({ data: { ...result.valid } })
   revalidatePath("/", "layout")
+  invalidateProductSearchIndex()
   return { ok: true }
 }
 
@@ -254,6 +256,7 @@ export async function updateProduct(
 
   await prisma.diyProduct.update({ where: { id }, data: { ...result.valid } })
   revalidatePath("/", "layout")
+  invalidateProductSearchIndex()
   return { ok: true }
 }
 
@@ -270,5 +273,6 @@ export async function deleteProduct(id: string): Promise<ProductSaveResult> {
 
   await prisma.diyProduct.delete({ where: { id } })
   revalidatePath("/", "layout")
+  invalidateProductSearchIndex()
   return { ok: true }
 }

@@ -4,7 +4,13 @@ import { formatKsh } from "@/lib/money"
 import type { ProductWithCategory } from "@/lib/products"
 import { AddToQuoteButton } from "./add-to-quote-button"
 
-export function ProductCard({ product }: { product: ProductWithCategory }) {
+export function ProductCard({
+  product,
+  matchReasons,
+}: {
+  product: ProductWithCategory
+  matchReasons?: string[]
+}) {
   const images = Array.isArray(product.images) ? product.images : []
   const first = images[0] as { url?: string; alt?: string } | undefined
   const imageUrl =
@@ -44,6 +50,18 @@ export function ProductCard({ product }: { product: ProductWithCategory }) {
         <h3 className="line-clamp-2 text-sm leading-snug font-semibold text-ink group-hover:text-brand">
           {product.name}
         </h3>
+        {matchReasons && matchReasons.length > 0 && (
+          <div className="flex flex-wrap gap-1">
+            {matchReasons.map((reason) => (
+              <span
+                key={reason}
+                className="rounded-full bg-cta/15 px-1.5 py-0.5 text-[10px] font-medium text-ink"
+              >
+                {reason}
+              </span>
+            ))}
+          </div>
+        )}
         <div className="mt-auto pt-1">
           {price ? (
             <p className="font-heading text-[17px] font-bold text-ink">
