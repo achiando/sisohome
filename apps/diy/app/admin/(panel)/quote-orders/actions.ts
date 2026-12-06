@@ -4,11 +4,16 @@ import { revalidatePath } from "next/cache"
 import { prisma } from "@/lib/db"
 import { requireAdmin } from "@/lib/admin"
 import { isQuoteOrderStatus } from "@/lib/quote-order"
+import { isPaymentMode } from "@/lib/payment-modes"
+import { ORDER_DOCUMENT_KINDS } from "@/lib/order-documents"
 import { cleanText } from "@/lib/validate"
 
 function revalidateOrder(id: string) {
   revalidatePath("/admin/quote-orders")
   revalidatePath("/admin/quote-orders/" + id)
+  for (const kind of ORDER_DOCUMENT_KINDS) {
+    revalidatePath(`/admin/quote-orders/${id}/documents/${kind}`)
+  }
   revalidatePath("/admin")
 }
 
@@ -133,6 +138,86 @@ export async function updateQuoteOrderDispatch(
   }
 
   await prisma.diyQuoteOrder.update({ where: { id }, data })
+  revalidateOrder(id)
+  return { ok: true }
+}
+
+export async function recordQuoteOrderPayment(
+  id: string,
+  input: { mode: string; code?: string },
+): Promise<{ ok: boolean; error?: string }> {
+  await requireAdmin()
+
+  const mode = cleanText(input.mode)
+  if (!isPaymentMode(mode)) {
+    return { ok: false, error: "Choose a valid mode of payment." }
+  }
+
+  const code = cleanText(input.code ?? "")
+  if (code.length > 120) {
+    return { ok: false, error: "Payment code is too long (max 120 characters)." }
+  }
+
+  const existing = await prisma.diyQuoteOrder.findUnique({
+    where: { id },
+    select: { id: true, status: true, paidAt: true },
+  })
+  if (!existing) {
+    return { ok: false, error: "Quote order not found." }
+  }
+
+  const paidStatuses = new Set(["PAID", "DISPATCHED", "COMPLETED"])
+  const data: {
+    paymentMode: string
+    paymentCode: string | null
+    paidAt: Date
+    status?: string
+  } = {
+    paymentMode: mode,
+    paymentCode: code || null,
+    paidAt: existing.paidAt ?? new Date(),
+  }
+  if (!paidStatuses.has(existing.status)) {
+    data.status = "PAID"
+  }
+
+  await prisma.diyQuoteOrder.update({ where: { id }, data })
+  revalidateOrder(id)
+  return { ok: true }
+}
+
+export async function updateQuoteOrderPacking(
+  id: string,
+  productIds: string[],
+): Promise<{ ok: boolean; error?: string }> {
+  await requireAdmin()
+
+  if (!Array.isArray(productIds)) {
+    return { ok: false, error: "Invalid packing list." }
+  }
+  if (productIds.length > 200) {
+    return { ok: false, error: "Too many items in the packing list." }
+  }
+  const cleaned: string[] = []
+  for (const raw of productIds) {
+    if (typeof raw !== "string" || raw.length === 0 || raw.length > 128) {
+      return { ok: false, error: "Invalid product id in packing list." }
+    }
+    cleaned.push(raw)
+  }
+
+  const existing = await prisma.diyQuoteOrder.findUnique({
+    where: { id },
+    select: { id: true },
+  })
+  if (!existing) {
+    return { ok: false, error: "Quote order not found." }
+  }
+
+  await prisma.diyQuoteOrder.update({
+    where: { id },
+    data: { packedItems: cleaned },
+  })
   revalidateOrder(id)
   return { ok: true }
 }

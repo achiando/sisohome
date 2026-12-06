@@ -21,7 +21,10 @@ export default async function AdminPanelLayout({
   return (
     <div className="min-h-screen bg-muted/30">
       <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col md:flex-row">
-        <aside className="flex w-full flex-col gap-5 border-b border-border bg-card p-4 md:w-64 md:shrink-0 md:border-r md:border-b-0 md:p-5">
+        <aside
+          data-print-hide
+          className="flex w-full flex-col gap-5 border-b border-border bg-card p-4 md:w-64 md:shrink-0 md:border-r md:border-b-0 md:p-5"
+        >
           <div className="flex items-center justify-between gap-3 md:block">
             <Link href="/admin" className="flex items-center gap-2">
               <span className="text-sm font-semibold tracking-tight">

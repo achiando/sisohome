@@ -25,7 +25,9 @@
     "NEXT_PUBLIC_SITE_URL",
     "COMPANY_ADDRESS",
     "COMPANY_PHONE",
-    "COMPANY_EMAIL"
+    "COMPANY_EMAIL",
+    "COMPANY_NAME",
+    "COMPANY_KRA_PIN"
   ],
   "tasks": {
     "build": {

@@ -9,7 +9,13 @@ import { prisma } from "@/lib/db"
 import { formatKsh, VAT_RATE } from "@/lib/money"
 import { isOrgQuoteFor, type QuoteOrderDetails, type QuoteOrderItemLine } from "@/lib/quote-order"
 import { quoteStatusLabel } from "@/lib/quote-order-status"
+import {
+  isOrderDocumentAllowed,
+  type OrderDocumentKind,
+} from "@/lib/order-documents"
 import { OrderOpsPanel } from "./order-ops"
+import { PackingPanel } from "./packing-panel"
+import { PaymentPanel } from "./payment-panel"
 import { QuoteOrderStatusStepper } from "./status-control"
 
 export const metadata: Metadata = {
@@ -59,28 +65,59 @@ export default async function QuoteOrderDetailPage({
     `Hello ${order.name}, regarding your quote ${order.reference} from Abilahome Electronics…`,
   )}`
 
-  const docs = [
+  const docMeta: {
+    kind: OrderDocumentKind
+    label: string
+    allowed: boolean
+    state: string
+    hint: string
+  }[] = [
     {
+      kind: "quotation",
       label: "Quotation",
-      state: "Sent with original request",
-      hint: "PDF generation is not enabled yet.",
+      allowed: isOrderDocumentAllowed("quotation", order),
+      state: "Ready",
+      hint: "Print / PDF · share on WhatsApp",
     },
     {
-      label: "Invoice (eTIMS)",
-      state: isOrg ? "Not issued" : "N/A — individual quote",
-      hint: "Generate invoice is not enabled yet.",
+      kind: "invoice",
+      label: "Tax invoice",
+      allowed: isOrderDocumentAllowed("invoice", order),
+      state: order.paidAt ? "Paid" : "Amount due",
+      hint: "No eTIMS number is invented by this system",
     },
     {
-      label: "Receipt",
+      kind: "receipt",
+      label: "Payment receipt",
+      allowed: isOrderDocumentAllowed("receipt", order),
+      state: order.paidAt ? "Ready" : "After payment",
+      hint: order.paidAt
+        ? `Mode: ${order.paymentMode ?? "not recorded"}${order.paymentCode ? ` · ${order.paymentCode}` : ""}`
+        : "Record payment to enable the receipt",
+    },
+    {
+      kind: "delivery-note",
+      label: "Delivery note",
+      allowed: isOrderDocumentAllowed("delivery-note", order),
       state:
-        order.status === "PAID" ||
-        order.status === "DISPATCHED" ||
-        order.status === "COMPLETED"
-          ? "Eligible after payment"
-          : "After payment",
-      hint: "Generate receipt is not enabled yet.",
+        order.packedItems != null && Array.isArray(order.packedItems)
+          ? `${(order.packedItems as string[]).length} packed`
+          : "Packing not started",
+      hint: "Shows packed lines and unpaid warning",
     },
   ]
+
+  const packingLines = items.map((item) => ({
+    productId: item.productId,
+    name: item.name,
+    quantity: item.quantity,
+    unit: item.unit,
+  }))
+  const packedProductIds = Array.isArray(order.packedItems)
+    ? order.packedItems.filter(
+        (value): value is string => typeof value === "string",
+      )
+    : []
 
   return (
     <div className="space-y-6">
@@ -225,21 +262,63 @@ export default async function QuoteOrderDetailPage({
             </CardHeader>
             <CardContent>
               <ul className="divide-y">
-                {docs.map((doc) => (
+                {docMeta.map((doc) => (
                   <li
-                    key={doc.label}
+                    key={doc.kind}
                     className="flex flex-wrap items-start justify-between gap-3 py-3"
                   >
-                    <div>
+                    <div className="min-w-0">
                       <p className="font-medium">{doc.label}</p>
                       <p className="text-sm text-muted-foreground">
                         {doc.hint}
                       </p>
                     </div>
-                    <Badge variant="neutral">{doc.state}</Badge>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <Badge variant="neutral">{doc.state}</Badge>
+                      {doc.allowed ? (
+                        <Link
+                          href={`/admin/quote-orders/${order.id}/documents/${doc.kind}`}
+                          className="inline-flex min-h-11 items-center rounded-lg border border-input px-3 text-sm font-medium transition-colors hover:bg-accent"
+                        >
+                          Open
+                        </Link>
+                      ) : null}
+                    </div>
                   </li>
                 ))}
               </ul>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Payment</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <PaymentPanel
+                orderId={order.id}
+                totalCents={order.totalCents}
+                isPaid={Boolean(order.paidAt)}
+                paidAt={order.paidAt}
+                paymentMode={order.paymentMode}
+                paymentCode={order.paymentCode}
+              />
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Packing</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <PackingPanel
+                key={packedProductIds.join("|")}
+                orderId={order.id}
+                lines={packingLines}
+                packedProductIds={packedProductIds}
+                packingStarted={order.packedItems != null}
+                isPaid={Boolean(order.paidAt)}
+              />
             </CardContent>
           </Card>
 

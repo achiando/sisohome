@@ -150,3 +150,37 @@
   background: #e9e5da;
   border-radius: 10px;
 }
+
+
+/* ── Admin order documents (print / PDF) ─────────────────────────── */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+  }
+
+  [data-print-hide],
+  .no-print {
+    display: none !important;
+  }
+
+  .order-doc {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: #0f172a !important;
+  }
+
+  .order-doc * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}

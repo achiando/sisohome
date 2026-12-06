@@ -299,7 +299,9 @@ Env: loads `packages/tijwa-db/.env` then `apps/diy/.env`. Image dir: `apps/diy/p
 | `validate.ts` / `product-input.ts` | Admin form sanitize/slug/images |
 | `specifications.ts` / `project-images.ts` | Json parsers |
 | `consent-versions.ts` | `COOKIE_POLICY_VERSION` / `PRIVACY_POLICY_VERSION` / `TERMS_VERSION` (bump → re-prompt) |
-| `company.ts` | `COMPANY_ADDRESS`/`PHONE`/`EMAIL` env with `[REGISTERED ADDRESS]`/`[PHONE]` placeholders — never fabricate |
+| `company.ts` | `COMPANY_NAME` (default Abilahome Electronics), `COMPANY_ADDRESS`/`PHONE`/`EMAIL` env with `[REGISTERED ADDRESS]`/`[PHONE]` placeholders, optional `COMPANY_KRA_PIN` (omit line when unset) — never fabricate |
+| `payment-modes.ts` | Client-safe `PAYMENT_MODES` for recording admin payment mode |
+| `order-documents.ts` | Server builders for quotation / tax invoice / receipt / delivery note (company header, totals, callouts, packing + unpaid warnings) |
 | `visitor.ts` | Anonymous visitor cookie `tijwa_diy_visitor` (12mo, httpOnly) |
 | `legal-content.ts` | Terms / privacy / cookies page content (server) |
 
@@ -333,9 +335,10 @@ Basket is browser-only until submit; each submitted quote is **saved as a `DiyQu
 | Items JSON | `QuoteOrderItemLine[]` — productId, name, slug, categorySlug, quantity, unit, unitPriceCents, lineTotalCents, sourceProject |
 | Details JSON | `QuoteOrderDetails?` — quoteFor (`individual`\|`company`\|`institution`), email, companyName, kraPin, orgType, businessEmail, lpoNumber, needPdf, deliveryMethod (`collect`\|`delivery`), receivingTown, receiverPhone |
 | Statuses | `NEW` → `QUOTED` → `AWAITING_PAYMENT` → `PAID` → `DISPATCHED` → `COMPLETED` (`lib/quote-order-status.ts`; labels via `quoteStatusLabel`) |
-| Ops columns | `internalNotes`, `waybillNumber`, `courierPartner` (string name), `paidAt`, `dispatchedAt` — set from admin order detail |
+| Ops columns | `internalNotes`, `waybillNumber`, `courierPartner` (string name), `paidAt`, `dispatchedAt`, **`paymentMode`** (M-Pesa / Bank transfer / Card / Cash / Other), **`paymentCode`** (optional ref), **`packedItems`** (`string[]` productIds or `null`) — set from admin order detail |
 | Reference | `Q-XXXXXX` (unique, server-generated) |
-| Admin | `/admin/quote-orders` list + `/admin/quote-orders/[id]` detail (status stepper, delivery/ops, documents, customer + eTIMS) |
+| Documents | Admin routes `/admin/quote-orders/[id]/documents/{quotation\|invoice\|receipt\|delivery-note}` — print/PDF via `window.print()` + `@media print` (no PDF library). Numbers: quote ref / `INV-…` / `R-…` / `DN-…`. Receipt only when paid. **No eTIMS control numbers invented.** Lib: `lib/order-documents.ts` |
+| Admin | `/admin/quote-orders` list + `/admin/quote-orders/[id]` detail (status stepper, **payment mode + code**, **packing checklist**, delivery/ops, documents, customer + eTIMS) |
 | Customers | **No `DiyCustomer` model.** `/admin/customers` groups `DiyQuoteOrder` by normalized phone (`lib/phone.ts`); detail = `/admin/customers/[phone]` |
 | Libs | `lib/quote-order.ts` (`validateQuoteLead` — requires `consent`, `validateQuoteDetails`, `buildValidatedQuoteOrder`, WhatsApp + mailto builders), `components/quote-lead-form.tsx` (consent checkbox + privacy/data links) |
 | UI | Quote page: basket steppers → lead form (audience incl. institution, details, eTIMS when org, delivery radios, **consent checkbox**) → save → open WhatsApp; confirmation shows reference + next steps |
@@ -375,7 +378,7 @@ Also: `app/sitemap.ts` (includes `/terms` `/privacy` `/cookies`; `/data` omitted
 | Area | Paths |
 | --- | --- |
 | Auth | `/admin/login`, logout route, `auth-actions.ts` |
-| Panel | `/admin` dashboard · categories · products (list/new/edit, price + stock) · projects (list/new/edit) · **quote-orders** (list/detail/stepper) · **customers** (list + phone detail, derived from quote orders) · **settings** (shop details + courier partners) · `/admin/more` (mobile secondary nav) |
+| Panel | `/admin` dashboard · categories · products (list/new/edit, price + stock) · projects (list/new/edit) · **quote-orders** (list/detail/stepper, **payment + packing**, **`/documents/{quotation\|invoice\|receipt\|delivery-note}`** print/PDF) · **customers** (list + phone detail, derived from quote orders) · **settings** (shop details + courier partners) · `/admin/more` (mobile secondary nav) |
 | Upload | `/admin/api/upload-image` (Cloudinary) |
 
 Guard: `requireAdmin()` on panel layouts/actions.
@@ -396,6 +399,8 @@ Keys live in `apps/diy/.env` (values never commit):
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Admin bootstrap (seed/login) |
 | `NEXT_PUBLIC_SHOP_MAPS_URL`, `NEXT_PUBLIC_SHOP_MAPS_LABEL` | Shop Google Maps link on product/quote/contact (optional `_2` variants; component hidden if unset) |
 | `COMPANY_ADDRESS`, `COMPANY_PHONE`, `COMPANY_EMAIL` | Legal/contact company details (`lib/company.ts`) — placeholder fallback `[REGISTERED ADDRESS]` / `[PHONE]`; **never invent values** |
+| `COMPANY_NAME` | Optional company display name (default `Abilahome Electronics`) |
+| `COMPANY_KRA_PIN` | Optional seller KRA PIN — **omit from documents when unset; never invent** |
 
 WhatsApp number is read only via `lib/contact.ts` / env — never hardcode in components.
 

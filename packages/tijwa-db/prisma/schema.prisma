@@ -261,6 +261,12 @@ model DiyQuoteOrder {
   courierPartner String? @map("courier_partner")
   paidAt        DateTime? @map("paid_at")
   dispatchedAt  DateTime? @map("dispatched_at")
+  /// Mode of payment recorded by admin (e.g. M-Pesa). Optional.
+  paymentMode   String?   @map("payment_mode")
+  /// Optional payment reference / M-Pesa code.
+  paymentCode   String?   @map("payment_code")
+  /// Product IDs marked packed for dispatch (string[]). null = packing not started.
+  packedItems   Json?     @map("packed_items")
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @updatedAt @map("updated_at")
 
