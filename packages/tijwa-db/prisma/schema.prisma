@@ -256,8 +256,40 @@ model DiyQuoteOrder {
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @updatedAt @map("updated_at")
 
+  consents      DiyConsent[]
+
   @@map("diy_quote_orders")
   @@index([status])
   @@index([createdAt])
   @@index([phone])
+}
+
+/// What a consent record was captured for (Kenya DPA 2019 s.29/32 proof).
+enum DiyConsentType {
+  COOKIE_BANNER
+  QUOTE_LEAD
+}
+
+/// Provable consent / data-subject action (IP, UA, timestamp, policy version).
+model DiyConsent {
+  id            String         @id @default(uuid()) @db.Uuid
+  visitorId     String
+  type          DiyConsentType
+  /// Policy version the user agreed to (e.g. "2026-12-06").
+  policyVersion String
+  /// Category decisions for cookie banner: { essential: true, preferences: bool, analytics: bool }.
+  /// For QUOTE_LEAD: { granted: true }.
+  decision      Json
+  quoteOrderId  String?        @db.Uuid
+  ipAddress     String?
+  userAgent     String?
+  createdAt     DateTime       @default(now()) @map("created_at")
+
+  quoteOrder DiyQuoteOrder? @relation(fields: [quoteOrderId], references: [id], onDelete: Cascade)
+
+  @@map("diy_consents")
+  @@index([visitorId])
+  @@index([type, createdAt])
+  @@index([quoteOrderId])
+  @@index([createdAt])
 }

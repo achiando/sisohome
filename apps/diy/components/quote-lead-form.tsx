@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useState, type FormEvent } from "react"
 import { Alert, AlertDescription } from "@workspace/ui/components/alert"
 import { Button } from "@workspace/ui/components/button"
@@ -80,6 +81,7 @@ export function QuoteLeadForm({ items, onSaved }: QuoteLeadFormProps) {
   const [receivingTown, setReceivingTown] = useState("")
   const [receiverPhone, setReceiverPhone] = useState("")
   const [notes, setNotes] = useState("")
+  const [consent, setConsent] = useState(false)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -161,6 +163,10 @@ export function QuoteLeadForm({ items, onSaved }: QuoteLeadFormProps) {
         localErrors.receiverPhone = "Enter a valid receiver phone number."
       }
     }
+    if (!consent) {
+      localErrors.consent =
+        "Tick the consent box so we can save your details and prepare the quote."
+    }
 
     if (Object.keys(localErrors).length > 0) {
       setFieldErrors(localErrors)
@@ -177,6 +183,7 @@ export function QuoteLeadForm({ items, onSaved }: QuoteLeadFormProps) {
           address,
           phone: trimmedPhone,
           notes: trimmedNotes || undefined,
+          consent: true,
           details,
           items: items.map((item) => ({
             productId: item.id,
@@ -700,6 +707,51 @@ export function QuoteLeadForm({ items, onSaved }: QuoteLeadFormProps) {
           {fieldErrors.items}
         </p>
       )}
+
+      {/* Consent — required before we may store the lead (DPA 2019 s.29/32) */}
+      <div className="space-y-2 rounded-[14px] border border-line bg-white p-4">
+        <div className="flex items-start gap-3">
+          <Checkbox
+            id="quote-consent"
+            checked={consent}
+            onCheckedChange={(checked) => setConsent(checked === true)}
+            aria-describedby="quote-consent-desc"
+            aria-invalid={Boolean(fieldErrors.consent)}
+          />
+          <div className="space-y-1">
+            <Label htmlFor="quote-consent" className="cursor-pointer">
+              Save my details to prepare this quote
+            </Label>
+            <p id="quote-consent-desc" className="text-xs text-muted-foreground">
+              We store your name, phone, address and quote items so a person
+              can send you a quotation. Read the{" "}
+              <Link
+                href="/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-brand underline underline-offset-2"
+              >
+                privacy policy
+              </Link>{" "}
+              — you can{" "}
+              <Link
+                href="/data"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-brand underline underline-offset-2"
+              >
+                download or delete
+              </Link>{" "}
+              your data at any time.
+            </p>
+          </div>
+        </div>
+        {fieldErrors.consent && (
+          <p className="text-sm text-destructive" role="alert">
+            {fieldErrors.consent}
+          </p>
+        )}
+      </div>
 
       <div className="flex flex-col gap-3 sm:flex-row">
         <Button

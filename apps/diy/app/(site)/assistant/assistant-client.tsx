@@ -492,6 +492,16 @@ export function AssistantClient({ suggestions }: AssistantClientProps) {
                       >
                         Send on WhatsApp
                       </a>
+                      <p className="mt-3 text-xs text-muted-foreground">
+                        WhatsApp is handled by our team under the{" "}
+                        <a
+                          href="/privacy"
+                          className="font-medium text-brand underline underline-offset-2"
+                        >
+                          privacy policy
+                        </a>
+                        .
+                      </p>
                     </div>
                   ) : null}
 
@@ -661,6 +671,16 @@ export function AssistantClient({ suggestions }: AssistantClientProps) {
                     >
                       Send on WhatsApp
                     </a>
+                    <p className="text-xs text-muted-foreground">
+                      WhatsApp is handled by our team under the{" "}
+                      <a
+                        href="/privacy"
+                        className="font-medium text-brand underline underline-offset-2"
+                      >
+                        privacy policy
+                      </a>
+                      .
+                    </p>
                   </>
                 ) : (
                   <ol className="flex flex-col gap-3">

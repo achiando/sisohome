@@ -34,6 +34,7 @@ Source: `packages/tijwa-db/prisma/schema.prisma` (DIY block after the welding ca
 ```text
 Admin  (shared with other apps — session only for DIY admin panel)
 DiyCategory  1 ─── *  DiyProduct  * ─── 1  DiyProjectProduct  1 ─── *  DiyProject
+DiyQuoteOrder  1 ─── *  DiyConsent  (consent proof; also standalone COOKIE_BANNER rows)
 ```
 
 ### 2.1 `DiyCategory` → `diy_categories`
@@ -119,6 +120,30 @@ Seed rebuilds links with `deleteMany: {}` + `create` on every project upsert.
 - Passwords hashed via `@workspace/tijwa-db` password helper (not DIY-local)
 
 Do not add DIY-specific columns to `Admin`.
+
+### 2.6 `DiyConsent` → `diy_consents`
+
+Consent proof for Kenya DPA 2019 (s.29 notice / s.32 provable consent). Created **atomically** with the parent record — never after a successful save.
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | UUID PK | |
+| `visitorId` | string | Anonymous id from cookie `tijwa_diy_visitor` (12 months) |
+| `type` | `DiyConsentType` | `COOKIE_BANNER` \| `QUOTE_LEAD` |
+| `policyVersion` | string | From `lib/consent-versions.ts` — bump re-prompts banner |
+| `decision` | Json | e.g. `{ essential, preferences, analytics }` or `{ granted: true }` |
+| `quoteOrderId` | UUID? FK → DiyQuoteOrder Cascade | Set for `QUOTE_LEAD` |
+| `ipAddress` / `userAgent` | string? | From `x-forwarded-for` / `User-Agent` at submit |
+| `createdAt` | DateTime | |
+
+Indexes: `visitorId`, `type+createdAt`, `quoteOrderId`, `createdAt`.
+
+| | |
+| --- | --- |
+| Cookie banner API | `POST /api/consent` — records `COOKIE_BANNER`, sets `tijwa_diy_visitor` |
+| Quote lead | `POST /api/quote-orders` creates order + `QUOTE_LEAD` row in one transaction; missing `consent: true` → 400 |
+| Banner UI | `components/cookie-consent.tsx` — localStorage fast path `tijwa_diy_cookie_consent`; reopen via event `tijwa:diy-cookie-settings` |
+| Data rights | `POST /api/data-request` (download/delete quote orders + consents; per-IP throttle) → UI `/data` (noindex) |
 
 ---
 
@@ -238,6 +263,10 @@ Env: loads `packages/tijwa-db/.env` then `apps/diy/.env`. Image dir: `apps/diy/p
 | `session.ts` / `admin.ts` | Admin cookie session + `requireAdmin` |
 | `validate.ts` / `product-input.ts` | Admin form sanitize/slug/images |
 | `specifications.ts` / `project-images.ts` | Json parsers |
+| `consent-versions.ts` | `COOKIE_POLICY_VERSION` / `PRIVACY_POLICY_VERSION` / `TERMS_VERSION` (bump → re-prompt) |
+| `company.ts` | `COMPANY_ADDRESS`/`PHONE`/`EMAIL` env with `[REGISTERED ADDRESS]`/`[PHONE]` placeholders — never fabricate |
+| `visitor.ts` | Anonymous visitor cookie `tijwa_diy_visitor` (12mo, httpOnly) |
+| `legal-content.ts` | Terms / privacy / cookies page content (server) |
 
 Public site queries filter `isActive: true`. Admin CRUD uses server actions under `app/admin/(panel)/…/actions.ts`.
 
@@ -264,15 +293,15 @@ Basket is browser-only until submit; each submitted quote is **saved as a `DiyQu
 | --- | --- |
 | Model | `DiyQuoteOrder` (`@@map("diy_quote_orders")`) |
 | API | `POST /api/quote-orders` (public; `runtime = "nodejs"`) |
-| Flow | Validate lead + items → recompute prices from DB → create row → return `{ order, whatsappUrl }` → client opens WhatsApp **only after** success |
+| Flow | Validate lead (**incl. `consent: true`**) + items → recompute prices from DB → create order **+ `DiyConsent` QUOTE_LEAD row in one transaction** → return `{ order, whatsappUrl }` → client opens WhatsApp **only after** success |
 | Failure | No row (or no WhatsApp): keep basket, show retry |
 | Items JSON | `QuoteOrderItemLine[]` — productId, name, slug, categorySlug, quantity, unit, unitPriceCents, lineTotalCents, sourceProject |
 | Details JSON | `QuoteOrderDetails?` — quoteFor (`individual`\|`company`), email, companyName, kraPin, orgType, businessEmail, lpoNumber, needPdf, deliveryMethod (`collect`\|`delivery`), receivingTown, receiverPhone |
 | Statuses | `NEW` → `CONTACTED` → `QUOTED` → `CONVERTED` → `CLOSED` |
 | Reference | `Q-XXXXXX` (unique, server-generated) |
 | Admin | `/admin/quote-orders` list + `/admin/quote-orders/[id]` detail/status (shows customer + eTIMS/delivery details) |
-| Libs | `lib/quote-order.ts` (`validateQuoteLead`, `validateQuoteDetails`, `buildValidatedQuoteOrder`, WhatsApp + mailto builders), `components/quote-lead-form.tsx` |
-| UI | Quote page: basket steppers → lead form (audience, details, eTIMS when company, delivery radios) → save → open WhatsApp; confirmation shows reference + next steps |
+| Libs | `lib/quote-order.ts` (`validateQuoteLead` — requires `consent`, `validateQuoteDetails`, `buildValidatedQuoteOrder`, WhatsApp + mailto builders), `components/quote-lead-form.tsx` (consent checkbox + privacy/data links) |
+| UI | Quote page: basket steppers → lead form (audience, details, eTIMS when company, delivery radios, **consent checkbox**) → save → open WhatsApp; confirmation shows reference + next steps |
 
 UI copy: **Add to Quote / Request Quote** — never Cart/Checkout/Buy (AGENTS §16–19).
 
@@ -290,8 +319,19 @@ UI copy: **Add to Quote / Request Quote** — never Cart/Checkout/Buy (AGENTS §
 | `/search` | Products + categories + projects |
 | `/quote` | Basket review + lead form → `POST /api/quote-orders` + Maps |
 | `/about`, `/contact` | Static / env-driven contact + Maps |
+| `/terms`, `/privacy`, `/cookies` | Legal pages from `lib/legal-content.ts` (indexable, versioned) |
+| `/data` | Download/delete personal data form (`noindex`) |
 
-Also: `app/sitemap.ts`, `app/robots.ts`.
+Also: `app/sitemap.ts` (includes `/terms` `/privacy` `/cookies`; `/data` omitted — noindex), `app/robots.ts`.
+
+### Public APIs (`app/api`)
+
+| Route | Purpose |
+| --- | --- |
+| `POST /api/quote-orders` | Save quote lead (**requires `consent`**) + atomic DiyConsent → WhatsApp URL |
+| `POST /api/consent` | Cookie banner preference proof (`COOKIE_BANNER`) |
+| `POST /api/data-request` | Download JSON / hard-delete quote orders + consents (per-IP throttle 10/min) |
+| `/api/search`, `/api/assistant` | Catalog search / project assistant |
 
 ### Admin (`app/admin`)
 
@@ -318,6 +358,7 @@ Keys live in `apps/diy/.env` (values never commit):
 | `SESSION_SECRET` | Admin session HMAC |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Admin bootstrap (seed/login) |
 | `NEXT_PUBLIC_SHOP_MAPS_URL`, `NEXT_PUBLIC_SHOP_MAPS_LABEL` | Shop Google Maps link on product/quote/contact (optional `_2` variants; component hidden if unset) |
+| `COMPANY_ADDRESS`, `COMPANY_PHONE`, `COMPANY_EMAIL` | Legal/contact company details (`lib/company.ts`) — placeholder fallback `[REGISTERED ADDRESS]` / `[PHONE]`; **never invent values** |
 
 WhatsApp number is read only via `lib/contact.ts` / env — never hardcode in components.
 

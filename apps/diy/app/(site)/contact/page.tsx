@@ -130,6 +130,24 @@ export default function ContactPage() {
             </Button>
           </Link>
         </div>
+        <p className="mx-auto mt-6 max-w-xl text-xs text-muted-foreground">
+          Messages you send on WhatsApp or email are used only to answer your
+          enquiry — see the{" "}
+          <Link
+            href="/privacy"
+            className="font-medium text-brand underline underline-offset-2"
+          >
+            privacy policy
+          </Link>{" "}
+          and{" "}
+          <Link
+            href="/data"
+            className="font-medium text-brand underline underline-offset-2"
+          >
+            your data page
+          </Link>
+          .
+        </p>
       </section>
     </div>
   )

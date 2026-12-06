@@ -4,6 +4,7 @@ import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { FooterGate } from "@/components/footer-gate"
 import { BottomTabBar } from "@/components/bottom-tab-bar"
+import { CookieConsent } from "@/components/cookie-consent"
 import { getAllCategories } from "@/lib/products"
 
 export const metadata: Metadata = {
@@ -29,6 +30,7 @@ export default async function SiteLayout({
         <Footer />
       </FooterGate>
       <BottomTabBar />
+      <CookieConsent />
     </div>
   )
 }

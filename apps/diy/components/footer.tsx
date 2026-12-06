@@ -3,6 +3,7 @@ import { Button } from "@workspace/ui/components/button"
 import { getAllCategories } from "@/lib/products"
 import { getWhatsAppBaseLink } from "@/lib/quote-basket"
 import { getPhoneDisplay, getPhoneTel } from "@/lib/contact"
+import { CookieSettingsLink } from "@/components/cookie-settings-link"
 
 const quickLinks = [
   { href: "/products", label: "Products" },
@@ -12,6 +13,13 @@ const quickLinks = [
   { href: "/quote", label: "Your quote" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
+]
+
+const legalLinks = [
+  { href: "/terms", label: "Terms" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/cookies", label: "Cookies" },
+  { href: "/data", label: "Your data" },
 ]
 
 export async function Footer() {
@@ -131,7 +139,7 @@ export async function Footer() {
             Abilahome Electronics
           </p>
           <p>
-            {quickLinks.map((link, i) => (
+            {legalLinks.map((link, i) => (
               <span key={link.href}>
                 {i > 0 && <span className="mx-1.5">·</span>}
                 <Link href={link.href} className="hover:text-cream">
@@ -139,6 +147,8 @@ export async function Footer() {
                 </Link>
               </span>
             ))}
+            <span className="mx-1.5">·</span>
+            <CookieSettingsLink className="hover:text-cream" />
           </p>
           <p>
             &copy; {new Date().getFullYear()} Abilahome Electronics. All rights

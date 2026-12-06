@@ -59,6 +59,8 @@ export interface QuoteOrderLeadInput {
   address: string
   phone: string
   notes?: string | null
+  /** Explicit consent to save the quote details (DPA 2019 s.29/32 proof). */
+  consent: boolean
 }
 
 export interface QuoteOrderItemInput {
@@ -239,11 +241,16 @@ export function validateQuoteLead(
     fieldErrors.notes = "Notes are too long."
   }
 
+  if (body.consent !== true && body.consent !== "true") {
+    fieldErrors.consent =
+      "Tick the consent box so we can save your details and prepare the quote."
+  }
+
   if (Object.keys(fieldErrors).length > 0) {
     return { fieldErrors }
   }
 
-  return { name, address, phone, notes: notes || null }
+  return { name, address, phone, notes: notes || null, consent: true }
 }
 
 export function parseQuoteItemInputs(

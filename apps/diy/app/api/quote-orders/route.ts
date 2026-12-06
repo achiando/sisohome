@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/db"
+import { PRIVACY_POLICY_VERSION } from "@/lib/consent-versions"
+import { ensureVisitorId, setVisitorCookie } from "@/lib/visitor"
 import {
   buildQuoteOrderWhatsAppMessage,
   buildValidatedQuoteOrder,
@@ -16,6 +18,15 @@ function fieldErrorResponse(
   status = 400,
 ): NextResponse {
   return NextResponse.json({ success: false, fieldErrors }, { status })
+}
+
+function clientIp(request: Request): string | null {
+  const forwarded = request.headers.get("x-forwarded-for")
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim()
+    if (first) return first.slice(0, 64)
+  }
+  return null
 }
 
 export async function POST(request: Request) {
@@ -48,35 +59,54 @@ export async function POST(request: Request) {
 
   try {
     const order = await buildValidatedQuoteOrder(lead, items, details)
+    const visitorId = await ensureVisitorId()
+    const userAgent = request.headers.get("user-agent")?.slice(0, 400) ?? null
 
-    const created = await prisma.diyQuoteOrder.create({
-      data: {
-        reference: order.reference,
-        name: order.name,
-        address: order.address,
-        phone: order.phone,
-        notes: order.notes,
-        status: "NEW",
-        items: JSON.parse(JSON.stringify(order.items)) as object,
-        details: JSON.parse(JSON.stringify(order.details)) as object,
-        itemCount: order.itemCount,
-        unitCount: order.unitCount,
-        subtotalCents: order.subtotalCents,
-        taxCents: order.taxCents,
-        totalCents: order.totalCents,
-        source: "quote_page",
-      },
-      select: {
-        id: true,
-        reference: true,
-        itemCount: true,
-        unitCount: true,
-        subtotalCents: true,
-        taxCents: true,
-        totalCents: true,
-        status: true,
-        createdAt: true,
-      },
+    // Consent proof is created atomically with the order (DPA 2019 s.29/32).
+    const created = await prisma.$transaction(async (tx) => {
+      const row = await tx.diyQuoteOrder.create({
+        data: {
+          reference: order.reference,
+          name: order.name,
+          address: order.address,
+          phone: order.phone,
+          notes: order.notes,
+          status: "NEW",
+          items: JSON.parse(JSON.stringify(order.items)) as object,
+          details: JSON.parse(JSON.stringify(order.details)) as object,
+          itemCount: order.itemCount,
+          unitCount: order.unitCount,
+          subtotalCents: order.subtotalCents,
+          taxCents: order.taxCents,
+          totalCents: order.totalCents,
+          source: "quote_page",
+        },
+        select: {
+          id: true,
+          reference: true,
+          itemCount: true,
+          unitCount: true,
+          subtotalCents: true,
+          taxCents: true,
+          totalCents: true,
+          status: true,
+          createdAt: true,
+        },
+      })
+
+      await tx.diyConsent.create({
+        data: {
+          visitorId,
+          type: "QUOTE_LEAD",
+          policyVersion: PRIVACY_POLICY_VERSION,
+          decision: { granted: true },
+          quoteOrderId: row.id,
+          ipAddress: clientIp(request),
+          userAgent,
+        },
+      })
+
+      return row
     })
 
     const whatsappUrl = buildWhatsAppUrl(
@@ -94,12 +124,14 @@ export async function POST(request: Request) {
       }),
     )
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       success: true,
       order: created,
       whatsappUrl,
       details: order.details,
     })
+    setVisitorCookie(response, visitorId)
+    return response
   } catch (error) {
     if (error && typeof error === "object" && "fieldErrors" in error) {
       const fieldErrors = (error as { fieldErrors: Record<string, string> }).fieldErrors
