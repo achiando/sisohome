@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 import { prisma } from "@/lib/db"
 import {
   QuoteOrdersList,
@@ -6,7 +7,7 @@ import {
 } from "./quote-orders-list"
 
 export const metadata: Metadata = {
-  title: "Quote Orders - Abilahome Electronics Admin",
+  title: "Orders - Abilahome Electronics Admin",
 }
 
 export default async function AdminQuoteOrdersPage() {
@@ -24,24 +25,43 @@ export default async function AdminQuoteOrdersPage() {
       unitCount: true,
       totalCents: true,
       createdAt: true,
+      details: true,
     },
   })
 
-  const rows: AdminQuoteOrderRow[] = orders.map((order) => ({
-    ...order,
-    createdAt: order.createdAt.toISOString(),
-  }))
+  const rows: AdminQuoteOrderRow[] = orders.map((order) => {
+    const details = (order.details ?? {}) as {
+      quoteFor?: string
+      deliveryMethod?: string
+    }
+    return {
+      id: order.id,
+      reference: order.reference,
+      name: order.name,
+      phone: order.phone,
+      address: order.address,
+      status: order.status,
+      itemCount: order.itemCount,
+      unitCount: order.unitCount,
+      totalCents: order.totalCents,
+      createdAt: order.createdAt.toISOString(),
+      quoteFor: details.quoteFor ?? null,
+      deliveryMethod: details.deliveryMethod ?? null,
+    }
+  })
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Quote Orders</h1>
+        <h1 className="text-2xl font-bold">Orders</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Saved quote requests from the storefront. Follow up via phone or
-          WhatsApp using the reference in the customer message.
+          Quote requests from the storefront. Track status, payment and
+          dispatch from here.
         </p>
       </div>
-      <QuoteOrdersList orders={rows} />
+      <Suspense fallback={<div className="text-sm text-muted-foreground">Loading orders…</div>}>
+        <QuoteOrdersList orders={rows} />
+      </Suspense>
     </div>
   )
 }

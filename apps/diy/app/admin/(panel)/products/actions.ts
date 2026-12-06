@@ -60,6 +60,7 @@ interface ValidatedProduct {
   description: string | null
   unit: string | null
   priceCents: number
+  stockQty: number | null
   sortOrder: number
   isFeatured: boolean
   isActive: boolean
@@ -172,6 +173,17 @@ async function validateProduct(
     ? Math.max(0, Math.trunc(parsedSortOrder))
     : 0
 
+  const rawStock = cleanText(input.stockQty)
+  let stockQty: number | null = null
+  if (rawStock) {
+    const parsedStock = Number(rawStock)
+    if (!Number.isFinite(parsedStock) || parsedStock < 0) {
+      fieldErrors.stockQty = "Enter a whole number of 0 or more, or leave blank."
+    } else {
+      stockQty = Math.trunc(parsedStock)
+    }
+  }
+
   const specifications = sanitizeSpecifications(input.specifications, fieldErrors)
   const images = sanitizeImages(input.images, fieldErrors)
   const oftenBoughtWith = await sanitizeOftenBoughtWith(
@@ -191,6 +203,7 @@ async function validateProduct(
       description: cleanText(input.description) || null,
       unit: unit || null,
       priceCents,
+      stockQty,
       sortOrder,
       isFeatured: input.isFeatured === true,
       isActive: input.isActive !== false,

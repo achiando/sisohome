@@ -36,6 +36,7 @@ export interface ProductFormProduct {
   description: string | null
   unit: string | null
   price: number | null
+  stockQty?: number | null
   sortOrder: number
   isFeatured: boolean
   isActive: boolean
@@ -283,6 +284,10 @@ export function ProductForm({
     description: product?.description ?? "",
     unit: product?.unit ?? "",
     price: product?.price ?? "",
+    stockQty:
+      product?.stockQty === null || product?.stockQty === undefined
+        ? ""
+        : String(product.stockQty),
     sortOrder: product?.sortOrder ?? 0,
     isFeatured: product?.isFeatured ?? false,
     isActive: product?.isActive ?? true,
@@ -321,6 +326,7 @@ export function ProductForm({
       description: String(source.description ?? ""),
       unit: String(source.unit ?? ""),
       price: String(source.price ?? ""),
+      stockQty: String(source.stockQty ?? ""),
       sortOrder: Number(source.sortOrder ?? 0),
       isFeatured: source.isFeatured === true,
       isActive: source.isActive !== false,
@@ -547,17 +553,25 @@ export function ProductForm({
                     "Required. The price shown on cards, product pages and quotes.",
                 },
                 {
+                  name: "stockQty",
+                  label: "Stock qty",
+                  type: "number",
+                  colSpan: 2,
+                  helperText:
+                    "Leave blank if stock is not tracked. 5 or fewer flags the product as low stock in the dashboard.",
+                },
+                {
                   name: "isFeatured",
                   label: "Featured",
                   type: "toggle",
-                  colSpan: 1,
+                  colSpan: 2,
                   toggleLabel: "Show on the home page",
                 },
                 {
                   name: "isActive",
                   label: "Visibility",
                   type: "toggle",
-                  colSpan: 1,
+                  colSpan: 2,
                   toggleLabel: "Visible on the site",
                 },
               ],

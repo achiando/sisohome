@@ -49,6 +49,7 @@ export default async function EditProductPage({
     description: product.description,
     unit: product.unit,
     price: product.priceCents / 100,
+    stockQty: product.stockQty,
     sortOrder: product.sortOrder,
     isFeatured: product.isFeatured,
     isActive: product.isActive,

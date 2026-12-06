@@ -3,6 +3,9 @@ import { cleanText } from "@/lib/validate"
 import {
   QUOTE_ORDER_STATUSES,
   isQuoteOrderStatus,
+  quoteStatusLabel,
+  QUOTE_ORDER_STATUS_LABELS,
+  QUOTE_ORDER_STATUS_FLOW,
   type QuoteOrderStatus,
 } from "@/lib/quote-order-status"
 
@@ -13,7 +16,13 @@ import {
  * in `lib/quote-order.ts`, which re-exports everything from here.
  */
 
-export { QUOTE_ORDER_STATUSES, isQuoteOrderStatus }
+export {
+  QUOTE_ORDER_STATUSES,
+  isQuoteOrderStatus,
+  quoteStatusLabel,
+  QUOTE_ORDER_STATUS_LABELS,
+  QUOTE_ORDER_STATUS_FLOW,
+}
 export type { QuoteOrderStatus }
 
 export interface QuoteOrderItemLine {
@@ -28,7 +37,11 @@ export interface QuoteOrderItemLine {
   sourceProject: string | null
 }
 
-export type QuoteFor = "individual" | "company"
+export type QuoteFor = "individual" | "company" | "institution"
+/** Company and institution both use organisation/eTIMS detail fields. */
+export function isOrgQuoteFor(value: QuoteFor): boolean {
+  return value === "company" || value === "institution"
+}
 export type QuoteOrgType = "Company" | "School or college" | "NGO" | "Government"
 export type QuoteDeliveryMethod = "collect" | "delivery"
 
@@ -111,8 +124,10 @@ export function validateQuoteDetails(
 
   const quoteForRaw = cleanText(body.quoteFor) || "individual"
   const quoteFor: QuoteFor =
-    quoteForRaw === "company" ? "company" : quoteForRaw === "individual" ? "individual" : null as never
-  if (quoteFor !== "individual" && quoteFor !== "company") {
+    quoteForRaw === "company" || quoteForRaw === "institution" || quoteForRaw === "individual"
+      ? (quoteForRaw as QuoteFor)
+      : ("individual" as QuoteFor)
+  if (quoteForRaw !== "company" && quoteForRaw !== "institution" && quoteForRaw !== "individual") {
     fieldErrors.quoteFor = "Choose who this quote is for."
   }
 
@@ -144,7 +159,8 @@ export function validateQuoteDetails(
     ? (orgTypeRaw as QuoteOrgType)
     : null
 
-  if (quoteFor === "company") {
+  const orgFlag = isOrgQuoteFor(quoteFor)
+  if (orgFlag) {
     if (companyName.length < 2) {
       fieldErrors.companyName = "Enter the registered business name."
     } else if (companyName.length > 200) {
@@ -169,7 +185,7 @@ export function validateQuoteDetails(
       fieldErrors.lpoNumber = "LPO number is too long."
     }
 
-    // Company always needs a town / physical address on the lead.
+    // Organisation always needs a town / physical address on the lead.
     if (lead.address.length < 5) {
       fieldErrors.address = "Enter the town / physical address."
     }
@@ -195,12 +211,12 @@ export function validateQuoteDetails(
   return {
     quoteFor,
     email: email || null,
-    companyName: quoteFor === "company" ? companyName : null,
-    kraPin: quoteFor === "company" ? kraPin.toUpperCase() : null,
-    orgType: quoteFor === "company" ? orgType : null,
-    businessEmail: quoteFor === "company" ? businessEmail : null,
-    lpoNumber: quoteFor === "company" && lpoNumber ? lpoNumber : null,
-    needPdf: quoteFor === "company" ? needPdf : false,
+    companyName: orgFlag ? companyName : null,
+    kraPin: orgFlag ? kraPin.toUpperCase() : null,
+    orgType: orgFlag ? orgType : null,
+    businessEmail: orgFlag ? businessEmail : null,
+    lpoNumber: orgFlag && lpoNumber ? lpoNumber : null,
+    needPdf: orgFlag ? needPdf : false,
     deliveryMethod,
     receivingTown: deliveryMethod === "delivery" ? receivingTown : null,
     receiverPhone: deliveryMethod === "delivery" ? receiverPhone : null,
@@ -303,7 +319,13 @@ export function parseQuoteItemInputs(
 }
 
 function detailsBlock(details: QuoteOrderDetails): string {
-  const lines: string[] = [`Quote for: ${details.quoteFor === "company" ? "Company / Institution" : "Individual"}`]
+  const forLabel =
+    details.quoteFor === "company"
+      ? "Company"
+      : details.quoteFor === "institution"
+        ? "Institution"
+        : "Individual"
+  const lines: string[] = [`Quote for: ${forLabel}`]
   if (details.email) lines.push(`Email: ${details.email}`)
   lines.push(
     `Delivery: ${details.deliveryMethod === "collect" ? "Collect from shop" : "Countrywide delivery"}`,
@@ -314,7 +336,7 @@ function detailsBlock(details: QuoteOrderDetails): string {
   if (details.deliveryMethod === "delivery" && details.receiverPhone) {
     lines.push(`Receiver phone: ${details.receiverPhone}`)
   }
-  if (details.quoteFor === "company") {
+  if (isOrgQuoteFor(details.quoteFor)) {
     lines.push("")
     lines.push("eTIMS")
     if (details.companyName) lines.push(`Business: ${details.companyName}`)

@@ -4,7 +4,7 @@ Schema and data-design reference for `apps/diy`.
 
 **Read order:** root `AGENTS.md` → DIY `AGENTS.md` → **this file** → `PROJECT.md` → Prisma schema → seed sources.
 
-This document describes **what exists today** (as of 2026-12-03), not aspirational models. When this file and AGENTS disagree on implementation detail, inspect `packages/tijwa-db/prisma/schema.prisma` and seed sources; AGENTS still wins on product rules.
+This document describes **what exists today** (as of 2026-12-06), not aspirational models. When this file and AGENTS disagree on implementation detail, inspect `packages/tijwa-db/prisma/schema.prisma` and seed sources; AGENTS still wins on product rules.
 
 ---
 
@@ -35,6 +35,8 @@ Source: `packages/tijwa-db/prisma/schema.prisma` (DIY block after the welding ca
 Admin  (shared with other apps — session only for DIY admin panel)
 DiyCategory  1 ─── *  DiyProduct  * ─── 1  DiyProjectProduct  1 ─── *  DiyProject
 DiyQuoteOrder  1 ─── *  DiyConsent  (consent proof; also standalone COOKIE_BANNER rows)
+DiySettings  (single row, id = "default")
+DiyCourierPartner  (active partners offered on delivery quotes / dispatch)
 ```
 
 ### 2.1 `DiyCategory` → `diy_categories`
@@ -70,6 +72,7 @@ Indexes: `slug`, `sortOrder`, `isActive`.
 | `sortOrder` | int | |
 | `seoTitle` / `seoDesc` | string? | |
 | `oftenBoughtWith` | **string[]** | Product ids for "Often bought with" (admin picks, ahead of quote-history co-occurrence via `getOftenBoughtWith`) |
+| `stockQty` | int? | **Optional stock, not an inventory system.** `null` = not tracked (never invent stock); `0` = out of stock; low-stock UI uses `≤ 5` |
 | timestamps | DateTime | |
 
 Indexes: `slug`, `categoryId`, `isActive`, `isFeatured`, `sortOrder`.
@@ -144,6 +147,35 @@ Indexes: `visitorId`, `type+createdAt`, `quoteOrderId`, `createdAt`.
 | Quote lead | `POST /api/quote-orders` creates order + `QUOTE_LEAD` row in one transaction; missing `consent: true` → 400 |
 | Banner UI | `components/cookie-consent.tsx` — localStorage fast path `tijwa_diy_cookie_consent`; reopen via event `tijwa:diy-cookie-settings` |
 | Data rights | `POST /api/data-request` (download/delete quote orders + consents; per-IP throttle) → UI `/data` (noindex) |
+
+### 2.7 `DiySettings` → `diy_settings`
+
+Single-row shop configuration (`id` defaults to `"default"`; always `upsert`).
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | string PK | Always `"default"` |
+| `shopAddress` | text? | Physical shop address for quotes / footer |
+| `openingHours` | string? | Free-text hours |
+| `whatsappQuotes` | string? | Optional quotes WhatsApp number (digits); blank → site env default |
+| `paymentMethods` | text? | Free-text payment methods copy |
+| `updatedAt` | DateTime | |
+
+Edited via `/admin/settings` → `settings/actions.ts` `updateSettings`.
+
+### 2.8 `DiyCourierPartner` → `diy_courier_partners`
+
+Courier names used when dispatching orders (and as the catalogue of delivery partners).
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | UUID PK | |
+| `name` | string | Unique case-insensitive (enforced in action) |
+| `isActive` | bool | Inactive partners stay on historical orders but are not offered |
+| `sortOrder` | int | Default 0 |
+| `createdAt` / `updatedAt` | DateTime | |
+
+Indexes: `isActive+sortOrder`. CRUD under `/admin/settings`; order dispatch stores the chosen name as `DiyQuoteOrder.courierPartner` (plain string — no FK).
 
 ---
 
@@ -257,7 +289,10 @@ Env: loads `packages/tijwa-db/.env` then `apps/diy/.env`. Image dir: `apps/diy/p
 | `money.ts` | `formatKsh`, `VAT_RATE` |
 | `seo.ts` | `siteMeta()` → **Abilahome Electronics**, absolute URLs, JSON-LD |
 | `quote-basket.ts` | Client-only basket (below) |
-| `quote-order.ts` | Lead/item validation, server totals, WhatsApp message, statuses |
+| `quote-order.ts` | Lead/item validation, server totals, WhatsApp message (re-exports shared + status) |
+| `quote-order-shared.ts` | `QuoteFor` (`individual`\|`company`\|`institution`), `isOrgQuoteFor`, details validation, `detailsBlock` |
+| `quote-order-status.ts` | `QUOTE_ORDER_STATUSES`, labels, `quoteStatusLabel`, `isQuoteOrderStatus` |
+| `phone.ts` | Admin customer grouping: `normalizePhone`, `phoneMatches`, `whatsappDigits` |
 | `shop-maps.ts` | Env-driven Google Maps link(s) for shopping surfaces |
 | `contact.ts` | WhatsApp number display/tel helpers from env |
 | `session.ts` / `admin.ts` | Admin cookie session + `requireAdmin` |
@@ -296,12 +331,14 @@ Basket is browser-only until submit; each submitted quote is **saved as a `DiyQu
 | Flow | Validate lead (**incl. `consent: true`**) + items → recompute prices from DB → create order **+ `DiyConsent` QUOTE_LEAD row in one transaction** → return `{ order, whatsappUrl }` → client opens WhatsApp **only after** success |
 | Failure | No row (or no WhatsApp): keep basket, show retry |
 | Items JSON | `QuoteOrderItemLine[]` — productId, name, slug, categorySlug, quantity, unit, unitPriceCents, lineTotalCents, sourceProject |
-| Details JSON | `QuoteOrderDetails?` — quoteFor (`individual`\|`company`), email, companyName, kraPin, orgType, businessEmail, lpoNumber, needPdf, deliveryMethod (`collect`\|`delivery`), receivingTown, receiverPhone |
-| Statuses | `NEW` → `CONTACTED` → `QUOTED` → `CONVERTED` → `CLOSED` |
+| Details JSON | `QuoteOrderDetails?` — quoteFor (`individual`\|`company`\|`institution`), email, companyName, kraPin, orgType, businessEmail, lpoNumber, needPdf, deliveryMethod (`collect`\|`delivery`), receivingTown, receiverPhone |
+| Statuses | `NEW` → `QUOTED` → `AWAITING_PAYMENT` → `PAID` → `DISPATCHED` → `COMPLETED` (`lib/quote-order-status.ts`; labels via `quoteStatusLabel`) |
+| Ops columns | `internalNotes`, `waybillNumber`, `courierPartner` (string name), `paidAt`, `dispatchedAt` — set from admin order detail |
 | Reference | `Q-XXXXXX` (unique, server-generated) |
-| Admin | `/admin/quote-orders` list + `/admin/quote-orders/[id]` detail/status (shows customer + eTIMS/delivery details) |
+| Admin | `/admin/quote-orders` list + `/admin/quote-orders/[id]` detail (status stepper, delivery/ops, documents, customer + eTIMS) |
+| Customers | **No `DiyCustomer` model.** `/admin/customers` groups `DiyQuoteOrder` by normalized phone (`lib/phone.ts`); detail = `/admin/customers/[phone]` |
 | Libs | `lib/quote-order.ts` (`validateQuoteLead` — requires `consent`, `validateQuoteDetails`, `buildValidatedQuoteOrder`, WhatsApp + mailto builders), `components/quote-lead-form.tsx` (consent checkbox + privacy/data links) |
-| UI | Quote page: basket steppers → lead form (audience, details, eTIMS when company, delivery radios, **consent checkbox**) → save → open WhatsApp; confirmation shows reference + next steps |
+| UI | Quote page: basket steppers → lead form (audience incl. institution, details, eTIMS when org, delivery radios, **consent checkbox**) → save → open WhatsApp; confirmation shows reference + next steps |
 
 UI copy: **Add to Quote / Request Quote** — never Cart/Checkout/Buy (AGENTS §16–19).
 
@@ -338,7 +375,7 @@ Also: `app/sitemap.ts` (includes `/terms` `/privacy` `/cookies`; `/data` omitted
 | Area | Paths |
 | --- | --- |
 | Auth | `/admin/login`, logout route, `auth-actions.ts` |
-| Panel | `/admin` dashboard · categories · products · projects (list/new/edit) · **quote-orders** (list/detail/status) |
+| Panel | `/admin` dashboard · categories · products (list/new/edit, price + stock) · projects (list/new/edit) · **quote-orders** (list/detail/stepper) · **customers** (list + phone detail, derived from quote orders) · **settings** (shop details + courier partners) · `/admin/more` (mobile secondary nav) |
 | Upload | `/admin/api/upload-image` (Cloudinary) |
 
 Guard: `requireAdmin()` on panel layouts/actions.
@@ -402,7 +439,7 @@ Lint baseline: **0 errors / 5 warnings** (unused `ProjectListItem`, setState-in-
 2. DIY tables only under `diy_*` / `Diy*`; never contaminate web/welding models.  
 3. Prices in **cents**; basket is client-side until submit — then `DiyQuoteOrder` is saved before WhatsApp.  
 4. One unified product model; specs/images/steps as Json via parsers.  
-5. No orders/payments/inventory/CRM models without an explicit product decision.  
+5. No orders/payments/inventory/CRM models without an explicit product decision. `DiyProduct.stockQty` is optional operator stock (`null` = not tracked) — **never invent stock**; no warehouse/reservation models.
 6. Project `category` is free text; product `categoryId` is a real FK.  
 7. Re-seed is the source of catalog truth for demo content; admin edits win for live overrides until re-seed.  
 8. Always run `--validate` before considering seed edits done.

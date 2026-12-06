@@ -18,7 +18,10 @@ import {
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { ResponsiveDataListing } from "@workspace/ui/components/shared"
+import { formatKsh } from "@/lib/money"
 import { deleteProduct } from "./actions"
+
+export const LOW_STOCK_THRESHOLD = 5
 
 export interface AdminProduct {
   id: string
@@ -28,6 +31,8 @@ export interface AdminProduct {
   isFeatured: boolean
   isActive: boolean
   sortOrder: number
+  priceCents: number
+  stockQty: number | null
   image: string | null
   category: { id: string; name: string; slug: string }
 }
@@ -36,6 +41,7 @@ export function ProductsList({ products }: { products: AdminProduct[] }) {
   const router = useRouter()
   const [search, setSearch] = useState("")
   const [categoryFilter, setCategoryFilter] = useState("")
+  const [stockFilter, setStockFilter] = useState("")
   const [listError, setListError] = useState<string | null>(null)
   const [toDelete, setToDelete] = useState<AdminProduct | null>(null)
   const [isPending, startTransition] = useTransition()
@@ -52,6 +58,12 @@ export function ProductsList({ products }: { products: AdminProduct[] }) {
     const query = search.trim().toLowerCase()
     return products.filter((product) => {
       if (categoryFilter && product.category.id !== categoryFilter) return false
+      if (stockFilter === "low") {
+        if (product.stockQty === null || product.stockQty > LOW_STOCK_THRESHOLD) {
+          return false
+        }
+      }
+      if (stockFilter === "untracked" && product.stockQty !== null) return false
       if (!query) return true
       return (
         product.name.toLowerCase().includes(query) ||
@@ -59,7 +71,7 @@ export function ProductsList({ products }: { products: AdminProduct[] }) {
         product.category.name.toLowerCase().includes(query)
       )
     })
-  }, [products, search, categoryFilter])
+  }, [products, search, categoryFilter, stockFilter])
 
   const confirmDelete = () => {
     if (!toDelete) return
@@ -97,6 +109,35 @@ export function ProductsList({ products }: { products: AdminProduct[] }) {
       cell: (product: AdminProduct) => <Badge>{product.category.name}</Badge>,
     },
     {
+      header: "Price",
+      cell: (product: AdminProduct) => (
+        <span className="font-medium tabular-nums">
+          {formatKsh(product.priceCents)}
+        </span>
+      ),
+    },
+    {
+      header: "Stock",
+      cell: (product: AdminProduct) => {
+        if (product.stockQty === null) {
+          return <Badge variant="neutral">Not tracked</Badge>
+        }
+        if (product.stockQty === 0) {
+          return <Badge variant="error">Out of stock</Badge>
+        }
+        if (product.stockQty <= LOW_STOCK_THRESHOLD) {
+          return (
+            <Badge variant="warning">{product.stockQty} · Low</Badge>
+          )
+        }
+        return (
+          <span className="font-medium tabular-nums">
+            {product.stockQty}
+          </span>
+        )
+      },
+    },
+    {
       header: "Status",
       cell: (product: AdminProduct) =>
         product.isActive ? (
@@ -104,11 +145,6 @@ export function ProductsList({ products }: { products: AdminProduct[] }) {
         ) : (
           <Badge variant="warning">Hidden</Badge>
         ),
-    },
-    {
-      header: "Featured",
-      cell: (product: AdminProduct) =>
-        product.isFeatured ? <Badge variant="info">Featured</Badge> : null,
     },
     {
       header: "Actions",
@@ -163,6 +199,16 @@ export function ProductsList({ products }: { products: AdminProduct[] }) {
             value: categoryFilter,
             onChange: setCategoryFilter,
           },
+          {
+            key: "stock",
+            label: "Stock",
+            options: [
+              { value: "low", label: `Low (≤ ${LOW_STOCK_THRESHOLD})` },
+              { value: "untracked", label: "Not tracked" },
+            ],
+            value: stockFilter,
+            onChange: setStockFilter,
+          },
         ]}
         primaryAction={{
           label: "Add product",
@@ -176,12 +222,24 @@ export function ProductsList({ products }: { products: AdminProduct[] }) {
           image: (product) => product.image,
           fallbackIcon: () => <Package className="h-8 w-8 text-muted-foreground" />,
           statusBadge: (product) =>
-            product.isActive ? (
+            product.stockQty !== null &&
+            product.stockQty <= LOW_STOCK_THRESHOLD ? (
+              <Badge variant="warning">Low stock</Badge>
+            ) : product.isActive ? (
               <Badge variant="success">Active</Badge>
             ) : (
               <Badge variant="warning">Hidden</Badge>
             ),
-          description: (product) => product.shortDesc,
+          description: (product) =>
+            [
+              formatKsh(product.priceCents),
+              product.stockQty === null
+                ? "stock not tracked"
+                : `stock ${product.stockQty}`,
+              product.shortDesc,
+            ]
+              .filter(Boolean)
+              .join(" · "),
           actions: (product) => [
             {
               label: "Edit",
@@ -203,7 +261,7 @@ export function ProductsList({ products }: { products: AdminProduct[] }) {
           description:
             products.length === 0
               ? "Add your first product to start building the catalogue."
-              : "Try a different search or category filter.",
+              : "Try a different search or filter.",
           actionLabel: "Add product",
           onAction: () => router.push("/admin/products/new"),
         }}

@@ -1,9 +1,11 @@
 import Link from "next/link"
 import type { Metadata } from "next"
+import { ExternalLink } from "lucide-react"
 import { Badge } from "@workspace/ui/components/badge"
 import { requireAdmin } from "@/lib/admin"
 import { AdminNav } from "./admin-nav"
 import { LogoutButton } from "./logout-button"
+import { MobileBottomNav } from "./mobile-bottom-nav"
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -21,7 +23,7 @@ export default async function AdminPanelLayout({
       <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col md:flex-row">
         <aside className="flex w-full flex-col gap-5 border-b border-border bg-card p-4 md:w-64 md:shrink-0 md:border-r md:border-b-0 md:p-5">
           <div className="flex items-center justify-between gap-3 md:block">
-            <Link href="/admin/products" className="flex items-center gap-2">
+            <Link href="/admin" className="flex items-center gap-2">
               <span className="text-sm font-semibold tracking-tight">
                 Abilahome Electronics
               </span>
@@ -36,13 +38,24 @@ export default async function AdminPanelLayout({
 
           <AdminNav />
 
-          <div className="mt-auto hidden md:block">
+          <div className="mt-auto hidden flex-col gap-2 md:flex">
+            <Link
+              href="/"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted"
+            >
+              <ExternalLink className="h-4 w-4" aria-hidden />
+              View storefront
+            </Link>
             <LogoutButton />
           </div>
         </aside>
 
-        <main className="flex-1 p-4 md:p-8">{children}</main>
+        <main className="flex-1 p-4 pb-24 md:p-8 md:pb-8">{children}</main>
       </div>
+
+      <MobileBottomNav />
     </div>
   )
 }

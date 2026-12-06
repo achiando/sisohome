@@ -86,7 +86,7 @@ export function QuoteLeadForm({ items, onSaved }: QuoteLeadFormProps) {
   const [formError, setFormError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const isCompany = quoteFor === "company"
+  const isCompany = quoteFor === "company" || quoteFor === "institution"
   const isDelivery = deliveryMethod === "delivery"
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -300,10 +300,16 @@ export function QuoteLeadForm({ items, onSaved }: QuoteLeadFormProps) {
           orientation="horizontal"
           value={quoteFor}
           onValueChange={(value) => {
-            if (value === "individual" || value === "company") setQuoteFor(value)
+            if (
+              value === "individual" ||
+              value === "company" ||
+              value === "institution"
+            ) {
+              setQuoteFor(value)
+            }
           }}
           aria-label="Who is this quote for"
-          className="gap-3"
+          className="flex flex-wrap gap-3"
         >
           <label
             className={[
@@ -325,7 +331,18 @@ export function QuoteLeadForm({ items, onSaved }: QuoteLeadFormProps) {
             ].join(" ")}
           >
             <RadioGroupItem value="company" id="quote-for-company" />
-            <span className="font-semibold">Company / Institution</span>
+            <span className="font-semibold">Company</span>
+          </label>
+          <label
+            className={[
+              "flex min-h-11 flex-1 cursor-pointer items-center gap-3 rounded-[10px] border px-4 py-3 text-sm transition-colors",
+              quoteFor === "institution"
+                ? "border-brand bg-brand-tint"
+                : "border-line bg-white",
+            ].join(" ")}
+          >
+            <RadioGroupItem value="institution" id="quote-for-institution" />
+            <span className="font-semibold">Institution</span>
           </label>
         </RadioGroup>
         {fieldErrors.quoteFor && (
@@ -405,7 +422,7 @@ export function QuoteLeadForm({ items, onSaved }: QuoteLeadFormProps) {
         </div>
       </section>
 
-      {/* eTIMS — company only */}
+      {/* eTIMS — organisation only */}
       {isCompany && (
         <section
           aria-labelledby="quote-etims-heading"
@@ -413,7 +430,9 @@ export function QuoteLeadForm({ items, onSaved }: QuoteLeadFormProps) {
         >
           <div>
             <h2 id="quote-etims-heading" className="text-lg font-bold">
-              Company details for eTIMS
+              {quoteFor === "institution"
+                ? "Institution details for eTIMS"
+                : "Company details for eTIMS"}
             </h2>
             <p className="mt-1 text-sm text-muted-warm">
               Your invoice is issued in your organisation&apos;s name and KRA PIN.

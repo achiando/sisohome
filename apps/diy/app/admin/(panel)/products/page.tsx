@@ -21,6 +21,8 @@ export default async function AdminProductsPage() {
     isFeatured: product.isFeatured,
     isActive: product.isActive,
     sortOrder: product.sortOrder,
+    priceCents: product.priceCents,
+    stockQty: product.stockQty,
     image: firstProductImageUrl(product.images),
     category: product.category,
   }))

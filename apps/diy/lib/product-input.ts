@@ -23,6 +23,8 @@ export interface ProductInput {
   description: string
   unit: string
   price: string
+  /** Optional stock quantity. Empty string = not tracked (null). */
+  stockQty: string
   sortOrder: number
   isFeatured: boolean
   isActive: boolean

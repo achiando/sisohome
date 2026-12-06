@@ -1,0 +1,366 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": -206,
+      "y": -31,
+      "w": 390,
+      "h": 2160,
+      "title": "1 · Home"
+    },
+    {
+      "file": "Assistant.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "2 · Project Assistant"
+    },
+    {
+      "file": "Products.dc.html",
+      "x": -206,
+      "y": 2300,
+      "w": 390,
+      "h": 1380,
+      "title": "3 · Product list"
+    },
+    {
+      "file": "ProductDetail.dc.html",
+      "x": 264,
+      "y": 2300,
+      "w": 390,
+      "h": 1560,
+      "title": "4 · Product detail"
+    },
+    {
+      "file": "ProjectDetail.dc.html",
+      "x": 734,
+      "y": 2300,
+      "w": 390,
+      "h": 1620,
+      "title": "5 · Project detail"
+    },
+    {
+      "file": "Quote.dc.html",
+      "x": 1204,
+      "y": 2300,
+      "w": 390,
+      "h": 2780,
+      "title": "6 · Quote + eTIMS details"
+    },
+    {
+      "file": "Desktop.dc.html",
+      "x": -206,
+      "y": 4600,
+      "w": 1280,
+      "h": 1800,
+      "title": "7 · Desktop home",
+      "expand": "fill"
+    },
+    {
+      "file": "DProducts.dc.html",
+      "x": -206,
+      "y": 6600,
+      "w": 1280,
+      "h": 1700,
+      "title": "8 · Desktop product list",
+      "expand": "fill"
+    },
+    {
+      "file": "DProductDetail.dc.html",
+      "x": -206,
+      "y": 8420,
+      "w": 1280,
+      "h": 1500,
+      "title": "9 · Desktop product detail",
+      "expand": "fill"
+    },
+    {
+      "file": "DProjectDetail.dc.html",
+      "x": -206,
+      "y": 10040,
+      "w": 1280,
+      "h": 1560,
+      "title": "10 · Desktop project detail",
+      "expand": "fill"
+    },
+    {
+      "file": "DQuote.dc.html",
+      "x": -206,
+      "y": 11720,
+      "w": 1280,
+      "h": 2380,
+      "title": "11 · Desktop quote + eTIMS",
+      "expand": "fill"
+    },
+    {
+      "file": "DAssistant.dc.html",
+      "x": -206,
+      "y": 14220,
+      "w": 1280,
+      "h": 1180,
+      "title": "12 · Desktop assistant",
+      "expand": "fill"
+    },
+    {
+      "file": "Confirm.dc.html",
+      "x": 1674,
+      "y": 2300,
+      "w": 390,
+      "h": 1500,
+      "title": "13 · Quote sent"
+    },
+    {
+      "file": "DConfirm.dc.html",
+      "x": -206,
+      "y": 15520,
+      "w": 1280,
+      "h": 1240,
+      "title": "14 · Desktop quote sent",
+      "expand": "fill"
+    },
+    {
+      "file": "Delivery.dc.html",
+      "x": 2144,
+      "y": 2300,
+      "w": 390,
+      "h": 2380,
+      "title": "15 · Delivery & payment"
+    },
+    {
+      "file": "DDelivery.dc.html",
+      "x": -206,
+      "y": 16880,
+      "w": 1280,
+      "h": 1700,
+      "title": "16 · Desktop delivery & payment",
+      "expand": "fill"
+    },
+    {
+      "file": "AdminDashboard.dc.html",
+      "x": 3000,
+      "y": 0,
+      "w": 1280,
+      "h": 860,
+      "title": "17 · Admin dashboard",
+      "expand": "fill"
+    },
+    {
+      "file": "AdminOrders.dc.html",
+      "x": 3000,
+      "y": 980,
+      "w": 1280,
+      "h": 980,
+      "title": "18 · Admin orders",
+      "expand": "fill"
+    },
+    {
+      "file": "AdminOrderDetail.dc.html",
+      "x": 3000,
+      "y": 2080,
+      "w": 1280,
+      "h": 1860,
+      "title": "19 · Admin order detail",
+      "expand": "fill"
+    },
+    {
+      "file": "AdminProducts.dc.html",
+      "x": 3000,
+      "y": 4060,
+      "w": 1280,
+      "h": 1060,
+      "title": "20 · Admin products",
+      "expand": "fill"
+    },
+    {
+      "file": "AdminProductEdit.dc.html",
+      "x": 3000,
+      "y": 5240,
+      "w": 1280,
+      "h": 1200,
+      "title": "21 · Admin edit product",
+      "expand": "fill"
+    },
+    {
+      "file": "AdminCustomers.dc.html",
+      "x": 3000,
+      "y": 6560,
+      "w": 1280,
+      "h": 980,
+      "title": "22 · Admin customers",
+      "expand": "fill"
+    },
+    {
+      "file": "AdminSettings.dc.html",
+      "x": 3000,
+      "y": 7660,
+      "w": 1280,
+      "h": 900,
+      "title": "23 · Admin settings",
+      "expand": "fill"
+    },
+    {
+      "file": "DocQuote.dc.html",
+      "x": 4480,
+      "y": 0,
+      "w": 794,
+      "h": 1123,
+      "title": "24 · Quotation (PDF)"
+    },
+    {
+      "file": "DocInvoice.dc.html",
+      "x": 4480,
+      "y": 1243,
+      "w": 794,
+      "h": 1123,
+      "title": "25 · Tax invoice (PDF, eTIMS)"
+    },
+    {
+      "file": "DocReceipt.dc.html",
+      "x": 4480,
+      "y": 2486,
+      "w": 794,
+      "h": 1123,
+      "title": "26 · Payment receipt (PDF)"
+    },
+    {
+      "file": "WhatsApp1.dc.html",
+      "x": 5400,
+      "y": 0,
+      "w": 390,
+      "h": 1080,
+      "title": "27 · WhatsApp: quote and invoice"
+    },
+    {
+      "file": "WhatsApp2.dc.html",
+      "x": 5870,
+      "y": 0,
+      "w": 390,
+      "h": 1000,
+      "title": "28 · WhatsApp: receipt and dispatch"
+    },
+    {
+      "file": "MAdminDashboard.dc.html",
+      "x": 6400,
+      "y": 0,
+      "w": 390,
+      "h": 1020,
+      "title": "29 · Phone admin: dashboard"
+    },
+    {
+      "file": "MAdminOrders.dc.html",
+      "x": 6870,
+      "y": 0,
+      "w": 390,
+      "h": 1500,
+      "title": "30 · Phone admin: orders"
+    },
+    {
+      "file": "MAdminOrderDetail.dc.html",
+      "x": 7340,
+      "y": 0,
+      "w": 390,
+      "h": 2600,
+      "title": "31 · Phone admin: order detail"
+    },
+    {
+      "file": "MAdminProducts.dc.html",
+      "x": 7810,
+      "y": 0,
+      "w": 390,
+      "h": 1330,
+      "title": "32 · Phone admin: products"
+    },
+    {
+      "file": "MAdminProductEdit.dc.html",
+      "x": 6400,
+      "y": 2800,
+      "w": 390,
+      "h": 1700,
+      "title": "33 · Phone admin: edit product"
+    },
+    {
+      "file": "MAdminCustomers.dc.html",
+      "x": 6870,
+      "y": 2800,
+      "w": 390,
+      "h": 1020,
+      "title": "34 · Phone admin: customers"
+    },
+    {
+      "file": "MAdminCustomerDetail.dc.html",
+      "x": 7340,
+      "y": 2800,
+      "w": 390,
+      "h": 1260,
+      "title": "35 · Phone admin: customer"
+    },
+    {
+      "file": "MAdminMore.dc.html",
+      "x": 7810,
+      "y": 2800,
+      "w": 390,
+      "h": 1380,
+      "title": "36 · Phone admin: settings"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "t1",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 860,
+      "text": "ODHERU mobile redesign",
+      "kind": "title1"
+    },
+    {
+      "id": "t2",
+      "x": -206,
+      "y": 2050,
+      "w": 240,
+      "maxW": 1840,
+      "text": "Shop, project and quote screens",
+      "kind": "title1"
+    },
+    {
+      "id": "t3",
+      "x": -206,
+      "y": 4350,
+      "w": 240,
+      "maxW": 1280,
+      "text": "Desktop",
+      "kind": "title1"
+    },
+    {
+      "id": "t4",
+      "x": 3000,
+      "y": -260,
+      "w": 240,
+      "maxW": 1280,
+      "text": "Admin",
+      "kind": "title1"
+    },
+    {
+      "id": "t5",
+      "x": 4480,
+      "y": -260,
+      "w": 240,
+      "maxW": 1800,
+      "text": "Documents and WhatsApp messages",
+      "kind": "title1"
+    },
+    {
+      "id": "t6",
+      "x": 6400,
+      "y": -260,
+      "w": 240,
+      "maxW": 1800,
+      "text": "Admin on phone",
+      "kind": "title1"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}
