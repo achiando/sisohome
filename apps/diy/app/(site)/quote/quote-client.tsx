@@ -134,7 +134,9 @@ export function QuoteClient() {
               <div className="mt-3 flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">Estimated subtotal</span>
                 <span className="font-bold tabular-nums">
-                  {formatKsh(s.subtotalCents)}
+                  {s.subtotalCents > 0
+                    ? formatKsh(s.subtotalCents)
+                    : "On quotation"}
                 </span>
               </div>
             </div>
@@ -223,7 +225,9 @@ export function QuoteClient() {
               <div className="flex items-center justify-between border-t border-line pt-3">
                 <span className="font-semibold">Estimated subtotal</span>
                 <span className="font-bold tabular-nums">
-                  {formatKsh(s.subtotalCents)}
+                  {s.subtotalCents > 0
+                    ? formatKsh(s.subtotalCents)
+                    : "On quotation"}
                 </span>
               </div>
             </div>
@@ -323,7 +327,11 @@ export function QuoteClient() {
                           </h3>
                           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground sm:text-sm">
                             {item.unit && <span>Sold per {item.unit}</span>}
-                            {item.price && <span>· {item.price}</span>}
+                            {unitCents === null ? (
+                              <span>· Price on request</span>
+                            ) : (
+                              item.price && <span>· {item.price}</span>
+                            )}
                             {item.quantity > 1 && lineCents !== null && (
                               <span className="font-medium text-ink">
                                 · {formatKsh(lineCents)}
@@ -384,13 +392,15 @@ export function QuoteClient() {
                 })}
               </ul>
 
-              <div className="mt-3 border-t border-line pt-3">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Estimated subtotal</span>
-                  <span className="font-bold tabular-nums">
-                    {formatKsh(subtotalCents)}
-                  </span>
-                </div>
+                <div className="mt-3 border-t border-line pt-3">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-muted-foreground">Estimated subtotal</span>
+                    <span className="font-bold tabular-nums">
+                      {subtotalCents > 0
+                        ? formatKsh(subtotalCents)
+                        : "Price on request"}
+                    </span>
+                  </div>
                 <p className="mt-1 text-xs text-muted-foreground">
                   Final prices, stock and courier charges are confirmed in your
                   quotation.
@@ -449,14 +459,18 @@ export function QuoteClient() {
               <div className="flex items-center justify-between">
                 <dt className="text-muted-foreground">Subtotal</dt>
                 <dd className="font-medium tabular-nums">
-                  {formatKsh(subtotalCents)}
+                  {subtotalCents > 0
+                    ? formatKsh(subtotalCents)
+                    : "Price on request"}
                 </dd>
               </div>
               <div className="flex items-center justify-between">
                 <dt className="text-muted-foreground">
                   Tax (VAT {Math.round(VAT_RATE * 100)}%)
                 </dt>
-                <dd className="font-medium tabular-nums">{formatKsh(taxCents)}</dd>
+                <dd className="font-medium tabular-nums">
+                  {subtotalCents > 0 ? formatKsh(taxCents) : "—"}
+                </dd>
               </div>
               <div className="flex items-center justify-between">
                 <dt className="text-muted-foreground">Shipment</dt>
@@ -469,7 +483,9 @@ export function QuoteClient() {
             <div className="flex items-center justify-between">
               <span className="text-base font-semibold">Total</span>
               <span className="text-xl font-bold tabular-nums">
-                {formatKsh(totalCents)}
+                {subtotalCents > 0
+                  ? formatKsh(totalCents)
+                  : "Price on request"}
               </span>
             </div>
 

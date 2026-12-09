@@ -389,9 +389,9 @@ ${detailsBlock(order.details)}
 Products
 ${productLines.join("\n")}
 
-Subtotal: ${formatKsh(order.subtotalCents)}
-VAT (16%): ${formatKsh(order.taxCents)}
-Total: ${formatKsh(order.totalCents)}
+Subtotal: ${order.subtotalCents > 0 ? formatKsh(order.subtotalCents) : "on request"}
+VAT (16%): ${order.subtotalCents > 0 ? formatKsh(order.taxCents) : "on request"}
+Total: ${order.subtotalCents > 0 ? formatKsh(order.totalCents) : "on request"}
 
 Shipment not included until confirmed.
 
@@ -431,7 +431,9 @@ export function buildQuoteOrderMailto(order: {
     `Products`,
     ...productLines,
     ``,
-    `Estimated subtotal: ${formatKsh(order.subtotalCents)}`,
+    `Estimated subtotal: ${
+      order.subtotalCents > 0 ? formatKsh(order.subtotalCents) : "on request"
+    }`,
     ``,
     `Thank you.`,
   ]

@@ -54,10 +54,10 @@ export default function AboutPage() {
       <section className="mb-16 max-w-3xl">
         <h2 className="mb-4 text-2xl font-semibold">What DIY Is</h2>
         <p className="mb-4 text-muted-foreground">
-          DIY is the technical catalog arm of TijwaWelders: tools, workshop
-          equipment, electronics components, modules, sensors, wiring, power and
-          other project parts — organised so you can find what a job actually
-          needs instead of guessing.
+          DIY is the technical catalog arm of Abilahome Electronics: tools,
+          workshop equipment, electronics components, modules, sensors, wiring,
+          power and other project parts — organised so you can find what a job
+          actually needs instead of guessing.
         </p>
         <p className="mb-4 text-muted-foreground">
           Alongside the catalog, the Projects section shows complete builds with

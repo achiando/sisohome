@@ -16,7 +16,7 @@ import {
 import type { ProductWithCategory } from "@/lib/products"
 import { parseProjectImages } from "@/lib/project-images"
 import type { ProjectListItem } from "@/lib/projects"
-import { formatKsh } from "@/lib/money"
+import { formatProductPrice } from "@/lib/money"
 import { parseSpecifications } from "@/lib/specifications"
 import { ProductCard } from "@/components/product-card"
 import { ProjectCard } from "@/components/project-card"
@@ -41,7 +41,7 @@ export function ProductClient({
   const [quoteCount, setQuoteCount] = useState(0)
   const [selectedImage, setSelectedImage] = useState(0)
   const [quantity, setQuantity] = useState(1)
-  const price = formatKsh(product.priceCents)
+  const price = formatProductPrice(product.priceCents)
   const packMatch = product.unit?.match(/^Pack of (\d+)$/)
   const packSize = packMatch ? Number(packMatch[1]) : null
   const soldPer = product.unit && product.unit !== "Each" ? product.unit : null
@@ -54,7 +54,7 @@ export function ProductClient({
       slug: product.slug,
       quantity,
       unit: product.unit,
-      price: formatKsh(product.priceCents),
+      price: formatProductPrice(product.priceCents),
       priceCents: product.priceCents,
       sourceProject: null,
     }

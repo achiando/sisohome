@@ -12,7 +12,7 @@ import { useRouter } from "next/navigation"
 import Image from "next/image"
 import { Search } from "lucide-react"
 import { Input } from "@workspace/ui/components/input"
-import { formatKsh } from "@/lib/money"
+import { formatProductPrice } from "@/lib/money"
 
 type ApiProduct = {
   id: string
@@ -316,8 +316,8 @@ export function SearchBox({
                       </span>
                       <span className="block truncate text-xs text-muted-foreground">
                         {product.category.name}
-                        {formatKsh(product.priceCents)
-                          ? ` · ${formatKsh(product.priceCents)}`
+                        {formatProductPrice(product.priceCents)
+                          ? ` · ${formatProductPrice(product.priceCents)}`
                           : ""}
                       </span>
                       {product.reasons.length > 0 && (

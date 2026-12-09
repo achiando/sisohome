@@ -70,8 +70,11 @@ export async function buildValidatedQuoteOrder(
 
   const items: QuoteOrderItemLine[] = itemInputs.map((input) => {
     const product = byId.get(input.productId)!
-    const unitPriceCents = product.priceCents
-    const lineTotalCents = unitPriceCents * input.quantity
+    // No real price (0 or negative) is stored as null so every downstream
+    // message/display shows "price on quotation" instead of "KSh 0".
+    const unitPriceCents = product.priceCents > 0 ? product.priceCents : null
+    const lineTotalCents =
+      unitPriceCents === null ? null : unitPriceCents * input.quantity
     return {
       productId: product.id,
       name: product.name,

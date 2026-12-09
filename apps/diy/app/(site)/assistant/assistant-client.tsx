@@ -6,7 +6,7 @@ import Image from "next/image"
 import { Minus, Plus, Send } from "lucide-react"
 import { AddProjectToQuote } from "@/components/add-project-to-quote"
 import { AddToQuoteButton } from "@/components/add-to-quote-button"
-import { formatKsh } from "@/lib/money"
+import { formatKsh, formatProductPrice } from "@/lib/money"
 import { buildWhatsAppUrl } from "@/lib/quote-order-shared"
 import {
   getQuoteBasketCount,
@@ -595,7 +595,7 @@ export function AssistantClient({ suggestions }: AssistantClientProps) {
                       slug: product.slug,
                       quantity: product.quantity ?? 1,
                       unit: product.unit,
-                      price: formatKsh(product.priceCents),
+                      price: formatProductPrice(product.priceCents),
                       priceCents: product.priceCents,
                     })),
                   }}
@@ -773,7 +773,7 @@ function ProjectPartsCard({
               slug: product.slug,
               quantity: product.quantity ?? 1,
               unit: product.unit,
-              price: formatKsh(product.priceCents),
+              price: formatProductPrice(product.priceCents),
               priceCents: product.priceCents,
             })),
           }}

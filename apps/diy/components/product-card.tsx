@@ -1,6 +1,6 @@
 import Link from "next/link"
 import Image from "next/image"
-import { formatKsh } from "@/lib/money"
+import { formatProductPrice } from "@/lib/money"
 import type { ProductWithCategory } from "@/lib/products"
 import { AddToQuoteButton } from "./add-to-quote-button"
 
@@ -19,7 +19,7 @@ export function ProductCard({
     first && typeof first.alt === "string" && first.alt
       ? first.alt
       : product.name
-  const price = formatKsh(product.priceCents)
+  const price = formatProductPrice(product.priceCents)
   const showUnit = Boolean(product.unit && product.unit !== "Each")
 
   return (

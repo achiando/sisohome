@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { Check, Plus } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
-import { formatKsh } from "@/lib/money"
+import { formatProductPrice } from "@/lib/money"
 import { addToQuoteBasket, type QuoteItem } from "@/lib/quote-basket"
 
 interface AddToQuoteButtonProduct {
@@ -34,7 +34,7 @@ export function AddToQuoteButton({
       slug: product.slug,
       quantity: 1,
       unit: product.unit,
-      price: formatKsh(product.priceCents),
+      price: formatProductPrice(product.priceCents),
       priceCents: product.priceCents,
       sourceProject: null,
     }

@@ -224,7 +224,7 @@ DiySeedProject   { title, slug, category, shortDesc, description, steps, images,
                    products: [{ productSlug, quantity, isRequired }] }
 ```
 
-Products are built from compact `Row` tuples via generator helpers (`r()`, pack series, colour maps). Projects use the `project()` helper (SEO titles already branded `Abilahome Electronics`).
+Products are built from compact `Row` tuples via generator helpers (`r()`, pack series, colour maps). Projects use the `project()` helper. `seoTitle` holds the descriptive title only — the brand suffix comes from the `(site)` layout title template (`%s | Abilahome Electronics`); do not bake the brand into `seoTitle`.
 
 ### Commands
 
@@ -274,7 +274,7 @@ Env: loads `packages/tijwa-db/.env` then `apps/diy/.env`. Image dir: `apps/diy/p
 
 **Featured products (seed `featured` set):** Uno R3, ESP32 DevKit V1, HC-SR04, 1-ch relay, 830-pt breadboard, DMM, resistor kit, LED kit, SG90, 60W iron, 2WD chassis, jumper wires, student/Arduino/ESP32/sensor starter kits.
 
-**Known open item:** live DB `seoTitle` values may still say `TijwaWelders DIY` until a full re-seed (`db:seed:diy`, optionally `--prune`). Seed source strings are already Abilahome.
+**Resolved:** live DB `seoTitle` values no longer say `TijwaWelders DIY` (fixed in-place, no re-seed needed). `seoTitle` also no longer carries a brand suffix — the `(site)` layout template appends `| Abilahome Electronics`, and seed sources (`seed-diy-data.ts`, `convert-scraped.ts`) write descriptive titles only.
 
 ---
 

@@ -11,12 +11,15 @@ import {
   getAllProjects,
   type ProjectListItem,
 } from "@/lib/projects"
+import { CategoryChips } from "@/components/category-chips"
+import {
+  HeroCarousel,
+  type HeroSlide,
+} from "@/components/hero-carousel"
 import { ProductCard } from "@/components/product-card"
 import { ProjectCard } from "@/components/project-card"
 import { MessageCircle, Package, Truck } from "lucide-react"
-import {
-  getWhatsAppLinkWithMessage,
-} from "@/lib/quote-basket"
+import { getWhatsAppLinkWithMessage } from "@/lib/quote-basket"
 
 export const revalidate = 60
 
@@ -39,90 +42,74 @@ export default async function HomePage() {
 
   const totalProducts = Object.values(counts).reduce((sum, n) => sum + n, 0)
 
+  const slides: HeroSlide[] = [
+    {
+      eyebrow: "Abilahome Electronics",
+      heading: "Tools, electronics components & project parts",
+      body: `Browse ${totalProducts.toLocaleString("en-KE")} products across ${categories.length} ${categories.length === 1 ? "category" : "categories"} — add what you need to your quote.`,
+      cta: { href: "/products", label: "Browse products" },
+    },
+    {
+      eyebrow: "Countrywide delivery",
+      heading: "We deliver countrywide",
+      body: "Through our courier partners. Delivery orders are prepaid.",
+      cta: { href: "/quote", label: "Request a quote" },
+    },
+    {
+      eyebrow: "Labs & institutions",
+      heading: "Equipping a lab or institution?",
+      body: "Get a tailored quotation with your KRA PIN for eTIMS invoicing.",
+      cta: {
+        href: getWhatsAppLinkWithMessage(
+          "Hello Abilahome Electronics, I would like an institution/lab quotation for eTIMS invoicing. Here are the details:",
+        ),
+        label: "Request an institution quote",
+        external: true,
+      },
+    },
+    {
+      eyebrow: "Project Assistant",
+      heading: "Tell us what you want to build",
+      body: "Get a parts list with quantities, wiring steps and a ready quote.",
+      cta: { href: "/assistant", label: "Start with the assistant" },
+    },
+  ]
+
   return (
     <div className="flex flex-col">
-      {/* Project Assistant hero + desktop stats */}
+      {/* Category chips — top of the page */}
+      {categories.length > 0 && (
+        <section className="mx-auto w-full max-w-[1200px] px-4 pt-4 sm:px-6">
+          <CategoryChips categories={categories} counts={counts} className="" />
+        </section>
+      )}
+
+      {/* Hero carousel */}
       <section className="mx-auto w-full max-w-[1200px] px-4 pt-4 sm:px-6 md:pt-6">
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.4fr_1fr] lg:gap-5">
-          <div className="flex flex-col gap-3 rounded-2xl bg-brand p-5 text-white sm:gap-4 sm:p-7 lg:p-8">
-            <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.06em] text-cta uppercase">
-              <svg
-                className="h-4 w-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />
-              </svg>
-              Project Assistant
-            </p>
-            <h1 className="font-heading text-2xl leading-[1.15] font-bold sm:text-3xl lg:text-4xl">
-              Tell us what you want to build
-            </h1>
-            <p className="text-sm leading-snug text-brand-soft sm:text-base lg:text-lg">
-              Get a parts list with quantities, wiring steps and a ready quote.
-            </p>
-            <div
-              className="flex min-h-12 items-center rounded-[10px] bg-white px-4 text-sm text-muted-foreground"
-              aria-hidden="true"
+        <HeroCarousel slides={slides} />
+      </section>
+
+      {/* Featured deals */}
+      {featuredProducts.length > 0 && (
+        <section className="mx-auto w-full max-w-[1200px] px-4 pt-6 sm:px-6 md:pt-8">
+          <div className="mb-3 flex items-baseline justify-between gap-3 md:mb-4">
+            <h2 className="font-heading text-xl font-bold text-ink md:text-2xl">
+              Featured deals
+            </h2>
+            <Link
+              href="/products"
+              className="flex min-h-11 items-center text-[13px] font-semibold text-brand hover:underline md:text-sm"
             >
-              e.g. Automatic water tank level alarm
-            </div>
-            <Link href="/assistant" className="w-full sm:w-auto sm:self-start">
-              <Button
-                variant="primary"
-                size="lg"
-                className="w-full rounded-[10px] font-semibold sm:w-auto"
-              >
-                Start with the assistant
-              </Button>
+              All products
             </Link>
           </div>
-
-          {/* Desktop-only: design mobile home goes hero → categories */}
-          <div className="hidden gap-3 lg:grid lg:grid-cols-1">
-            <div className="diy-card flex flex-col justify-center gap-1.5 p-5">
-              <b className="font-heading text-[28px] leading-none font-bold text-ink">
-                {totalProducts}
-              </b>
-              <span className="text-[13px] text-muted-foreground">
-                products in {categories.length}{" "}
-                {categories.length === 1 ? "category" : "categories"}
-              </span>
-            </div>
-            <div className="diy-card flex flex-col justify-center gap-1.5 p-5">
-              <b className="font-heading text-[28px] leading-none font-bold text-ink">
-                1 message
-              </b>
-              <span className="text-[13px] text-muted-foreground">
-                sends your whole quote on WhatsApp
-              </span>
-            </div>
-            <div className="diy-card flex flex-col justify-center gap-2 p-5 sm:col-span-2 lg:col-span-1">
-              <b className="text-[15px] text-ink">
-                Equipping a lab or institution?
-              </b>
-              <span className="text-[13px] text-muted-foreground">
-                Quotes with your KRA PIN for eTIMS invoicing.
-              </span>
-              <a
-                href={getWhatsAppLinkWithMessage(
-                  "Hello Abilahome Electronics, I would like an institution/lab quotation for eTIMS invoicing. Here are the details:"
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="diy-btn mt-1 w-full border-[1.5px] border-ink bg-transparent text-ink sm:w-auto sm:self-start"
-              >
-                Request an institution quote
-              </a>
-            </div>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {featuredProducts.slice(0, 8).map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Shop by category */}
       {categories.length > 0 && (
@@ -158,28 +145,6 @@ export default async function HomePage() {
                   {counts[category.slug] ?? 0}
                 </span>
               </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Featured deals */}
-      {featuredProducts.length > 0 && (
-        <section className="mx-auto w-full max-w-[1200px] px-4 pt-6 sm:px-6 md:pt-8">
-          <div className="mb-3 flex items-baseline justify-between gap-3 md:mb-4">
-            <h2 className="font-heading text-xl font-bold text-ink md:text-2xl">
-              Featured deals
-            </h2>
-            <Link
-              href="/products"
-              className="flex min-h-11 items-center text-[13px] font-semibold text-brand hover:underline md:text-sm"
-            >
-              All products
-            </Link>
-          </div>
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            {featuredProducts.slice(0, 4).map((product) => (
-              <ProductCard key={product.id} product={product} />
             ))}
           </div>
         </section>

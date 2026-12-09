@@ -587,7 +587,7 @@ export function ProductForm({
                   label: "SEO title",
                   type: "text",
                   colSpan: 4,
-                  placeholder: "Steel Sliding Gate - TijwaWelders",
+                  placeholder: "HC-SR04 Ultrasonic Sensor - Abilahome Electronics",
                 },
                 {
                   name: "seoDesc",

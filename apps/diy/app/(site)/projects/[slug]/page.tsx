@@ -9,7 +9,7 @@ import {
   parseProjectSteps,
 } from "@/lib/projects"
 import { getWhatsAppBaseLink } from "@/lib/quote-basket"
-import { formatKsh } from "@/lib/money"
+import { formatKsh, formatProductPrice } from "@/lib/money"
 import { Breadcrumbs } from "@/components/breadcrumbs"
 import { ProjectCard } from "@/components/project-card"
 import { AddProjectToQuote } from "@/components/add-project-to-quote"
@@ -184,7 +184,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                       slug: link.product.slug,
                       quantity: link.quantity,
                       unit: link.product.unit,
-                      price: formatKsh(link.product.priceCents),
+                      price: formatProductPrice(link.product.priceCents),
                       priceCents: link.product.priceCents,
                     })),
                   }}
@@ -226,7 +226,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                       slug: link.product.slug,
                       quantity: link.quantity,
                       unit: link.product.unit,
-                      price: formatKsh(link.product.priceCents),
+                      price: formatProductPrice(link.product.priceCents),
                       priceCents: link.product.priceCents,
                     })),
                   }}

@@ -1,3 +1,5 @@
+import { formatKsh } from "./money"
+
 export interface QuoteItem {
   id: string
   name: string
@@ -12,11 +14,13 @@ export interface QuoteItem {
 
 export function getItemPriceCents(item: QuoteItem): number | null {
   if (typeof item.priceCents === "number" && Number.isFinite(item.priceCents)) {
-    return item.priceCents
+    return item.priceCents > 0 ? item.priceCents : null
   }
   if (!item.price) return null
   const numeric = Number(item.price.replace(/[^\d.]/g, ""))
-  return Number.isFinite(numeric) ? Math.round(numeric * 100) : null
+  return Number.isFinite(numeric) && numeric > 0
+    ? Math.round(numeric * 100)
+    : null
 }
 
 const QUOTE_BASKET_KEY = "tijwa_diy_quote_basket"
@@ -95,7 +99,9 @@ export function getQuoteBasketCount(): number {
 
 function formatItemLine(item: QuoteItem, index: number): string {
   const unit = item.unit ? ` (${item.unit})` : ""
-  const price = item.price ? ` — ${item.price}` : ""
+  const cents = getItemPriceCents(item)
+  const price =
+    cents !== null ? ` — ${formatKsh(cents)}` : " — price on quotation"
   return `${index}. ${item.name} — Qty ${item.quantity}${unit}${price}`
 }
 
