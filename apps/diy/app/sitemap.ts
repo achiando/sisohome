@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next"
 
-export const revalidate = 60
+// ISR hourly (not every 60s): ~1.9MB body, product changes appear within the hour.
+export const revalidate = 3600
 import { prisma } from "@/lib/db"
 import { siteUrl } from "@/lib/seo"
 

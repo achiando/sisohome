@@ -7,7 +7,9 @@ import {
 import { Breadcrumbs } from "@/components/breadcrumbs"
 import { ProductCatalog } from "@/components/product-catalog"
 
-export const revalidate = 60
+// Always server-rendered: the catalog changes in admin, and an ISR body for
+// this page is what previously blew past Vercel's 20MB ISR limit.
+export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
   title: "Products",

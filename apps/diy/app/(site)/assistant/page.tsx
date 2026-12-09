@@ -2,8 +2,6 @@ import type { Metadata } from "next"
 import { getAllProjects, getFeaturedProjects } from "@/lib/projects"
 import { AssistantClient } from "./assistant-client"
 
-export const revalidate = 60
-
 export const metadata: Metadata = {
   title: "Project Assistant",
   description:

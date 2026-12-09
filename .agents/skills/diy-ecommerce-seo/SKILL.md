@@ -104,7 +104,7 @@ Google-relevant types: `BreadcrumbList`, `Organization`, `LocalBusiness` (if phy
 | --- | --- |
 | Alt on product/project images | Present (`alt` fallback to product/project name) |
 | H1 per page | Hero carousel renders `<h1>` for the first slide (subsequent slides `<h2>`); products, category, product detail, projects, project detail, about, contact, search have H1 |
-| Server rendering of catalog pages | RSC + `revalidate = 60` on home/products/projects/sitemap |
+| Server rendering of catalog pages | RSC: `/products` + category/product-detail/search/projects = `force-dynamic` (no ISR body); ISR only on `/` (60s) and `/sitemap.xml` (1h); `/assistant` + legal/quote/about = build-time static |
 
 ---
 
