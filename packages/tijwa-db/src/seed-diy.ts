@@ -1,12 +1,16 @@
+import { readFileSync } from "node:fs"
 import fs from "node:fs/promises"
 import path from "node:path"
+import { randomUUID } from "node:crypto"
 import dotenv from "dotenv"
 
+import { Prisma } from "../generated/prisma/client"
 import {
   diyCategories,
   diyImageQueries,
   diyProducts,
   diyProjects,
+  type DiySeedProduct,
 } from "./seed-diy-data"
 
 /**
@@ -14,7 +18,8 @@ import {
  *   seed-diy.ts --validate        check data only (no DB, no network)
  *   seed-diy.ts --images-only     fetch missing product photos from Wikimedia Commons
  *   seed-diy.ts --images          fetch images, then seed
- *   seed-diy.ts                   seed only
+ *   seed-diy.ts                   seed categories + products only (bulk SQL)
+ *   seed-diy.ts --projects        also seed projects (off by default)
  *   seed-diy.ts --prune           also deactivate DB rows no longer in the seed
  *   seed-diy.ts --images --force  re-download images that already exist
  */
@@ -24,12 +29,79 @@ const IMAGES_ONLY = args.has("--images-only")
 const FETCH_IMAGES = args.has("--images") || IMAGES_ONLY
 const PRUNE = args.has("--prune")
 const FORCE = args.has("--force")
+const SEED_PROJECTS = args.has("--projects")
 
 const packageRoot = path.resolve(import.meta.dirname, "..")
 dotenv.config({ path: path.join(packageRoot, ".env") })
 dotenv.config({ path: path.join(packageRoot, "../../apps/diy/.env") })
 
+// Same DB connection path as src/seed.ts: packages/tijwa-db/.env first
+// (wins), app .env as fallback — both apps resolve to one DATABASE_URL.
+const { prisma } = await import("./index")
+
 const IMAGE_DIR = path.join(packageRoot, "../../apps/diy/public/seed")
+
+/* ------------------------------------------------------------------ */
+/* Scraped catalog (data/seed-scraped.json from convert-scraped.ts)    */
+/* ------------------------------------------------------------------ */
+
+type ScrapedRow = DiySeedProduct & {
+  source: string
+  sourceId: string
+  sourceUrl: string
+  sourcePriceCents: number
+  sourceCategoryPath: string[]
+  imageUrls: string[]
+  imageQuery: string
+  availability: string
+  stockQty: number
+  categoryMethod: string
+}
+
+function loadScraped(): ScrapedRow[] {
+  const file = path.join(packageRoot, "data", "seed-scraped.json")
+  let raw: unknown
+  try {
+    raw = JSON.parse(readFileSync(file, "utf8"))
+  } catch (err) {
+    throw new Error(
+      `[tijwa-db] Cannot read data/seed-scraped.json — run \`pnpm exec tsx src/convert-scraped.ts\` first (${(err as Error).message})`
+    )
+  }
+  const rows = Array.isArray(raw)
+    ? raw
+    : (raw as { products?: ScrapedRow[] }).products
+  if (!Array.isArray(rows))
+    throw new Error(
+      "[tijwa-db] seed-scraped.json: expected an array or { products: [...] }"
+    )
+  return rows
+}
+
+const scrapedProducts = loadScraped()
+const curatedSlugs = new Set(diyProducts.map((p) => p.slug))
+/** Curated always wins on slug collision (same rule the converter applies). */
+const scrapedKept = scrapedProducts.filter((p) => !curatedSlugs.has(p.slug))
+const scrapedSkipped = scrapedProducts.length - scrapedKept.length
+
+for (const p of scrapedKept) {
+  if (!diyImageQueries[p.slug]) diyImageQueries[p.slug] = p.imageQuery
+}
+
+const allProducts: DiySeedProduct[] = [...diyProducts, ...scrapedKept]
+
+/* ------------------------------------------------------------------ */
+/* Price rule (R1, D7, D4) — applied once, at write time               */
+/* ------------------------------------------------------------------ */
+
+const PRICE_RULE = { thresholdCents: 50_000, above: 1.3, atOrBelow: 1.5 }
+
+function applyPriceRule(cents: number): number {
+  if (cents <= 0) return 0
+  const mult =
+    cents > PRICE_RULE.thresholdCents ? PRICE_RULE.above : PRICE_RULE.atOrBelow
+  return Math.round(cents * mult) // integer cents only — no whole-KSh forcing (D4)
+}
 
 /* ------------------------------------------------------------------ */
 /* Validation                                                          */
@@ -47,7 +119,7 @@ function validateSeed() {
     categorySlugs.add(c.slug)
   }
 
-  for (const p of diyProducts) {
+  for (const p of allProducts) {
     if (productSlugs.has(p.slug))
       errors.push(`Duplicate product slug: ${p.slug}`)
     productSlugs.add(p.slug)
@@ -104,13 +176,19 @@ function validateSeed() {
   }
 
   const perCategory = new Map<string, number>()
-  for (const p of diyProducts)
+  for (const p of allProducts)
     perCategory.set(p.categorySlug, (perCategory.get(p.categorySlug) ?? 0) + 1)
-  const packs = diyProducts.filter((p) => p.unit.startsWith("Pack of")).length
+  const packs = allProducts.filter((p) => p.unit.startsWith("Pack of")).length
 
   console.log("Seed validation passed")
   console.log(`  categories: ${diyCategories.length}`)
-  console.log(`  products:   ${diyProducts.length} (${packs} sold as packs)`)
+  console.log(
+    `  products:   ${allProducts.length} (${diyProducts.length} curated + ${scrapedKept.length} scraped; ${packs} sold as packs)`
+  )
+  if (scrapedSkipped)
+    console.log(
+      `  note:       ${scrapedSkipped} scraped row(s) skipped — slug already in curated seed (curated wins)`
+    )
   console.log(`  projects:   ${diyProjects.length}`)
   for (const c of diyCategories)
     console.log(`    ${c.slug.padEnd(26)} ${perCategory.get(c.slug) ?? 0}`)
@@ -296,7 +374,11 @@ async function fetchImages() {
   const missing: string[] = []
   let saved = 0
 
-  for (const product of diyProducts) {
+  for (const product of allProducts) {
+    // Already mirrored to Cloudinary (D2) — the Wikimedia/Openverse
+    // fetcher must never overwrite it.
+    if (product.images[0]?.url?.startsWith("http")) continue
+
     const file = `${product.slug}.jpg`
     const dest = path.join(IMAGE_DIR, file)
     if (!FORCE && (await fs.stat(dest).catch(() => null))) continue
@@ -404,60 +486,91 @@ async function fetchImages() {
 /* ------------------------------------------------------------------ */
 
 async function seedDatabase() {
-  if (!process.env.DATABASE_URL) {
-    throw new Error(
-      "[tijwa-db] DATABASE_URL is not set. Add it to apps/diy/.env before seeding."
+  console.log("\nSeeding DIY demo catalog (dev-only content) ...")
+
+  const categoryIds = new Map<string, string>()
+  for (const category of diyCategories) {
+    const record = await prisma.diyCategory.upsert({
+      where: { slug: category.slug },
+      update: {
+        name: category.name,
+        description: category.description,
+        sortOrder: category.sortOrder,
+        isActive: true,
+      },
+      create: {
+        name: category.name,
+        slug: category.slug,
+        description: category.description,
+        sortOrder: category.sortOrder,
+      },
+    })
+    categoryIds.set(category.slug, record.id)
+  }
+
+  // Bulk upsert: one round-trip per batch instead of one per product.
+  // Per-row upserts against the remote DB took hours; this runs in minutes.
+  const BATCH = 250
+  const rows = allProducts.map((product) => ({
+    id: randomUUID(),
+    categoryId: categoryIds.get(product.categorySlug)!,
+    name: product.name,
+    slug: product.slug,
+    shortDesc: product.shortDesc,
+    description: product.description,
+    unit: product.unit,
+    specifications: product.specifications,
+    // R1/D7: rule executes once, here; data files stay raw pre-rule.
+    priceCents: applyPriceRule(Math.round(product.price * 100)),
+    images: product.images,
+    isFeatured: product.isFeatured,
+    sortOrder: product.sortOrder,
+    seoTitle: product.seoTitle,
+    seoDesc: product.seoDesc,
+    stockQty: 10, // D3: operator rule — every product, create and update
+  }))
+  const jsonb = (value: unknown) =>
+    value == null
+      ? Prisma.sql`NULL`
+      : Prisma.sql`${JSON.stringify(value)}::jsonb`
+
+  for (let i = 0; i < rows.length; i += BATCH) {
+    const batch = rows.slice(i, i + BATCH)
+    const values = Prisma.join(
+      batch.map(
+        (r) =>
+          Prisma.sql`(${r.id}, ${r.categoryId}, ${r.name}, ${r.slug}, ${r.shortDesc}, ${r.description}, ${r.unit}, ${jsonb(r.specifications)}, ${r.priceCents}, ${jsonb(r.images)}, ${true}, ${r.isFeatured}, ${r.sortOrder}, ${r.seoTitle}, ${r.seoDesc}, ${r.stockQty}, NOW())`
+      )
+    )
+    await prisma.$executeRaw`
+      INSERT INTO diy_products (
+        id, category_id, name, slug, short_desc, description, unit,
+        specifications, price_cents, images, is_active, is_featured,
+        sort_order, seo_title, seo_desc, stock_qty, updated_at
+      ) VALUES ${values}
+      ON CONFLICT (slug) DO UPDATE SET
+        category_id = EXCLUDED.category_id,
+        name = EXCLUDED.name,
+        short_desc = EXCLUDED.short_desc,
+        description = EXCLUDED.description,
+        unit = EXCLUDED.unit,
+        specifications = EXCLUDED.specifications,
+        price_cents = EXCLUDED.price_cents,
+        images = EXCLUDED.images,
+        is_active = EXCLUDED.is_active,
+        is_featured = EXCLUDED.is_featured,
+        sort_order = EXCLUDED.sort_order,
+        seo_title = EXCLUDED.seo_title,
+        seo_desc = EXCLUDED.seo_desc,
+        stock_qty = EXCLUDED.stock_qty,
+        updated_at = NOW()
+    `
+    console.log(
+      `  products: ${Math.min(i + BATCH, rows.length)}/${rows.length}`
     )
   }
-  const { prisma } = await import("./index")
 
-  try {
-    console.log("\nSeeding DIY demo catalog (dev-only content) ...")
-
-    const categoryIds = new Map<string, string>()
-    for (const category of diyCategories) {
-      const record = await prisma.diyCategory.upsert({
-        where: { slug: category.slug },
-        update: {
-          name: category.name,
-          description: category.description,
-          sortOrder: category.sortOrder,
-          isActive: true,
-        },
-        create: {
-          name: category.name,
-          slug: category.slug,
-          description: category.description,
-          sortOrder: category.sortOrder,
-        },
-      })
-      categoryIds.set(category.slug, record.id)
-    }
-
-    for (const product of diyProducts) {
-      const categoryId = categoryIds.get(product.categorySlug)!
-      const data = {
-        name: product.name,
-        shortDesc: product.shortDesc,
-        description: product.description,
-        unit: product.unit,
-        priceCents: Math.round(product.price * 100),
-        specifications: product.specifications,
-        images: product.images,
-        isFeatured: product.isFeatured,
-        sortOrder: product.sortOrder,
-        seoTitle: product.seoTitle,
-        seoDesc: product.seoDesc,
-        isActive: true,
-        category: { connect: { id: categoryId } },
-      }
-      await prisma.diyProduct.upsert({
-        where: { slug: product.slug },
-        update: data,
-        create: { slug: product.slug, ...data },
-      })
-    }
-
+  if (SEED_PROJECTS) {
     for (const project of diyProjects) {
       const linkCreates = project.products.map((link) => ({
         product: { connect: { slug: link.productSlug } },
@@ -487,57 +600,74 @@ async function seedDatabase() {
         },
       })
     }
+  } else {
+    console.log("  projects:    skipped (run with --projects to seed them)")
+  }
 
-    if (PRUNE) {
-      const [c, p, j] = await Promise.all([
-        prisma.diyCategory.updateMany({
-          where: { slug: { notIn: diyCategories.map((x) => x.slug) } },
-          data: { isActive: false },
-        }),
-        prisma.diyProduct.updateMany({
-          where: { slug: { notIn: diyProducts.map((x) => x.slug) } },
-          data: { isActive: false },
-        }),
-        prisma.diyProject.updateMany({
-          where: { slug: { notIn: diyProjects.map((x) => x.slug) } },
-          data: { isActive: false },
-        }),
-      ])
-      console.log(
-        `Pruned (deactivated): ${c.count} categories, ${p.count} products, ${j.count} projects`
-      )
+  if (PRUNE) {
+    const [c, p] = await Promise.all([
+      prisma.diyCategory.updateMany({
+        where: { slug: { notIn: diyCategories.map((x) => x.slug) } },
+        data: { isActive: false },
+      }),
+      prisma.diyProduct.updateMany({
+        where: { slug: { notIn: allProducts.map((x) => x.slug) } },
+        data: { isActive: false },
+      }),
+    ])
+    let j = 0
+    if (SEED_PROJECTS) {
+      const r = await prisma.diyProject.updateMany({
+        where: { slug: { notIn: diyProjects.map((x) => x.slug) } },
+        data: { isActive: false },
+      })
+      j = r.count
     }
-
-    const [categoryCount, productCount, projectCount, linkCount] =
-      await Promise.all([
-        prisma.diyCategory.count(),
-        prisma.diyProduct.count(),
-        prisma.diyProject.count(),
-        prisma.diyProjectProduct.count(),
-      ])
-
-    console.log("\nSeed complete")
     console.log(
-      `  categories:    ${categoryCount} (${diyCategories.length} in seed)`
+      `Pruned (deactivated): ${c.count} categories, ${p.count} products${
+        SEED_PROJECTS ? `, ${j} projects` : ""
+      }`
     )
-    console.log(
-      `  products:      ${productCount} (${diyProducts.length} in seed)`
-    )
+  }
+
+  const [categoryCount, productCount] = await Promise.all([
+    prisma.diyCategory.count(),
+    prisma.diyProduct.count(),
+  ])
+
+  console.log("\nSeed complete")
+  console.log(
+    `  categories:    ${categoryCount} (${diyCategories.length} in seed)`
+  )
+  console.log(
+    `  products:      ${productCount} (${allProducts.length} in seed: ${diyProducts.length} curated + ${scrapedKept.length} scraped)`
+  )
+  if (SEED_PROJECTS) {
+    const [projectCount, linkCount] = await Promise.all([
+      prisma.diyProject.count(),
+      prisma.diyProjectProduct.count(),
+    ])
     console.log(
       `  projects:      ${projectCount} (${diyProjects.length} in seed)`
     )
     console.log(`  project links: ${linkCount}`)
-    console.log(
-      "\nNOTE: prices/specs in this seed are demo content - replace before production."
-    )
-  } finally {
-    await prisma.$disconnect()
+  } else {
+    console.log("  projects:      not seeded this run (pass --projects)")
   }
+  console.log(
+    "\nNOTE: prices/specs in this seed are demo content - replace before production."
+  )
 }
 
 /* ------------------------------------------------------------------ */
 
 async function main() {
+  if (!process.env.DATABASE_URL) {
+    throw new Error(
+      "[tijwa-db] DATABASE_URL is not set. Add it to apps/diy/.env before seeding."
+    )
+  }
+
   validateSeed()
   if (VALIDATE_ONLY) return
   if (FETCH_IMAGES) await fetchImages()
@@ -545,7 +675,10 @@ async function main() {
   await seedDatabase()
 }
 
-main().catch((error) => {
-  console.error("\nSeed failed:", error)
-  process.exit(1)
-})
+main()
+  .then(() => prisma.$disconnect())
+  .catch(async (error) => {
+    console.error("\nSeed failed:", error)
+    await prisma.$disconnect()
+    process.exit(1)
+  })

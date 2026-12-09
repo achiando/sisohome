@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import {
   getAllCategories,
-  getAllProducts,
+  getCatalogPage,
   getCategoryCounts,
 } from "@/lib/products"
 import { Breadcrumbs } from "@/components/breadcrumbs"
@@ -18,9 +18,8 @@ export const metadata: Metadata = {
 
 export default async function ProductsPage() {
   const categories = await getAllCategories()
-  const products = await getAllProducts()
+  const { items: products, total } = await getCatalogPage({ page: 1 })
   const counts = await getCategoryCounts()
-  const total = Object.values(counts).reduce((a, b) => a + b, 0)
 
   return (
     <div className="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6 sm:py-10">
@@ -29,6 +28,7 @@ export default async function ProductsPage() {
         title="Products"
         subtitle={`Tools, electronics and project parts · ${total} products`}
         products={products}
+        total={total}
         categories={categories}
         counts={counts}
         searchPlaceholder="Search products, e.g. HC-SR04, 10k resistor"

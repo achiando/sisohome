@@ -11,12 +11,15 @@
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
-    "db:seed": "tsx src/seed.ts",
+    "db:seed": "tsx src/seed.ts && tsx src/seed-diy.ts",
+    "db:seed:welding": "tsx src/seed.ts",
     "db:seed:diy": "tsx src/seed-diy.ts",
+    "db:mirror-images": "tsx src/mirror-scraped-images.ts",
     "db:studio": "prisma studio"
   },
   "devDependencies": {
     "prisma": "7.10.0",
+    "sharp": "0.34.5",
     "tsx": "^4.23.15",
     "typescript": "^5"
   },

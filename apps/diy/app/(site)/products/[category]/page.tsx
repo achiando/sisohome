@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import {
   getAllCategories,
+  getCatalogPage,
   getCategoryBySlug,
   getCategoryCounts,
   getProductsByCategory,
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   const category = await getCategoryBySlug(slug)
   if (!category) return { title: "Category Not Found" }
 
-  const products = await getProductsByCategory(slug)
+  const products = await getProductsByCategory(slug, 1)
   const base = {
     title: category.name,
     description:
@@ -40,7 +41,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const category = await getCategoryBySlug(slug)
   if (!category) notFound()
 
-  const products = await getProductsByCategory(slug)
+  const { items: products, total } = await getCatalogPage({ category: slug, page: 1 })
   const categories = await getAllCategories()
   const counts = await getCategoryCounts()
 
@@ -55,8 +56,9 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       <ProductCatalog
         title={category.name}
         description={category.description}
-        subtitle={`${products.length} product${products.length === 1 ? "" : "s"}`}
+        subtitle={`${total} product${total === 1 ? "" : "s"}`}
         products={products}
+        total={total}
         categories={categories}
         counts={counts}
         activeSlug={slug}

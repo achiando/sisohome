@@ -1,5 +1,10 @@
 import { prisma } from './db'
 import { tokenizeQuery } from './search'
+import {
+  CATALOG_PAGE_SIZE,
+  type CatalogPageResult,
+  type CatalogSort,
+} from './catalog'
 
 export type ProductWithCategory = {
   id: string
@@ -22,22 +27,6 @@ export type ProductWithCategory = {
   oftenBoughtWith: string[]
 }
 
-export async function getAllProducts() {
-  return await prisma.diyProduct.findMany({
-    where: { isActive: true },
-    include: {
-      category: {
-        select: {
-          id: true,
-          name: true,
-          slug: true,
-        },
-      },
-    },
-    orderBy: { sortOrder: 'asc' },
-  })
-}
-
 export async function getFeaturedProducts() {
   return await prisma.diyProduct.findMany({
     where: { 
@@ -54,7 +43,7 @@ export async function getFeaturedProducts() {
       },
     },
     orderBy: { sortOrder: 'asc' },
-    take: 6,
+    take: 8,
   })
 }
 
@@ -96,6 +85,105 @@ export async function getProductsByCategory(categorySlug: string, take?: number)
     orderBy: { sortOrder: 'asc' },
     ...(take ? { take } : {}),
   })
+}
+
+/**
+ * Single source of truth for the storefront catalog pages and the public
+ * `/api/products` route: one page of active products plus the full-set
+ * total, ordered stably (`id` tiebreak) so consecutive pages never
+ * overlap or skip rows.
+ *
+ * `q` mirrors `searchProducts`: AND-tokens first, OR-tokens when the
+ * AND pass matches nothing, so paging stays deterministic per query.
+ */
+export async function getCatalogPage({
+  category,
+  q,
+  sort = 'popular',
+  page = 1,
+  pageSize = CATALOG_PAGE_SIZE,
+}: {
+  category?: string
+  q?: string
+  sort?: CatalogSort
+  page?: number
+  pageSize?: number
+}): Promise<CatalogPageResult<ProductWithCategory>> {
+  const size = Math.min(Math.max(Math.floor(pageSize), 1), CATALOG_PAGE_SIZE)
+  const current = Math.max(1, Math.floor(page))
+  const skip = (current - 1) * size
+  const categorySlug = category?.trim() || undefined
+  const query = q?.trim() ?? ''
+
+  const include = {
+    category: {
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+      },
+    },
+  }
+  const orderBy =
+    sort === 'price-asc'
+      ? [{ priceCents: 'asc' as const }, { id: 'asc' as const }]
+      : sort === 'price-desc'
+        ? [{ priceCents: 'desc' as const }, { id: 'asc' as const }]
+        : sort === 'name'
+          ? [{ name: 'asc' as const }, { id: 'asc' as const }]
+          : [{ sortOrder: 'asc' as const }, { id: 'asc' as const }]
+  const baseWhere = {
+    isActive: true,
+    ...(categorySlug ? { category: { slug: categorySlug } } : {}),
+  }
+
+  const tokens = query ? tokenizeQuery(query) : []
+  if (query && tokens.length === 0) {
+    return { items: [], page: current, pageSize: size, total: 0, hasMore: false }
+  }
+
+  if (tokens.length === 0) {
+    // Sequential reads, deliberately not in $transaction: a public
+    // catalog read must not need a dedicated pooled connection (the
+    // transaction API timed out — P2028 — while the pool was busy).
+    const items = await prisma.diyProduct.findMany({
+      where: baseWhere,
+      include,
+      orderBy,
+      skip,
+      take: size,
+    })
+    const total = await prisma.diyProduct.count({ where: baseWhere })
+    return { items, page: current, pageSize: size, total, hasMore: skip + items.length < total }
+  }
+
+  const { all, any } = productTokenWhere(tokens)
+  const andWhere = { ...baseWhere, ...all }
+  const orWhere = { ...baseWhere, ...any }
+
+  // AND pass first; fall back to the OR pass (mirrors searchProducts) so
+  // paging stays deterministic per query.
+  const andTotal = await prisma.diyProduct.count({ where: andWhere })
+  if (andTotal > 0) {
+    const items = await prisma.diyProduct.findMany({
+      where: andWhere,
+      include,
+      orderBy,
+      skip,
+      take: size,
+    })
+    return { items, page: current, pageSize: size, total: andTotal, hasMore: skip + items.length < andTotal }
+  }
+
+  const orTotal = await prisma.diyProduct.count({ where: orWhere })
+  const items = await prisma.diyProduct.findMany({
+    where: orWhere,
+    include,
+    orderBy,
+    skip,
+    take: size,
+  })
+  return { items, page: current, pageSize: size, total: orTotal, hasMore: skip + items.length < orTotal }
 }
 
 export type CategoryList = {

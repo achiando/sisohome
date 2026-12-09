@@ -211,6 +211,34 @@ export const diyCategories: DiySeedCategory[] = [
     description:
       "Servos, motors, steppers, pumps, valves, fans and chassis kits for moving and automating things.",
   },
+  {
+    name: "Power & Energy",
+    slug: "power-energy",
+    sortOrder: 13,
+    description:
+      "Batteries, adapters, buck and boost converters, chargers, transformers and solar panels for powering projects.",
+  },
+  {
+    name: "Audio & Display",
+    slug: "audio-display",
+    sortOrder: 14,
+    description:
+      "Speakers, amplifiers, audio modules, LED strips and display modules for sound and light.",
+  },
+  {
+    name: "3D Printing & CNC",
+    slug: "3d-printing-cnc",
+    sortOrder: 15,
+    description:
+      "3D printer parts, extruders, stepper accessories and CNC supplies for digital fabrication.",
+  },
+  {
+    name: "Lab Trainers",
+    slug: "lab-trainers",
+    sortOrder: 16,
+    description:
+      "Trainer boards and learning kits used in schools, colleges and electronics labs.",
+  },
 ]
 
 /* ================================================================== */
@@ -8471,7 +8499,7 @@ function build(
     images: [{ url: `/seed/${row.slug}.jpg`, alt: row.name }],
     isFeatured: featured.has(row.slug),
     sortOrder,
-    seoTitle: `${row.name} | Abilahome Electronics`,
+    seoTitle: row.name,
     seoDesc: `${row.short} Add it to your quote on WhatsApp.`,
   }
 }
@@ -8512,7 +8540,7 @@ function project(
     ],
     isFeatured,
     sortOrder: projectOrder,
-    seoTitle: `${title} Project | Abilahome Electronics`,
+    seoTitle: `${title} Project`,
     seoDesc: `${shortDesc} Parts list and steps included.`,
     products: parts.map(([productSlug, quantity, isRequired]) => ({
       productSlug,
