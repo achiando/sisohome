@@ -287,7 +287,7 @@ If D6 = defer: seed anyway, accept slow `/products` until a follow-up.
 - [x] HTTP on dev: `/`, `/products`, 2–3 category pages (incl. `lab-trainers` if D1), 2 product pages (one curated overlap e.g. `dht11-…`, one scraped), `/search?q=hc-sr04`, a `/projects/[slug]` with an overlap part, `sitemap.xml` — **all 200** (2026-12-09; D6 API suite 10/10 also green)
 - [ ] Quote flow end-to-end on a scraped product (Add to Quote → /quote → totals) — **operator browser pass**
 - [x] Images: no broken `<Image>` src; products with multiple source images show **all** of them (`images[]` length ≥ distinct vendor count); sampled Cloudinary URLs (incl. Shopify-sourced) return 200; **no temp files created during run (Buffers only)**; `apps/diy/public/seed/` untouched by the mirror; failures (if any) on `/seed/` placeholders + listed in report — **mirror 10,741 uploads / 0 failures / 0 placeholders; DB 8,297/8,297 cloudinary; `public/seed/` 0 files newer; multi-image payload e.g. `2-wheel-smart-robot-chassis-2wd` n=6**
-- [ ] STATUS.md updated (seed section, verification block, decisions) and committed **with** the work when asked — **updated 2026-12-09; commit pending your ask**
+- [x] STATUS.md updated (seed section, verification block, decisions) and committed **with** the work — **updated + committed 2026-12-09 (`5a709bc` seed, `4f8fd79` homepage, `5ba30fe` admin fix)**
 
 ---
 
