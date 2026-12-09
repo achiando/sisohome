@@ -20,10 +20,10 @@ export default async function AdminPanelLayout({
 
   return (
     <div className="min-h-screen bg-muted/30">
-      <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col md:flex-row">
+      <div className="flex min-h-screen w-full flex-col md:flex-row">
         <aside
           data-print-hide
-          className="flex w-full flex-col gap-5 border-b border-border bg-card p-4 md:w-64 md:shrink-0 md:border-r md:border-b-0 md:p-5"
+          className="flex w-full flex-col gap-5 border-b border-border bg-card p-4 md:w-60 md:shrink-0 md:border-r md:border-b-0 md:p-5 xl:w-64"
         >
           <div className="flex items-center justify-between gap-3 md:block">
             <Link href="/admin" className="flex items-center gap-2">
@@ -55,7 +55,9 @@ export default async function AdminPanelLayout({
           </div>
         </aside>
 
-        <main className="flex-1 p-4 pb-24 md:p-8 md:pb-8">{children}</main>
+        <main className="min-w-0 flex-1 p-4 pb-24 md:p-6 md:pb-8 lg:p-8">
+          {children}
+        </main>
       </div>
 
       <MobileBottomNav />
