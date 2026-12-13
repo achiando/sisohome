@@ -42,6 +42,7 @@ export interface ProductFormProduct {
   isActive: boolean
   seoTitle: string | null
   seoDesc: string | null
+  brand: string | null
   specifications: unknown
   images: unknown
   oftenBoughtWith?: string[] | null
@@ -293,6 +294,7 @@ export function ProductForm({
     isActive: product?.isActive ?? true,
     seoTitle: product?.seoTitle ?? "",
     seoDesc: product?.seoDesc ?? "",
+    brand: product?.brand ?? "",
     specifications: toSpecRows(product?.specifications),
     images: toImageRows(product?.images),
     oftenBoughtWith: Array.isArray(product?.oftenBoughtWith)
@@ -332,6 +334,7 @@ export function ProductForm({
       isActive: source.isActive !== false,
       seoTitle: String(source.seoTitle ?? ""),
       seoDesc: String(source.seoDesc ?? ""),
+      brand: String(source.brand ?? ""),
       specifications: specRows
         .map((row): SpecificationItem => ({
           label: row.label.trim(),
@@ -453,6 +456,14 @@ export function ProductForm({
                   type: "number",
                   colSpan: 2,
                   helperText: "Lower numbers appear first in the catalogue.",
+                },
+                {
+                  name: "brand",
+                  label: "Brand",
+                  type: "text",
+                  colSpan: 2,
+                  helperText:
+                    "Manufacturer if known (e.g. Arduino, UNI-T). Used in product feeds; blank falls back to the store name.",
                 },
               ],
             },

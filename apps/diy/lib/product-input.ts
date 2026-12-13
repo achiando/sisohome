@@ -30,6 +30,8 @@ export interface ProductInput {
   isActive: boolean
   seoTitle: string
   seoDesc: string
+  /** Manufacturer/brand if known; blank = null (feeds fall back to store name). */
+  brand: string
   specifications: SpecificationItem[]
   images: ProductImageInput[]
   /** Product ids shown in "Often bought with" ahead of quote-history co-occurrence. */

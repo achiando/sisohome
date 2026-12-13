@@ -29,7 +29,8 @@ Audit date: **2026-12-03** (source audit; re-verify after every SEO-affecting ch
 | Google guidance | DIY implementation | Status |
 | --- | --- | --- |
 | Verify site + submit sitemap (launch doc) | `app/sitemap.ts` + `app/robots.ts` point at `/sitemap.xml` | ✅ present (ops: GSC verify still external) |
-| robots.txt | `allow: /`, `disallow: /admin`, sitemap URL | ✅ |
+| robots.txt | `allow: /`, `disallow: /admin`, sitemap URL; explicit allow for `GPTBot` / `ChatGPT-User` / `OAI-SearchBot` | ✅ |
+| Product feed (ChatGPT / OpenAI Commerce) | `GET /feed/products.jsonl` (hosted-URL delivery) + `GET /feed/products.csv` (manual upload), mapper `lib/feed.ts`, ISR 1h; **fields = all 11 required** (9 basic + `target_countries`/`store_country` = `["KE"]`/`KE`, user-confirmed **KE/KES**) **+** optional `product_category` + `additional_image_urls` (1,251 rows); all other spec optional fields omitted (never placeholders); excludes `priceCents ≤ 0`; brand falls back to store name | ✅ 2026-12-12 (all 11 present on 7,912/7,912 rows; KE acceptance at onboarding = gap 13) |
 | Search results / filters not indexed | `/search` `robots.index: false` | ✅ |
 | Filter/sort variants noindexed | `/projects?category=` → `robots.index: false` when filter set | ✅ |
 | Quote basket not a landing page | `/quote` `robots.index: false` | ✅ |
@@ -122,6 +123,7 @@ Google-relevant types: `BreadcrumbList`, `Organization`, `LocalBusiness` (if phy
 10. **P3 — Pagination** only if a single category page becomes too large; then unique URLs + sequential links.
 11. **P3 — Guides pillar** content (AGENTS §25) — future content, not a technical blocker.
 12. **Ops — GSC** verify + submit `https://abilahome.com/sitemap.xml` after deploy (external).
+13. **Ops — OpenAI market confirmation** — **decision: we use `KE` + `KES` (user-confirmed 2026-12-12)**; feed sends `target_countries ["KE"]`, `store_country "KE"`, prices `"… KES"`. Spec note (not a code issue): OpenAI's standard upload "currently targets the US" / represents `US`/`CA`/`MX` "regardless of this column" until multi-market support is confirmed for the integration — confirm `KE`/`KES` acceptance + hosted-URL delivery during onboarding.
 
 ---
 
@@ -135,6 +137,8 @@ Google-relevant types: `BreadcrumbList`, `Organization`, `LocalBusiness` (if phy
 | Title template | `apps/diy/app/(site)/layout.tsx` |
 | Sitemap | `apps/diy/app/sitemap.ts` |
 | Robots | `apps/diy/app/robots.ts` |
+| Product-feed mapper (JSONL + CSV) | `apps/diy/lib/feed.ts` |
+| Product-feed routes | `apps/diy/app/feed/products.jsonl/route.ts`, `apps/diy/app/feed/products.csv/route.ts` |
 | Breadcrumb UI + JSON-LD | `apps/diy/components/breadcrumbs.tsx` |
 | Product detail + Product LD | `apps/diy/app/(site)/products/[category]/[slug]/page.tsx` |
 | Category indexability | `apps/diy/app/(site)/products/[category]/page.tsx` |
@@ -177,12 +181,14 @@ test -f apps/diy/app/sitemap.ts && test -f apps/diy/app/robots.ts && echo OK
 
 Manual / runtime checks (dev server + real `NEXT_PUBLIC_SITE_URL`):
 
-1. `GET /robots.txt` → allows `/`, disallows `/admin`, lists sitemap.
+1. `GET /robots.txt` → allows `/`, disallows `/admin`, lists sitemap; `GPTBot`/`ChatGPT-User`/`OAI-SearchBot` explicitly allowed.
 2. `GET /sitemap.xml` → includes home, `/products`, category, product, project URLs; **excludes** `/admin`, `/search`, `/quote`.
-3. View-source product page → one `Product` JSON-LD + `BreadcrumbList`; canonical = product URL.
-4. View-source `/search` and `/quote` → `noindex`.
-5. Lighthouse / GSC URL inspection on one product + one project after deploy.
-6. Optional: Rich Results Test or Schema.org validator on product JSON-LD.
+3. `GET /feed/products.jsonl` → every line valid JSON, 7,912 rows (active ∧ `priceCents > 0`), 9 required fields + geo fields, `price` matches `^\d+\.\d{2} KES$`, all URLs absolute `https://`, unique `item_id`.
+4. `GET /feed/products.csv` → same row count as JSONL, RFC 4180 parses back to the same `item_id` set.
+5. View-source product page → one `Product` JSON-LD + `BreadcrumbList`; canonical = product URL.
+6. View-source `/search` and `/quote` → `noindex`.
+7. Lighthouse / GSC URL inspection on one product + one project after deploy.
+8. Optional: Rich Results Test or Schema.org validator on product JSON-LD.
 
 ---
 
@@ -207,6 +213,7 @@ Manual / runtime checks (dev server + real `NEXT_PUBLIC_SITE_URL`):
 
 - DIY operating rules: `apps/diy/AGENTS.md` (SEO sections §27–31, §55)
 - Schema/data: `apps/diy/SCHEMA.md`
+- OpenAI Commerce product-feed spec: https://developers.openai.com/commerce/specs/file-upload/products (+ `/commerce/guides/submit-product-feeds`)
 - Generic external-site SEO audit (GEO/AEO, DOCX reports): global skill `seo-geo-aeo` — **not** a substitute for this DIY compliance checklist
 - Research platform routing: `agent-reach` skill (when fetching non-Google sources)
 

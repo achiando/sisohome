@@ -66,6 +66,7 @@ interface ValidatedProduct {
   isActive: boolean
   seoTitle: string | null
   seoDesc: string | null
+  brand: string | null
   specifications: SpecificationItem[]
   images: ProductImageInput[]
   oftenBoughtWith: string[]
@@ -186,6 +187,12 @@ async function validateProduct(
 
   const specifications = sanitizeSpecifications(input.specifications, fieldErrors)
   const images = sanitizeImages(input.images, fieldErrors)
+
+  const brand = cleanText(input.brand)
+  if (brand.length > 100) {
+    fieldErrors.brand = "Keep the brand under 100 characters."
+  }
+
   const oftenBoughtWith = await sanitizeOftenBoughtWith(
     input.oftenBoughtWith,
     fieldErrors,
@@ -209,6 +216,7 @@ async function validateProduct(
       isActive: input.isActive !== false,
       seoTitle: cleanText(input.seoTitle) || null,
       seoDesc: cleanText(input.seoDesc) || null,
+      brand: brand || null,
       specifications,
       images,
       oftenBoughtWith,

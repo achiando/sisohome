@@ -163,6 +163,8 @@ model DiyProduct {
   categoryId    String   @map("category_id") @db.Uuid
   name          String
   slug          String   @unique
+  /// Product brand where known (backfilled from names); null falls back to store brand in feeds.
+  brand         String?
   shortDesc     String   @map("short_desc")
   description   String?  @db.Text
   unit          String?

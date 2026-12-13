@@ -55,6 +55,7 @@ export default async function EditProductPage({
     isActive: product.isActive,
     seoTitle: product.seoTitle,
     seoDesc: product.seoDesc,
+    brand: product.brand,
     specifications: product.specifications,
     images: product.images,
     oftenBoughtWith: product.oftenBoughtWith,
