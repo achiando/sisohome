@@ -14,13 +14,13 @@ This document describes **what exists today** (as of 2026-12-06), not aspiration
 | --- | --- |
 | App package | `diy` (`apps/diy`) |
 | Brand | **Abilahome Electronics** (must stay Abilahome — not ABILA, not TijwaWelders) |
-| What it is | Product discovery + education + projects + WhatsApp quotation |
-| What it is **not** | Ecommerce checkout, orders, payments, inventory, CRM |
+| What it is | Product discovery + education + projects + shop (cart → WhatsApp order, human confirmation) |
+| What it is **not** | Online payment checkout, card payments, inventory, CRM (orders exist only as `DiyQuoteOrder` records confirmed on WhatsApp) |
 
 Customer journey:
 
 ```text
-Discover → Understand → Add to Quote → Review → WhatsApp → Human Quotation
+Discover → Understand → Add to Cart → Review → Order on WhatsApp → Human Confirmation
 ```
 
 DB access boundary: DIY uses `@workspace/tijwa-db` only (`packages/tijwa-db`). Do not touch `@workspace/database` (web/property tenancy).
@@ -183,7 +183,7 @@ Indexes: `isActive+sortOrder`. CRUD under `/admin/settings`; order dispatch stor
 
 - **Storage:** `priceCents: Int` only. Seed writes `Math.round(product.price * 100)` from KSh floats in seed data.
 - **Display:** `formatKsh(cents)` in `apps/diy/lib/money.ts` → `KSh …` (`en-KE` locale).
-- **VAT:** `VAT_RATE = 0.16` (16%) exported from the same module — apply only where product/UI requires it; quote WhatsApp copy is the main consumer today.
+- **VAT:** `VAT_RATE = 0.16` (16%) exported from the same module — apply only where product/UI requires it; cart/order WhatsApp copy is the main consumer today.
 - **JSON-LD offers:** `productJsonLd` converts cents → `price` string with `priceCurrency: "KES"`.
 
 Never store prices as decimal KSh in the DB.
@@ -309,9 +309,9 @@ Public site queries filter `isActive: true`. Admin CRUD uses server actions unde
 
 ---
 
-## 7. Quote basket + quote orders
+## 7. Cart + order records (DiyQuoteOrder)
 
-Basket is browser-only until submit; each submitted quote is **saved as a `DiyQuoteOrder` row first**, then WhatsApp opens.
+Cart is browser-only until submit; each submitted order is **saved as a `DiyQuoteOrder` row first**, then WhatsApp opens.
 
 ### Basket (client)
 
@@ -341,9 +341,9 @@ Basket is browser-only until submit; each submitted quote is **saved as a `DiyQu
 | Admin | `/admin/quote-orders` list + `/admin/quote-orders/[id]` detail (status stepper, **payment mode + code**, **packing checklist**, delivery/ops, documents, customer + eTIMS) |
 | Customers | **No `DiyCustomer` model.** `/admin/customers` groups `DiyQuoteOrder` by normalized phone (`lib/phone.ts`); detail = `/admin/customers/[phone]` |
 | Libs | `lib/quote-order.ts` (`validateQuoteLead` — requires `consent`, `validateQuoteDetails`, `buildValidatedQuoteOrder`, WhatsApp + mailto builders), `components/quote-lead-form.tsx` (consent checkbox + privacy/data links) |
-| UI | Quote page: basket steppers → lead form (audience incl. institution, details, eTIMS when org, delivery radios, **consent checkbox**) → save → open WhatsApp; confirmation shows reference + next steps |
+| UI | Cart page (`/cart`): basket steppers → lead form (audience incl. institution, details, eTIMS when org, delivery radios, **consent checkbox**) → save → open WhatsApp; confirmation shows reference + next steps |
 
-UI copy: **Add to Quote / Request Quote** — never Cart/Checkout/Buy (AGENTS §16–19).
+UI copy: **Add / Cart / Order on WhatsApp** — never *Buy Now* / *Pay Now* / online-payment wording; formal *quotation* only for real quotation documents (LPO/eTIMS) (AGENTS §16–19, rev.3 shop model 2026-12-14).
 
 ---
 
@@ -355,9 +355,9 @@ UI copy: **Add to Quote / Request Quote** — never Cart/Checkout/Buy (AGENTS §
 | --- | --- |
 | `/` | Featured categories, products, projects |
 | `/products`, `/products/[category]`, `/products/[category]/[slug]` | Catalog + detail + JSON-LD |
-| `/projects`, `/projects/[slug]` | Projects + BOM + add-to-quote |
+| `/projects`, `/projects/[slug]` | Projects + BOM + add-to-cart |
 | `/search` | Products + categories + projects |
-| `/quote` | Basket review + lead form → `POST /api/quote-orders` + Maps |
+| `/cart` | Cart review + lead form → `POST /api/quote-orders` + Maps (noindex; `/quote` = 308 permanent redirect here) |
 | `/about`, `/contact` | Static / env-driven contact + Maps |
 | `/terms`, `/privacy`, `/cookies` | Legal pages from `lib/legal-content.ts` (indexable, versioned) |
 | `/data` | Download/delete personal data form (`noindex`) |
@@ -368,9 +368,9 @@ Also: `app/sitemap.ts` (includes `/terms` `/privacy` `/cookies`; `/data` omitted
 
 | Route | Purpose |
 | --- | --- |
-| `POST /api/quote-orders` | Save quote lead (**requires `consent`**) + atomic DiyConsent → WhatsApp URL |
+| `POST /api/quote-orders` | Save order lead (**requires `consent`**) + atomic DiyConsent → WhatsApp URL |
 | `POST /api/consent` | Cookie banner preference proof (`COOKIE_BANNER`) |
-| `POST /api/data-request` | Download JSON / hard-delete quote orders + consents (per-IP throttle 10/min) |
+| `POST /api/data-request` | Download JSON / hard-delete order records + consents (per-IP throttle 10/min) |
 | `/api/search`, `/api/assistant` | Catalog search / project assistant |
 
 ### Admin (`app/admin`)
@@ -397,7 +397,7 @@ Keys live in `apps/diy/.env` (values never commit):
 | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Image upload |
 | `SESSION_SECRET` | Admin session HMAC |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Admin bootstrap (seed/login) |
-| `NEXT_PUBLIC_SHOP_MAPS_URL`, `NEXT_PUBLIC_SHOP_MAPS_LABEL` | Shop Google Maps link on product/quote/contact (optional `_2` variants; component hidden if unset) |
+| `NEXT_PUBLIC_SHOP_MAPS_URL`, `NEXT_PUBLIC_SHOP_MAPS_LABEL` | Shop Google Maps link on product/cart/contact (optional `_2` variants; component hidden if unset) |
 | `COMPANY_ADDRESS`, `COMPANY_PHONE`, `COMPANY_EMAIL` | Legal/contact company details (`lib/company.ts`) — placeholder fallback `[REGISTERED ADDRESS]` / `[PHONE]`; **never invent values** |
 | `COMPANY_NAME` | Optional company display name (default `Abilahome Electronics`) |
 | `COMPANY_KRA_PIN` | Optional seller KRA PIN — **omit from documents when unset; never invent** |
@@ -434,7 +434,7 @@ pnpm --filter @workspace/tijwa-db db:push
 pnpm --filter @workspace/tijwa-db db:seed:diy          # add --prune if needed
 ```
 
-Lint baseline: **0 errors / 5 warnings** (unused `ProjectListItem`, setState-in-effect in `quote-client`, unused `Geist`, 2× `any` in `lib/products.ts`).
+Lint baseline: **0 errors / 5 warnings** (unused `ProjectListItem`, setState-in-effect in `cart-client`, unused `Geist`, 2× `any` in `lib/products.ts`).
 
 ---
 
@@ -442,9 +442,9 @@ Lint baseline: **0 errors / 5 warnings** (unused `ProjectListItem`, setState-in-
 
 1. Brand strings = **Abilahome Electronics** everywhere customer-facing.  
 2. DIY tables only under `diy_*` / `Diy*`; never contaminate web/welding models.  
-3. Prices in **cents**; basket is client-side until submit — then `DiyQuoteOrder` is saved before WhatsApp.  
+3. Prices in **cents**; cart is client-side until submit — then `DiyQuoteOrder` is saved before WhatsApp.  
 4. One unified product model; specs/images/steps as Json via parsers.  
-5. No orders/payments/inventory/CRM models without an explicit product decision. `DiyProduct.stockQty` is optional operator stock (`null` = not tracked) — **never invent stock**; no warehouse/reservation models.
+5. No payment/inventory/CRM models without an explicit product decision; the only order model is `DiyQuoteOrder` (shop rev.3). `DiyProduct.stockQty` is optional operator stock (`null` = not tracked) — **never invent stock**; no warehouse/reservation models.
 6. Project `category` is free text; product `categoryId` is a real FK.  
 7. Re-seed is the source of catalog truth for demo content; admin edits win for live overrides until re-seed.  
 8. Always run `--validate` before considering seed edits done.

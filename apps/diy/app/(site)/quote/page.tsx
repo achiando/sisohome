@@ -1,14 +1,6 @@
-import type { Metadata } from "next"
-import { QuoteClient } from "./quote-client"
+import { permanentRedirect } from "next/navigation"
 
-export const metadata: Metadata = {
-  title: "Your Quote",
-  description:
-    "Review your selected products and request a quotation via WhatsApp.",
-  alternates: { canonical: "/quote" },
-  robots: { index: false },
-}
-
-export default function QuotePage() {
-  return <QuoteClient />
+/** Legacy URL — the cart page lives at /cart now. */
+export default function CartRedirectPage() {
+  permanentRedirect("/cart")
 }

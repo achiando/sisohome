@@ -36,13 +36,13 @@ export function DataRequestForm() {
     setNotice(null)
 
     if (phone.replace(/\D/g, "").length < 9) {
-      setFieldErrors({ phone: "Enter the phone number used on your quote." })
+      setFieldErrors({ phone: "Enter the phone number used on your order." })
       return
     }
 
     if (action === "delete") {
       const confirmed = window.confirm(
-        "Permanently delete your quote records? This cannot be undone.",
+        "Permanently delete your order records? This cannot be undone.",
       )
       if (!confirmed) return
     }
@@ -122,7 +122,7 @@ export function DataRequestForm() {
       )}
 
       <div className="space-y-2">
-        <Label htmlFor="data-phone">Phone number on your quote</Label>
+        <Label htmlFor="data-phone">Phone number on your order</Label>
         <Input
           id="data-phone"
           name="phone"
@@ -145,7 +145,7 @@ export function DataRequestForm() {
 
       <div className="space-y-2">
         <Label htmlFor="data-email">
-          Email on the quote (if you gave one)
+          Email on the order (if you gave one)
         </Label>
         <Input
           id="data-email"
@@ -160,7 +160,7 @@ export function DataRequestForm() {
           placeholder="you@example.com"
         />
         <p className="text-xs text-muted-foreground">
-          Required when your quote included an email — it stops someone else
+          Required when your order included an email — it stops someone else
           deleting your records with only a phone number.
         </p>
         {fieldErrors.email && (
@@ -171,7 +171,7 @@ export function DataRequestForm() {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="data-name">Name on the quote (optional check)</Label>
+        <Label htmlFor="data-name">Name on the order (optional check)</Label>
         <Input
           id="data-name"
           name="name"
@@ -207,8 +207,8 @@ export function DataRequestForm() {
       </div>
 
       <p className="text-xs text-muted-foreground">
-        We match on phone (+ email when your quote had one). Download returns a
-        JSON file of your quote requests and consent records. Delete removes
+        We match on phone (+ email when your order had one). Download returns a
+        JSON file of your order requests and consent records. Delete removes
         them permanently. Questions?{" "}
         <Link
           href="/privacy"

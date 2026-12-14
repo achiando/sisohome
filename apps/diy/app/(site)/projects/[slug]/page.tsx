@@ -12,7 +12,7 @@ import { getWhatsAppBaseLink } from "@/lib/quote-basket"
 import { formatKsh, formatProductPrice } from "@/lib/money"
 import { Breadcrumbs } from "@/components/breadcrumbs"
 import { ProjectCard } from "@/components/project-card"
-import { AddProjectToQuote } from "@/components/add-project-to-quote"
+import { AddProjectToCart } from "@/components/add-project-to-cart"
 
 interface ProjectPageProps {
   params: Promise<{ slug: string }>
@@ -173,7 +173,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
             {/* Mobile: primary CTA under list */}
             {hasProducts && (
               <div className="mt-3 lg:hidden">
-                <AddProjectToQuote
+                <AddProjectToCart
                   project={{
                     id: project.id,
                     title: project.title,
@@ -189,9 +189,9 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                     })),
                   }}
                 />
-                <Link href="/quote" className="mt-2 block">
+                <Link href="/cart" className="mt-2 block">
                   <span className="diy-btn w-full border-[1.5px] border-ink bg-transparent text-ink">
-                    View quote
+                    View cart
                   </span>
                 </Link>
               </div>
@@ -215,7 +215,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
               </div>
 
               {hasProducts ? (
-                <AddProjectToQuote
+                <AddProjectToCart
                   project={{
                     id: project.id,
                     title: project.title,

@@ -13,7 +13,7 @@ const tabs = [
   { href: "/products", label: "Shop" },
   { href: "/assistant", label: "Assistant" },
   { href: "/projects", label: "Projects" },
-  { href: "/quote", label: "Quote" },
+  { href: "/cart", label: "Cart" },
 ] as const
 
 function TabIcon({ label }: { label: (typeof tabs)[number]["label"] }) {
@@ -53,7 +53,7 @@ function TabIcon({ label }: { label: (typeof tabs)[number]["label"] }) {
           <path d="M9 4h6M8 8h8M6 12h12M4 16h16" />
         </svg>
       )
-    case "Quote":
+    case "Cart":
       return (
         <svg {...shared}>
           <path d="M3 4h2l2.4 11h10.2L20 8H6.2" />
@@ -71,10 +71,10 @@ function isTabActive(href: string, pathname: string) {
 
 export function BottomTabBar() {
   const pathname = usePathname()
-  const [quoteCount, setQuoteCount] = useState(0)
+  const [cartCount, setCartCount] = useState(0)
 
   useEffect(() => {
-    const syncCount = () => setQuoteCount(getQuoteBasketCount())
+    const syncCount = () => setCartCount(getQuoteBasketCount())
     syncCount()
     window.addEventListener(QUOTE_BASKET_EVENT, syncCount)
     return () => window.removeEventListener(QUOTE_BASKET_EVENT, syncCount)
@@ -99,12 +99,12 @@ export function BottomTabBar() {
               >
                 <span className="relative">
                   <TabIcon label={tab.label} />
-                  {tab.label === "Quote" && quoteCount > 0 && (
+                  {tab.label === "Cart" && cartCount > 0 && (
                     <span
                       aria-hidden="true"
                       className="absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-cta px-1 text-[10px] leading-none font-bold text-ink"
                     >
-                      {quoteCount > 99 ? "99+" : quoteCount}
+                      {cartCount > 99 ? "99+" : cartCount}
                     </span>
                   )}
                 </span>

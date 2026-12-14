@@ -4,9 +4,9 @@
 
 This file is the mandatory operating contract for any coding agent working on the DIY application.
 
-DIY is a product discovery, technical education, projects, and quotation platform.
+DIY is a product discovery, technical education, projects, and shopping platform (cart + WhatsApp order confirmation).
 
-It is **not an ecommerce checkout application**.
+It is **not an online-payment checkout application** — payment never happens online; orders are confirmed by a human on WhatsApp.
 
 The primary customer journey is:
 
@@ -14,10 +14,10 @@ The primary customer journey is:
 Discover
 → Understand
 → Select Products
-→ Add to Quote
-→ Review
-→ WhatsApp
-→ Human Quotation
+→ Add to Cart
+→ Review Cart
+→ Order on WhatsApp
+→ Human Confirmation
 ```
 
 The three major content pillars are:
@@ -260,7 +260,7 @@ Do not create unnecessary models for:
 * warehouses
 * inventory
 
-**Exception (rev.2 operator rule):** `DiyQuoteOrder` is allowed — each storefront quote submission is saved to the DB first (`POST /api/quote-orders`), then WhatsApp opens. Basket browsing stays client-side until submit.
+**Exception (rev.2 operator rule):** `DiyQuoteOrder` is allowed — each storefront order submission is saved to the DB first (`POST /api/quote-orders`), then WhatsApp opens. Cart browsing stays client-side until submit. (Model names and the API path keep their historical *quote* identifiers; user-facing language is *cart* / *order*.)
 
 ---
 
@@ -388,43 +388,39 @@ Do not silently reinterpret quantities.
 
 ---
 
-# 16. PRODUCTS ARE NOT ORDERS
+# 16. CART ORDERS, NO ONLINE PAYMENT
 
-A product selection does not create an order.
+**Model change (rev.3, user-directed 2026-12-14):** the storefront is a **shop**. A product selection goes into a **cart**; the cart becomes an order sent on WhatsApp, confirmed by a human.
 
-The application does not currently perform:
+The application still does **not** perform:
 
-* checkout
-* payment
-* shipping
-* order confirmation
-* online purchasing
-
-The user is requesting a quotation.
+* online payment / card checkout
+* automatic shipping
+* automatic order confirmation
 
 Use appropriate language:
 
-* Add to Quote
-* Request a Quote
-* Quote
-* Quotation
-* Request Quote on WhatsApp
+* Add to Cart
+* Cart
+* Order on WhatsApp
+* Place your order
+* Prices shown are final (VAT shown in cart total)
 
 Avoid:
 
-* Add to Cart
-* Checkout
 * Buy Now
-* Place Order
 * Pay Now
+* Checkout online
+* Payment processed online
+* Quotation-request wording for ordinary retail CTAs (formal *quotation* stays only where a real quotation document is meant — LPO/eTIMS institutional requests).
 
-unless a future requirement explicitly changes the business model.
+`/quote` permanently redirects (308) to `/cart`; do not reintroduce `/quote` as a page.
 
 ---
 
-# 17. QUOTE STATE
+# 17. CART STATE
 
-The quote basket is temporary client-side state until submit.
+The cart is temporary client-side state until submit.
 
 It should:
 
@@ -449,10 +445,10 @@ Every major commercial journey should have a clear WhatsApp path.
 
 Primary actions include:
 
-* Add to Quote
-* Request Quote
-* Request Quote on WhatsApp
-* Add Project to Quote
+* Add to Cart
+* View Cart
+* Order on WhatsApp
+* Add Project to Cart
 
 The WhatsApp number must come from the application's authoritative configuration.
 
@@ -467,7 +463,7 @@ Generated WhatsApp messages should be:
 * readable
 * concise
 * human-friendly
-* complete enough for quotation
+* complete enough to confirm the order
 
 They may include:
 
@@ -478,7 +474,7 @@ They may include:
 * project name
 * displayed price/range where appropriate
 * product URLs where useful
-* request for quotation
+* clear order confirmation request
 
 Never include:
 
@@ -514,7 +510,7 @@ Project
 ↓
 Products
 ↓
-Quote
+Cart
 ```
 
 and:
@@ -573,22 +569,22 @@ Do not add unnecessary fields.
 
 ---
 
-# 24. ADD PROJECT TO QUOTE
+# 24. ADD PROJECT TO CART
 
 Where a project has valid associated products:
 
-**Add Project to Quote**
+**Add all parts to cart**
 
 should:
 
 1. Load associated products.
-2. Add them to the existing quote.
+2. Add them to the existing cart.
 3. Use defined quantities.
-4. Preserve existing quote items.
+4. Preserve existing cart items.
 5. Allow editing.
 6. Allow removal.
 7. Allow additional products.
-8. Allow WhatsApp quotation.
+8. Allow ordering on WhatsApp.
 
 If a project has no valid products, do not show a broken action.
 
@@ -851,7 +847,7 @@ Pay special attention to:
 * product specifications
 * search
 * filters
-* quote controls
+* cart controls
 * WhatsApp CTA
 * project galleries
 * project steps
@@ -923,7 +919,7 @@ One dominant message should lead each section.
 
 A product page should answer:
 
-> What is this, is it suitable for my needs, and how do I request it?
+> What is this, is it suitable for my needs, and how do I order it?
 
 Recommended structure:
 
@@ -934,7 +930,7 @@ Image
 Price/range if available
 Pack/unit
 Quantity
-Add to Quote
+Add to Cart
 Overview
 Specifications
 Applications
@@ -945,7 +941,7 @@ Related Guides
 WhatsApp CTA
 ```
 
-The quotation CTA must be easy to find.
+The cart CTA must be easy to find.
 
 ---
 
@@ -968,7 +964,7 @@ Products Used
 Images
 Related Guides
 Related Projects
-Add Project to Quote
+Add Project to Cart
 WhatsApp CTA
 ```
 
@@ -1167,9 +1163,9 @@ Examples:
 * ProductGrid
 * ProductGallery
 * ProductSpecifications
-* AddToQuoteButton
+* AddToCartButton
 * QuantityControl
-* QuoteSummary
+* CartSummary
 * ProjectCard
 * ProjectProductList
 * GuideCard
@@ -1189,7 +1185,7 @@ Use client-side code only where interaction requires it.
 
 Examples that may require client behavior:
 
-* quote basket
+* cart
 * quantity controls
 * filters
 * interactive search
@@ -1210,7 +1206,7 @@ Handle:
 * invalid slug
 * missing image
 * empty search
-* empty quote
+* empty cart
 * invalid quantity
 * unavailable project product
 * WhatsApp generation failure
@@ -1225,11 +1221,11 @@ Do not expose internal stack traces.
 
 # 51. EMPTY STATES
 
-Empty quote:
+Empty cart:
 
-> Your quote is empty.
+> Your cart is empty.
 
-> Add products to request a quotation.
+> Add products, then order on WhatsApp.
 
 CTA:
 
@@ -1276,9 +1272,9 @@ Test all major journeys.
 ```text
 Search
 → Product
-→ Add to Quote
+→ Add to Cart
 → Quantity
-→ Quote
+→ Cart
 → WhatsApp
 ```
 
@@ -1288,7 +1284,7 @@ Search
 Search
 → Project
 → Products
-→ Add Project to Quote
+→ Add Project to Cart
 → Modify
 → WhatsApp
 ```
@@ -1299,7 +1295,7 @@ Search
 Search
 → Guide
 → Product
-→ Add to Quote
+→ Add to Cart
 → WhatsApp
 ```
 
@@ -1604,14 +1600,14 @@ Before marking a feature complete, verify:
 * Technical specifications work.
 * Images work.
 * Quantity works.
-* Add to Quote works.
+* Add to Cart works.
 
 ### Projects
 
 * Project pages work.
 * Project images work.
 * Product relationships work.
-* Add Project to Quote works where applicable.
+* Add Project to Cart works where applicable.
 
 ### Guides
 
@@ -1619,13 +1615,14 @@ Before marking a feature complete, verify:
 * Product links work.
 * Project links work.
 
-### Quote
+### Cart
 
 * Add/remove works.
 * Quantities work.
 * Persistence works.
 * WhatsApp generation works.
 * Email fallback works.
+* `/quote` → `/cart` 308 redirect works.
 
 ### SEO
 
@@ -1675,14 +1672,14 @@ Never:
 * invent content
 * duplicate infrastructure
 * over-engineer the database
-* turn the quote system into ecommerce
+* bolt online payment onto the cart
 * compromise SEO for UI
 * compromise performance for decoration
 * compromise accessibility for visual design
 
 The goal is not to build the largest system.
 
-The goal is to build the **simplest robust system that delivers the complete DIY product + project + guide + quotation experience**.
+The goal is to build the **simplest robust system that delivers the complete DIY product + project + guide + shop experience**.
 
 The final experience should feel coherent:
 
@@ -1697,11 +1694,11 @@ The final experience should feel coherent:
           ↓         ↓
        Discover → Understand
               ↓
-         Add to Quote
+         Add to Cart
               ↓
-           WhatsApp
+     Order on WhatsApp
               ↓
-      Human Quotation
+      Human Confirmation
 ```
 
 Build the system around this model.

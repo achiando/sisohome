@@ -54,7 +54,7 @@ Product
 ↓
 Understand
 ↓
-Add to Quote
+Add to Cart
 ↓
 WhatsApp
 Project-first
@@ -66,7 +66,7 @@ Understand What Is Needed
 ↓
 Discover Required Products
 ↓
-Add Products to Quote
+Add Products to Cart
 ↓
 WhatsApp
 Educational-first
@@ -78,7 +78,7 @@ Learn
 ↓
 Discover Products
 ↓
-Add to Quote
+Add to Cart
 ↓
 WhatsApp
 
@@ -94,13 +94,13 @@ Projects
 Guides
 About
 Contact
-Quote
+Cart
 
 The exact navigation can be adapted to the existing application design system.
 
 Primary conversion action:
 
-Get a Quote
+Order on WhatsApp
 
 4. PRODUCTS
 
@@ -369,7 +369,7 @@ Do not build a complex variant engine unnecessarily.
 
 9. QUANTITY AND PACK SIZE
 
-The quote system must support technical-component quantities.
+The cart must support technical-component quantities.
 
 Examples:
 
@@ -401,7 +401,7 @@ Product pages must work as:
 
 product information pages
 SEO landing pages
-quotation entry points
+ordering entry points
 
 Recommended structure:
 
@@ -413,7 +413,7 @@ Gallery
 Price/range if available
 Pack/unit information
 Quantity selector
-Add to Quote
+Add to Cart
 Overview
 Specifications
 Applications
@@ -517,7 +517,7 @@ Power supply
 
 The project page should be able to link directly to those products.
 
-The user can then add one or multiple required products to their quote.
+The user can then add one or multiple required products to their cart.
 
 15. PROJECT PRODUCT LIST
 
@@ -534,33 +534,33 @@ Each product should link to its product page.
 
 Where appropriate, provide:
 
-Add to Quote
+Add to Cart
 
 or:
 
-Add Project Items to Quote
+Add project items to cart
 
 This allows a project to become a natural commercial conversion path.
 
-16. ADD PROJECT TO QUOTE
+16. ADD PROJECT TO CART
 
 Where the required products are available, provide:
 
-Add Project to Quote
+Add Project to Cart
 
 The system should:
 
 Identify the project's associated products.
-Add the required quantities to the quote basket.
-Preserve existing quote items.
+Add the required quantities to the cart.
+Preserve existing cart items.
 Allow the customer to modify quantities.
 Allow the customer to remove individual products.
 Allow the customer to continue browsing.
-Allow the customer to send the complete quote to WhatsApp.
+Allow the customer to send the order to WhatsApp.
 
-Do not create an order or checkout.
+Do not create online checkout or payment — orders are confirmed by a human on WhatsApp.
 
-Quote submissions may be saved as a backend quote record (`DiyQuoteOrder`) for follow-up before WhatsApp opens — see plan-diy-quote-lead-capture.md rev.2. Do not invent prices or stock.
+Order submissions may be saved as a backend order record (`DiyQuoteOrder`) before WhatsApp opens — see plan-diy-quote-lead-capture.md rev.2. Do not invent prices or stock.
 
 17. PROJECT PAGE STRUCTURE
 
@@ -614,11 +614,11 @@ Other relevant projects.
 
 CTA
 
-Add Project to Quote
+Add Project to Cart
 
 and:
 
-Request a Quote on WhatsApp
+Order on WhatsApp
 
 18. PROJECTS MUST BE USEFUL, NOT THIN SEO PAGES
 
@@ -804,7 +804,7 @@ Short trust/value proposition.
 
 Have something in mind?
 
-Request a Quote on WhatsApp
+Order on WhatsApp
 
 The exact section order can evolve based on actual content.
 
@@ -824,7 +824,7 @@ Project categories where useful
 Project grid
 Related products
 Guides
-Quote CTA
+Cart CTA
 
 Project cards should show:
 
@@ -935,7 +935,7 @@ DiyTestimonial
 
 unless a future requirement explicitly calls for them.
 
-**Allowed:** `DiyQuoteOrder` (quote-lead follow-up; plan rev.2 — not ecommerce checkout).
+**Allowed:** `DiyQuoteOrder` (order record saved before WhatsApp opens; plan rev.2 — no online payment checkout).
 
 31. PRODUCT ↔ PROJECT RELATIONSHIP IMPLEMENTATION
 
@@ -972,9 +972,9 @@ Only implement these fields if the real product/project experience needs them.
 
 Do not add a join table simply because it is theoretically possible.
 
-32. QUOTE FLOW FROM PROJECTS
+32. CART FLOW FROM PROJECTS
 
-The quote system must support project-originated products.
+The cart must support project-originated products.
 
 Example:
 
@@ -984,9 +984,9 @@ Automatic Plant Watering System
 
 Clicks:
 
-Add Project to Quote
+Add Project to Cart
 
-Quote becomes:
+Cart becomes:
 
 Arduino-compatible board × 1
 Soil moisture sensor × 1
@@ -1002,20 +1002,20 @@ continue shopping
 
 Then:
 
-Request Quote on WhatsApp
+Order on WhatsApp
 
 The WhatsApp message should identify that the products came from a project where useful.
 
 Example:
 
-Hello, I would like a quotation for the products needed for the Automatic Plant Watering System:
+Hello, I would like to order the products needed for the Automatic Plant Watering System:
 
 Arduino-compatible board — Qty 1
 Soil moisture sensor — Qty 1
 Relay module — Qty 1
 Water pump — Qty 1
 
-Please provide a quotation and availability.
+Please confirm availability, delivery and payment. No payment has been made online.
 
 Do not send internal IDs.
 
@@ -1029,7 +1029,7 @@ It does NOT represent:
 
 a customer order
 a customer
-a quotation
+a cart
 a transaction
 a completed sale
 
@@ -1094,7 +1094,7 @@ Do not turn project pages into image-heavy performance problems.
 
 DIY should ultimately feel like:
 
-A place to discover what you need, understand what you can build, find the components/tools required, and request everything through one simple WhatsApp quotation.
+A place to discover what you need, understand what you can build, find the components/tools required, and order everything through one simple WhatsApp message.
 
 The customer should be able to start from:
 
@@ -1116,11 +1116,11 @@ Understand
 ↓
 Choose Products
 ↓
-Add to Quote
+Add to Cart
 ↓
 WhatsApp
 ↓
-Human quotation/follow-up
+Human confirmation/follow-up
 
 The catalog can contain thousands of highly technical products.
 

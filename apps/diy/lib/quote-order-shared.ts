@@ -128,7 +128,7 @@ export function validateQuoteDetails(
       ? (quoteForRaw as QuoteFor)
       : ("individual" as QuoteFor)
   if (quoteForRaw !== "company" && quoteForRaw !== "institution" && quoteForRaw !== "individual") {
-    fieldErrors.quoteFor = "Choose who this quote is for."
+    fieldErrors.quoteFor = "Choose who this order is for."
   }
 
   const email = cleanText(body.email)
@@ -259,7 +259,7 @@ export function validateQuoteLead(
 
   if (body.consent !== true && body.consent !== "true") {
     fieldErrors.consent =
-      "Tick the consent box so we can save your details and prepare the quote."
+      "Tick the consent box so we can save your details and prepare your order."
   }
 
   if (Object.keys(fieldErrors).length > 0) {
@@ -273,10 +273,10 @@ export function parseQuoteItemInputs(
   raw: unknown,
 ): QuoteOrderItemInput[] | { fieldErrors: Record<string, string> } {
   if (!Array.isArray(raw) || raw.length === 0) {
-    return { fieldErrors: { items: "Add at least one product to your quote." } }
+    return { fieldErrors: { items: "Add at least one product to your cart." } }
   }
   if (raw.length > MAX_ITEMS) {
-    return { fieldErrors: { items: "Too many lines in this quote." } }
+    return { fieldErrors: { items: "Too many lines in this order." } }
   }
 
   const fieldErrors: Record<string, string> = {}
@@ -292,7 +292,7 @@ export function parseQuoteItemInputs(
     const sourceProject = cleanText(item.sourceProject) || null
 
     if (!UUID_PATTERN.test(productId)) {
-      fieldErrors.items = "Quote contains an invalid product. Refresh and try again."
+      fieldErrors.items = "This order contains an invalid product. Refresh and try again."
       continue
     }
     if (!Number.isFinite(quantity) || quantity < 1 || quantity > MAX_QUANTITY) {
@@ -300,7 +300,7 @@ export function parseQuoteItemInputs(
       continue
     }
     if (seen.has(productId)) {
-      fieldErrors.items = "Each product can only appear once in the quote."
+      fieldErrors.items = "Each product can only appear once in your order."
       continue
     }
 
@@ -312,7 +312,7 @@ export function parseQuoteItemInputs(
     return { fieldErrors }
   }
   if (items.length === 0) {
-    return { fieldErrors: { items: "Add at least one product to your quote." } }
+    return { fieldErrors: { items: "Add at least one product to your cart." } }
   }
 
   return items
@@ -325,7 +325,7 @@ function detailsBlock(details: QuoteOrderDetails): string {
       : details.quoteFor === "institution"
         ? "Institution"
         : "Individual"
-  const lines: string[] = [`Quote for: ${forLabel}`]
+  const lines: string[] = [`Order for: ${forLabel}`]
   if (details.email) lines.push(`Email: ${details.email}`)
   lines.push(
     `Delivery: ${details.deliveryMethod === "collect" ? "Collect from shop" : "Countrywide delivery"}`,
@@ -366,7 +366,7 @@ export function buildQuoteOrderWhatsAppMessage(order: {
     const qty = `Qty: ${item.quantity}${unitLabel}`
     if (item.unitPriceCents === null || item.lineTotalCents === null) {
       const project = item.sourceProject ? ` · for ${item.sourceProject}` : ""
-      return `${index + 1}. ${item.name}\n   ${qty} — price on quotation${project}`
+      return `${index + 1}. ${item.name}\n   ${qty} — price on request${project}`
     }
     const unitPrice = formatKsh(item.unitPriceCents) ?? ""
     const lineTotal = formatKsh(item.lineTotalCents) ?? ""
@@ -378,7 +378,7 @@ export function buildQuoteOrderWhatsAppMessage(order: {
 
   return `Hello Abilahome Electronics,
 
-Please quote the following (Ref: ${order.reference}):
+I would like to place an order (Ref: ${order.reference}):
 
 Customer
 Name: ${order.name}
@@ -403,7 +403,7 @@ export function buildWhatsAppUrl(message: string): string {
   return `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`
 }
 
-/** Mailto for the secondary "Email me the quote" action. */
+/** Mailto for the secondary "Email me the order" action. */
 export function buildQuoteOrderMailto(order: {
   reference: string
   name: string
@@ -418,11 +418,11 @@ export function buildQuoteOrderMailto(order: {
         item.unitPriceCents !== null ? ` — ${formatKsh(item.lineTotalCents)}` : ""
       }`,
   )
-  const subject = `Quote request ${order.reference}`
+  const subject = `Order ${order.reference}`
   const body = [
     `Hello Abilahome Electronics,`,
     ``,
-    `Please send a quotation for (Ref: ${order.reference}):`,
+    `I would like to place an order (Ref: ${order.reference}):`,
     ``,
     `Name: ${order.name}`,
     `Phone: ${order.phone}`,
@@ -431,7 +431,7 @@ export function buildQuoteOrderMailto(order: {
     `Products`,
     ...productLines,
     ``,
-    `Estimated subtotal: ${
+    `Subtotal: ${
       order.subtotalCents > 0 ? formatKsh(order.subtotalCents) : "on request"
     }`,
     ``,

@@ -37,8 +37,8 @@ export function ProductClient({
   relatedProjects,
   projectsTitle,
 }: ProductClientProps) {
-  const [addedToQuote, setAddedToQuote] = useState(false)
-  const [quoteCount, setQuoteCount] = useState(0)
+  const [addedToCart, setAddedToCart] = useState(false)
+  const [cartCount, setCartCount] = useState(0)
   const [selectedImage, setSelectedImage] = useState(0)
   const [quantity, setQuantity] = useState(1)
   const price = formatProductPrice(product.priceCents)
@@ -46,7 +46,7 @@ export function ProductClient({
   const packSize = packMatch ? Number(packMatch[1]) : null
   const soldPer = product.unit && product.unit !== "Each" ? product.unit : null
 
-  const handleAddToQuote = () => {
+  const handleAddToCart = () => {
     const quoteItem: QuoteItem = {
       id: product.id,
       name: product.name,
@@ -60,9 +60,9 @@ export function ProductClient({
     }
 
     addToQuoteBasket(quoteItem)
-    setQuoteCount(getQuoteBasketCount())
-    setAddedToQuote(true)
-    setTimeout(() => setAddedToQuote(false), 3000)
+    setCartCount(getQuoteBasketCount())
+    setAddedToCart(true)
+    setTimeout(() => setAddedToCart(false), 3000)
   }
 
   const whatsappHref = getWhatsAppLinkWithMessage(
@@ -174,7 +174,7 @@ export function ProductClient({
                 </span>
               )}
               <span className="text-[13px] font-semibold text-brand">
-                Final pricing confirmed in your quote
+                VAT added at cart
               </span>
             </div>
           ) : (
@@ -245,19 +245,19 @@ export function ProductClient({
               type="button"
               variant="primary"
               size="lg"
-              onClick={handleAddToQuote}
+              onClick={handleAddToCart}
               className="h-12 flex-1 rounded-[10px] font-semibold"
             >
-              {addedToQuote
-                ? `Added to quote ✓ (${quoteCount})`
-                : "Add to quote"}
+              {addedToCart
+                ? `Added to cart ✓ (${cartCount})`
+                : "Add to cart"}
             </Button>
           </div>
 
-          {addedToQuote && (
-            <Link href="/quote" className="mt-1 block">
+          {addedToCart && (
+            <Link href="/cart" className="mt-1 block">
               <Button variant="outline" size="md" className="w-full rounded-[10px]">
-                View quote →
+                View cart →
               </Button>
             </Link>
           )}
@@ -276,12 +276,12 @@ export function ProductClient({
               Buying for a company or school?
             </b>
             <span className="mt-0.5 block text-muted-foreground">
-              Add your KRA PIN on the quote page and we issue an eTIMS invoice.
+              Add your KRA PIN on the cart page and we issue an eTIMS invoice.
             </span>
           </div>
 
           <p className="mt-1 text-center text-[13px] text-muted-foreground sm:text-left">
-            No payment now — your quote is sent to us for confirmation.
+            No payment online — your order is confirmed on WhatsApp.
           </p>
         </div>
       </div>
@@ -442,18 +442,18 @@ export function ProductClient({
       {/* WhatsApp CTA */}
       <section className="diy-card mt-10 p-6 text-center lg:mt-14 sm:p-8">
         <h2 className="mb-2 font-heading text-lg font-bold text-ink sm:text-xl md:text-2xl">
-          Request a Quotation
+          Order on WhatsApp
         </h2>
         <p className="mx-auto mb-5 max-w-md text-[15px] text-muted-foreground">
-          Add this product to your quote — or message us directly if you have a
+          Add this product to your cart — or message us directly if you have a
           question first
         </p>
         <div className="flex flex-col justify-center gap-3 sm:flex-row">
           <Link
-            href="/quote"
+            href="/cart"
             className="diy-btn bg-cta px-6 text-cta-foreground"
           >
-            Review Your Quote
+            Review Your Cart
           </Link>
           <a
             href={getWhatsAppBaseLink()}

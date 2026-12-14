@@ -13,7 +13,7 @@ import {
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Abilahome Electronics is a product discovery and quotation platform for DIY tools, electronics and project parts. Browse, build a quote and request pricing on WhatsApp.",
+    "Abilahome Electronics is a product discovery and shopping platform for DIY tools, electronics and project parts. Browse, add to your cart and order on WhatsApp.",
   alternates: { canonical: "/about" },
 }
 
@@ -25,18 +25,18 @@ const steps = [
   },
   {
     icon: ClipboardList,
-    title: "Build your quote",
+    title: "Build your cart",
     body: "Add products with quantities — or add a whole project's parts list in one action.",
   },
   {
     icon: MessageCircle,
     title: "Send it on WhatsApp",
-    body: "Your quote becomes a clear message. No account, no checkout, no payment online.",
+    body: "Your cart becomes a clear message. No account, no checkout, no payment online.",
   },
   {
     icon: Wrench,
-    title: "Get a human quotation",
-    body: "We confirm availability, pricing and next steps with you directly.",
+    title: "We confirm your order",
+    body: "We confirm stock, delivery and payment with you directly.",
   },
 ]
 
@@ -46,7 +46,7 @@ export default function AboutPage() {
       <div className="mb-12">
         <h1 className="mb-4 text-4xl font-bold">About Abilahome Electronics</h1>
         <p className="max-w-2xl text-xl text-muted-foreground">
-          A product discovery and quotation platform for people who build,
+          A product discovery and shopping platform for people who build,
           repair and automate things.
         </p>
       </div>
@@ -62,12 +62,12 @@ export default function AboutPage() {
         <p className="mb-4 text-muted-foreground">
           Alongside the catalog, the Projects section shows complete builds with
           their steps and the exact parts involved, so a project page can become
-          a quote in one click.
+          a cart in one click.
         </p>
         <p className="text-muted-foreground">
-          DIY is not an online store with a checkout. You browse and assemble a
-          quote here; pricing and availability are confirmed by a person on
-          WhatsApp.
+          DIY is a shop without an online checkout: you browse, add parts to
+          your cart and send your order on WhatsApp, where stock, delivery
+          and payment are confirmed by a person.
         </p>
       </section>
 
@@ -121,7 +121,7 @@ export default function AboutPage() {
               <h3 className="mb-2 text-lg font-semibold">Projects</h3>
               <p className="mb-4 text-sm text-muted-foreground">
                 Practical builds explained step by step, each linked to the
-                products it uses — add a project&apos;s parts to your quote in
+                products it uses — add a project&apos;s parts to your cart in
                 one action.
               </p>
               <Link href="/projects">
@@ -147,9 +147,9 @@ export default function AboutPage() {
               Contact Us
             </Button>
           </Link>
-          <Link href="/quote">
+          <Link href="/cart">
             <Button variant="outline" size="lg">
-              View Your Quote
+              View Your Cart
             </Button>
           </Link>
         </div>

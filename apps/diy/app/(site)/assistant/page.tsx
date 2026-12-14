@@ -5,7 +5,7 @@ import { AssistantClient } from "./assistant-client"
 export const metadata: Metadata = {
   title: "Project Assistant",
   description:
-    "Describe what you want to build and get a parts list with quantities, prices and wiring steps from our catalog — then send the whole quote on WhatsApp.",
+    "Describe what you want to build and get a parts list with quantities, prices and wiring steps from our catalog — then send the whole order on WhatsApp.",
   alternates: { canonical: "/assistant" },
 }
 

@@ -4,8 +4,8 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Minus, Plus, Send } from "lucide-react"
-import { AddProjectToQuote } from "@/components/add-project-to-quote"
-import { AddToQuoteButton } from "@/components/add-to-quote-button"
+import { AddProjectToCart } from "@/components/add-project-to-cart"
+import { AddToCartButton } from "@/components/add-to-cart-button"
 import { formatKsh, formatProductPrice } from "@/lib/money"
 import { buildWhatsAppUrl } from "@/lib/quote-order-shared"
 import {
@@ -164,7 +164,7 @@ export function AssistantClient({ suggestions }: AssistantClientProps) {
   const [input, setInput] = useState("")
   const [loading, setLoading] = useState(false)
   const [quantities, setQuantities] = useState<Record<string, number>>({})
-  const [quoteCount, setQuoteCount] = useState(0)
+  const [cartCount, setCartCount] = useState(0)
   const [messages, setMessages] = useState<Message[]>(() => [
     {
       id: 1,
@@ -180,7 +180,7 @@ export function AssistantClient({ suggestions }: AssistantClientProps) {
   ])
 
   useEffect(() => {
-    const sync = () => setQuoteCount(getQuoteBasketCount())
+    const sync = () => setCartCount(getQuoteBasketCount())
     sync()
     window.addEventListener(QUOTE_BASKET_EVENT, sync)
     return () => window.removeEventListener(QUOTE_BASKET_EVENT, sync)
@@ -414,7 +414,7 @@ export function AssistantClient({ suggestions }: AssistantClientProps) {
                 Project Assistant
               </h1>
               <p className="text-[13px] text-muted-foreground">
-                Parts, steps and quotes for what you want to build
+                Parts, steps and a ready cart for what you want to build
               </p>
             </header>
 
@@ -468,7 +468,7 @@ export function AssistantClient({ suggestions }: AssistantClientProps) {
                               showStepper={false}
                             />
                             <div className="mt-2">
-                              <AddToQuoteButton product={product} variant="yellow" />
+                              <AddToCartButton product={product} variant="yellow" />
                             </div>
                           </div>
                         ))}
@@ -584,7 +584,7 @@ export function AssistantClient({ suggestions }: AssistantClientProps) {
                   </b>
                 </div>
 
-                <AddProjectToQuote
+                <AddProjectToCart
                   project={{
                     id: latestProject.id,
                     title: latestProject.title,
@@ -600,15 +600,15 @@ export function AssistantClient({ suggestions }: AssistantClientProps) {
                     })),
                   }}
                   quantities={quantities}
-                  label="Add all to quote"
-                  helperText={`Adds all ${latestProject.products.length} parts with the quantities shown. You can edit everything in your quote.`}
+                  label="Add all to cart"
+                  helperText={`Adds all ${latestProject.products.length} parts with the quantities shown. You can edit everything in your cart.`}
                 />
 
                 <Link
-                  href="/quote"
+                  href="/cart"
                   className="diy-btn w-full border-[1.5px] border-ink bg-transparent text-ink"
                 >
-                  View quote{quoteCount > 0 ? ` (${quoteCount})` : ""}
+                  View cart{cartCount > 0 ? ` (${cartCount})` : ""}
                 </Link>
 
                 {latestProject.steps.length > 0 ? (
@@ -636,16 +636,16 @@ export function AssistantClient({ suggestions }: AssistantClientProps) {
                         showStepper={false}
                       />
                       <div className="mt-2">
-                        <AddToQuoteButton product={product} variant="yellow" />
+                        <AddToCartButton product={product} variant="yellow" />
                       </div>
                     </div>
                   ))}
                 </div>
                 <Link
-                  href="/quote"
+                  href="/cart"
                   className="diy-btn w-full border-[1.5px] border-ink bg-transparent text-ink"
                 >
-                  View quote{quoteCount > 0 ? ` (${quoteCount})` : ""}
+                  View cart{cartCount > 0 ? ` (${cartCount})` : ""}
                 </Link>
               </div>
             ) : (
@@ -695,7 +695,7 @@ export function AssistantClient({ suggestions }: AssistantClientProps) {
                     </li>
                     <li className="flex gap-3 text-sm text-muted-foreground">
                       <b className="font-heading text-ink">3</b>
-                      Add everything to your quote and send it on WhatsApp.
+                      Add everything to your cart and send it on WhatsApp.
                     </li>
                   </ol>
                 )}
@@ -762,7 +762,7 @@ function ProjectPartsCard({
       </div>
 
       <div className="mt-3 flex flex-col gap-2">
-        <AddProjectToQuote
+        <AddProjectToCart
           project={{
             id: project.id,
             title: project.title,
@@ -778,8 +778,8 @@ function ProjectPartsCard({
             })),
           }}
           quantities={quantities}
-          label="Add all to quote"
-          helperText={`Adds all ${project.products.length} parts with the quantities shown. You can edit everything in your quote.`}
+          label="Add all to cart"
+          helperText={`Adds all ${project.products.length} parts with the quantities shown. You can edit everything in your cart.`}
         />
         {project.steps.length > 0 ? (
           <button

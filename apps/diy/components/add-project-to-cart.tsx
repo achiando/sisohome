@@ -25,10 +25,10 @@ type ProjectPayload = {
   products: ProjectProduct[]
 }
 
-export function AddProjectToQuote({
+export function AddProjectToCart({
   project,
   quantities,
-  label = "Add all parts to quote",
+  label = "Add all parts to cart",
   helperText,
 }: {
   project: ProjectPayload
@@ -63,7 +63,7 @@ export function AddProjectToQuote({
 
   const helper =
     helperText ??
-    `Adds all ${project.products.length} products with their suggested quantities. You can edit everything in your quote.`
+    `Adds all ${project.products.length} products with their suggested quantities. You can edit everything in your cart.`
 
   return (
     <div>
@@ -72,15 +72,15 @@ export function AddProjectToQuote({
         onClick={handleAdd}
         className="diy-btn w-full bg-cta text-cta-foreground"
       >
-        {added ? `Added to quote ✓ (${quoteCount})` : label}
+        {added ? `Added ✓ (${quoteCount})` : label}
       </button>
       <p className="mt-2 text-center text-[12px] text-muted-foreground">
         {helper}
       </p>
       {added && (
-        <Link href="/quote" className="mt-2 block">
+        <Link href="/cart" className="mt-2 block">
           <span className="diy-btn w-full border-[1.5px] border-ink bg-transparent text-ink">
-            View quote →
+            View cart →
           </span>
         </Link>
       )}

@@ -22,7 +22,7 @@ export async function generateMetadata({ searchParams }: ProjectsPageProps): Pro
   return {
     title: "Projects",
     description:
-      "Practical DIY projects with the products you need, listed with quantities. Build, repair, automate and prototype — then request a quotation.",
+      "Practical DIY projects with the products you need, listed with quantities. Build, repair, automate and prototype — then add them to your cart.",
     alternates: { canonical: "/projects" },
     robots: category ? { index: false } : undefined,
   }
@@ -112,13 +112,13 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
           Building One of These?
         </h2>
         <p className="mx-auto mb-5 max-w-md text-[15px] text-muted-foreground">
-          Add the products you need to your quote and send it to us on WhatsApp
+          Add the products you need to your cart and send your order on WhatsApp
         </p>
         <Link
-          href="/quote"
+          href="/cart"
           className="diy-btn inline-flex bg-cta px-6 text-cta-foreground"
         >
-          View Your Quote
+          View Your Cart
         </Link>
       </div>
     </div>

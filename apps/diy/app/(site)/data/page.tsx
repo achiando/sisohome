@@ -5,7 +5,7 @@ import { DataRequestForm } from "@/components/data-request-form"
 export const metadata: Metadata = {
   title: "Your data",
   description:
-    "Download or delete the personal data Abilahome Electronics holds about you — quote requests and consent records — under Kenya's Data Protection Act 2019.",
+    "Download or delete the personal data Abilahome Electronics holds about you — order requests and consent records — under Kenya's Data Protection Act 2019.",
   alternates: { canonical: "/data" },
   robots: { index: false },
 }
@@ -19,7 +19,7 @@ export default function DataPage() {
       <h1 className="mb-3 mt-2 text-4xl font-bold">Your data</h1>
       <p className="mb-8 text-lg text-muted-foreground">
         Request a copy of the personal data we hold about you, or ask us to
-        delete it. This covers quote requests you submitted on this site and
+        delete it. This covers order requests you submitted on this site and
         the consent records tied to them.
       </p>
 
@@ -35,7 +35,7 @@ export default function DataPage() {
       <section className="space-y-4 text-sm text-muted-foreground">
         <h2 className="text-lg font-semibold text-foreground">How we match</h2>
         <p>
-          Enter the phone number you used on your quote. If that quote included
+          Enter the phone number you used on your order. If that order included
           an email address, you must enter it too — this prevents anyone with
           only a phone number from deleting your records.
         </p>
@@ -43,7 +43,7 @@ export default function DataPage() {
           What is included
         </h2>
         <p>
-          Quote references, contact details, line items, totals, status, and
+          Order references, contact details, line items, totals, status, and
           the consent proof (policy version and timestamp) recorded when you
           submitted. Cookie preferences stored only in your browser are not on
           our server — clear them in{" "}
@@ -66,7 +66,7 @@ export default function DataPage() {
           >
             info@abilahome.com
           </a>{" "}
-          with the phone number on your quote and we will handle the request
+          with the phone number on your order and we will handle the request
           within the timelines set by Kenya&apos;s Data Protection Act 2019.
         </p>
       </section>

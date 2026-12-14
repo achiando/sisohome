@@ -262,10 +262,10 @@ export function ProductCatalog({
             Tell us what you need and we&apos;ll help you source it.
           </p>
           <Link
-            href="/quote"
+            href="/contact"
             className="diy-btn mt-5 inline-flex bg-cta px-6 text-cta-foreground"
           >
-            Request a quote
+            Contact us
           </Link>
         </div>
       )}
@@ -278,10 +278,10 @@ export function ProductCatalog({
           Tell us what you&apos;re looking for and we&apos;ll help you source it
         </p>
         <Link
-          href="/quote"
+          href="/contact"
           className="diy-btn mt-5 inline-flex bg-cta px-6 text-cta-foreground"
         >
-          Request a Quote
+          Contact us
         </Link>
       </div>
     </div>

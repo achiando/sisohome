@@ -25,7 +25,7 @@ export const revalidate = 60
 
 export const metadata: Metadata = {
   description:
-    "Discover DIY tools, electronics components and project parts, see practical projects to build, and request a quotation on WhatsApp.",
+    "Discover DIY tools, electronics components and project parts, see practical projects to build, and order on WhatsApp.",
   alternates: { canonical: "/" },
 }
 
@@ -46,14 +46,14 @@ export default async function HomePage() {
     {
       eyebrow: "Abilahome Electronics",
       heading: "Tools, electronics components & project parts",
-      body: `Browse ${totalProducts.toLocaleString("en-KE")} products across ${categories.length} ${categories.length === 1 ? "category" : "categories"} — add what you need to your quote.`,
+      body: `Browse ${totalProducts.toLocaleString("en-KE")} products across ${categories.length} ${categories.length === 1 ? "category" : "categories"} — add what you need to your cart.`,
       cta: { href: "/products", label: "Browse products" },
     },
     {
       eyebrow: "Countrywide delivery",
       heading: "We deliver countrywide",
       body: "Through our courier partners. Delivery orders are prepaid.",
-      cta: { href: "/quote", label: "Request a quote" },
+      cta: { href: "/cart", label: "View your cart" },
     },
     {
       eyebrow: "Labs & institutions",
@@ -70,7 +70,7 @@ export default async function HomePage() {
     {
       eyebrow: "Project Assistant",
       heading: "Tell us what you want to build",
-      body: "Get a parts list with quantities, wiring steps and a ready quote.",
+      body: "Get a parts list with quantities, wiring steps and a ready cart.",
       cta: { href: "/assistant", label: "Start with the assistant" },
     },
   ]
@@ -201,10 +201,10 @@ export default async function HomePage() {
             </p>
           </div>
           <Link
-            href="/quote"
+            href="/cart"
             className="diy-btn shrink-0 bg-cta px-5 text-cta-foreground sm:ml-auto"
           >
-            Request a quote
+            View your cart
           </Link>
         </div>
       </section>
@@ -218,7 +218,7 @@ export default async function HomePage() {
               aria-hidden="true"
             />
             <p className="text-[13px] leading-snug text-ink md:text-sm">
-              <strong>Quote on WhatsApp.</strong> Send your whole list in one
+              <strong>Order on WhatsApp.</strong> Send your whole list in one
               message.
             </p>
           </div>

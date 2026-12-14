@@ -2,7 +2,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { formatProductPrice } from "@/lib/money"
 import type { ProductWithCategory } from "@/lib/products"
-import { AddToQuoteButton } from "./add-to-quote-button"
+import { AddToCartButton } from "./add-to-cart-button"
 
 export function ProductCard({
   product,
@@ -81,7 +81,7 @@ export function ProductCard({
       </Link>
 
       <div className="px-3 pb-3">
-        <AddToQuoteButton product={product} />
+        <AddToCartButton product={product} />
       </div>
     </article>
   )

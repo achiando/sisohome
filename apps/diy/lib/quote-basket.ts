@@ -101,7 +101,7 @@ function formatItemLine(item: QuoteItem, index: number): string {
   const unit = item.unit ? ` (${item.unit})` : ""
   const cents = getItemPriceCents(item)
   const price =
-    cents !== null ? ` — ${formatKsh(cents)}` : " — price on quotation"
+    cents !== null ? ` — ${formatKsh(cents)}` : " — price on request"
   return `${index}. ${item.name} — Qty ${item.quantity}${unit}${price}`
 }
 
@@ -121,8 +121,8 @@ export function generateWhatsAppMessage(items: QuoteItem[]): string {
   })
 
   const heading = allFromOneProject
-    ? `I would like a quotation for the products needed for the ${firstProject}:`
-    : "I would like a quotation for:"
+    ? `I would like to order the products needed for the ${firstProject}:`
+    : "I would like to order:"
 
   const message = `Hello Abilahome Electronics,
 
@@ -130,7 +130,7 @@ ${heading}
 
 ${lines.join("\n")}
 
-Please provide a quotation and advise on availability and next steps.
+Please confirm availability, delivery and payment. No payment has been made online.
 
 Thank you.`
 

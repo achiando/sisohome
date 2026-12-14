@@ -209,7 +209,7 @@ export default async function AdminDashboardPage() {
 
           {recentOrders.length === 0 ? (
             <div className="rounded-2xl border bg-card p-8 text-center text-sm text-muted-foreground">
-              No quote requests yet. Leads from /quote appear here.
+              No orders yet. Leads from /cart appear here.
             </div>
           ) : (
             <div className="overflow-hidden rounded-2xl border bg-card">

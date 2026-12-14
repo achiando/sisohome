@@ -9,14 +9,14 @@ import { MessageCircle, Mail, ClipboardList } from "lucide-react"
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Contact Abilahome Electronics for product and project quotations. WhatsApp is the fastest way to reach us; email is the fallback.",
+    "Contact Abilahome Electronics for product and project orders. WhatsApp is the fastest way to reach us; email is the fallback.",
   alternates: { canonical: "/contact" },
 }
 
 const quoteTips = [
   "Product names or links from the catalog",
   "Quantities for each item (and pack sizes where they matter)",
-  "The project name, if your quote started from a project page",
+  "The project name, if your order started from a project page",
   "Your location and timeline, so we can confirm what is practical",
 ]
 
@@ -28,7 +28,7 @@ export default function ContactPage() {
       <div className="mb-12">
         <h1 className="mb-4 text-4xl font-bold">Contact Abilahome Electronics</h1>
         <p className="max-w-2xl text-xl text-muted-foreground">
-          Quotations are handled by a real person. WhatsApp is the fastest
+          Orders are handled by a real person. WhatsApp is the fastest
           route; email works when you prefer to write things down.
         </p>
       </div>
@@ -78,13 +78,13 @@ export default function ContactPage() {
             <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-tint text-brand">
               <ClipboardList className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h2 className="mb-2 text-xl font-bold">Your Quote</h2>
+            <h2 className="mb-2 text-xl font-bold">Your Cart</h2>
             <p className="mb-4 text-muted-foreground">
-              Already picked products? Send the quote you assembled
+              Already picked products? Send the order you assembled
             </p>
-            <Link href="/quote" className="block">
+            <Link href="/cart" className="block">
               <Button variant="outline" size="lg" className="w-full">
-                Review Your Quote
+                Review Your Cart
               </Button>
             </Link>
           </CardContent>

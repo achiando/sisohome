@@ -6,7 +6,7 @@ import { Button } from "@workspace/ui/components/button"
 import { formatProductPrice } from "@/lib/money"
 import { addToQuoteBasket, type QuoteItem } from "@/lib/quote-basket"
 
-interface AddToQuoteButtonProduct {
+interface AddToCartButtonProduct {
   id: string
   name: string
   slug: string
@@ -15,12 +15,12 @@ interface AddToQuoteButtonProduct {
   category: { slug: string }
 }
 
-export function AddToQuoteButton({
+export function AddToCartButton({
   product,
   variant = "dark",
   className,
 }: {
-  product: AddToQuoteButtonProduct
+  product: AddToCartButtonProduct
   variant?: "dark" | "yellow"
   className?: string
 }) {
@@ -58,11 +58,11 @@ export function AddToQuoteButton({
       ]
         .filter(Boolean)
         .join(" ")}
-      aria-label={added ? "Added to quote" : `Add ${product.name} to quote`}
+      aria-label={added ? "Added to cart" : `Add ${product.name} to cart`}
       onClick={handleAdd}
     >
       <Icon className="size-4" aria-hidden="true" />
-      <span>{added ? "Added to quote" : "Add to quote"}</span>
+      <span>{added ? "Added" : "Add"}</span>
     </Button>
   )
 }

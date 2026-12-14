@@ -9,7 +9,7 @@ import { getAllCategories } from "@/lib/products"
 
 export const metadata: Metadata = {
   title: {
-    default: "Abilahome Electronics - Products, Projects & Quotations",
+    default: "Abilahome Electronics - Products, Projects & Orders",
     template: "%s | Abilahome Electronics",
   },
 }

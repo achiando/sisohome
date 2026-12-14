@@ -29,7 +29,7 @@ async function createReference(): Promise<string> {
     })
     if (!existing) return reference
   }
-  throw new Error("Could not allocate a quote reference.")
+  throw new Error("Could not allocate an order reference.")
 }
 
 export async function buildValidatedQuoteOrder(
@@ -62,7 +62,7 @@ export async function buildValidatedQuoteOrder(
   if (missing.length > 0) {
     return Promise.reject({
       fieldErrors: {
-        items: "Some products in your quote are no longer available. Refresh and try again.",
+        items: "Some products in your cart are no longer available. Refresh and try again.",
       },
       missingIds: missing,
     })

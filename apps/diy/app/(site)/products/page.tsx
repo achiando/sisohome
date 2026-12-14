@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic"
 export const metadata: Metadata = {
   title: "Products",
   description:
-    "Browse DIY tools, electronics components, sensors, modules, wiring and workshop equipment. Add products to your quote and request a quotation on WhatsApp.",
+    "Browse DIY tools, electronics components, sensors, modules, wiring and workshop equipment. Add products to your cart and order on WhatsApp.",
   alternates: { canonical: "/products" },
 }
 

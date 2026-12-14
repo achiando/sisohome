@@ -10,7 +10,7 @@ const quickLinks = [
   { href: "/projects", label: "Projects" },
   { href: "/assistant", label: "Project Assistant" },
   { href: "/search", label: "Search" },
-  { href: "/quote", label: "Your quote" },
+  { href: "/cart", label: "Your cart" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ]
@@ -38,7 +38,7 @@ export async function Footer() {
             </p>
             <p className="text-sm leading-relaxed text-cream/70">
               Tools, electronics components and project parts with practical
-              project ideas — request a quotation when you know what you need.
+              project ideas — add to your cart and order on WhatsApp.
             </p>
             <div className="flex flex-col gap-2 text-sm">
               {phoneTel && (
@@ -110,19 +110,19 @@ export async function Footer() {
           </div>
 
           <div className="space-y-4">
-            <h4 className="text-sm font-semibold text-cream">Get a quote</h4>
+            <h4 className="text-sm font-semibold text-cream">Your cart</h4>
             <p className="text-sm text-cream/70">
-              Add products to your quote and send it on WhatsApp — we respond
-              with a full quotation. Lab and institution quotes include eTIMS
+              Add products to your cart and send your order on WhatsApp — we
+              confirm stock, delivery and payment. Company orders include eTIMS
               invoicing details.
             </p>
-            <Link href="/quote">
+            <Link href="/cart">
               <Button
                 variant="primary"
                 size="md"
                 className="w-full rounded-[10px] font-semibold"
               >
-                Request a Quote
+                View cart
               </Button>
             </Link>
             <Link

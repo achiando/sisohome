@@ -52,7 +52,7 @@ function Field({ label, value }: { label: string; value: string | null | undefin
   )
 }
 
-export function QuoteClient() {
+export function CartClient() {
   const [quoteItems, setQuoteItems] = useState<QuoteItem[]>([])
   const [hydrated, setHydrated] = useState(false)
   const [showLeadForm, setShowLeadForm] = useState(false)
@@ -91,7 +91,7 @@ export function QuoteClient() {
     const s = saved.snapshot
     return (
       <div className="container mx-auto px-4 py-6 md:py-10">
-        <Breadcrumbs items={[{ name: "Quote", path: "/quote" }]} />
+        <Breadcrumbs items={[{ name: "Cart", path: "/cart" }]} />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
           <div className="space-y-6">
@@ -105,16 +105,16 @@ export function QuoteClient() {
                 </span>
                 <div>
                   <h1 className="text-xl font-bold sm:text-2xl">
-                    Quote request sent
+                    Order request sent
                   </h1>
                   <p className="mt-1 text-sm text-muted-foreground">
                     Reference <strong className="text-ink">{saved.reference}</strong>. We will
-                    reply on WhatsApp with prices, stock and delivery details.
+                    confirm stock, delivery and payment on WhatsApp.
                   </p>
                 </div>
               </div>
 
-              <h2 className="mb-3 text-base font-bold">Your quote request</h2>
+              <h2 className="mb-3 text-base font-bold">Your order</h2>
               <ul className="divide-y divide-line">
                 {s.items.map((item) => (
                   <li
@@ -126,17 +126,17 @@ export function QuoteClient() {
                       <p className="text-xs text-muted-foreground">Qty {item.quantity}</p>
                     </div>
                     <div className="shrink-0 text-right text-sm font-semibold tabular-nums">
-                      {item.lineTotal ?? "On quotation"}
+                      {item.lineTotal ?? "On request"}
                     </div>
                   </li>
                 ))}
               </ul>
               <div className="mt-3 flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">Estimated subtotal</span>
+                <span className="text-muted-foreground">Subtotal</span>
                 <span className="font-bold tabular-nums">
                   {s.subtotalCents > 0
                     ? formatKsh(s.subtotalCents)
-                    : "On quotation"}
+                    : "On request"}
                 </span>
               </div>
             </div>
@@ -146,14 +146,14 @@ export function QuoteClient() {
               <ol className="space-y-3">
                 {[
                   {
-                    title: "We check stock and prices",
+                    title: "We confirm your order",
                     body: "You hear from us on WhatsApp.",
                   },
                   {
-                    title: "You receive your quotation",
+                    title: "We confirm the details",
                     body: s.companyName
-                      ? "Company quotes include your KRA PIN details."
-                      : "Prices, stock and delivery confirmed.",
+                      ? "Company orders include your KRA PIN details."
+                      : "Stock, delivery and payment confirmed.",
                   },
                   {
                     title: "You pay in advance",
@@ -223,11 +223,11 @@ export function QuoteClient() {
                 )}
               </div>
               <div className="flex items-center justify-between border-t border-line pt-3">
-                <span className="font-semibold">Estimated subtotal</span>
+                <span className="font-semibold">Subtotal</span>
                 <span className="font-bold tabular-nums">
                   {s.subtotalCents > 0
                     ? formatKsh(s.subtotalCents)
-                    : "On quotation"}
+                    : "On request"}
                 </span>
               </div>
             </div>
@@ -241,7 +241,7 @@ export function QuoteClient() {
               className="text-sm text-brand underline-offset-2 hover:underline"
               onClick={() => setSaved(null)}
             >
-              Start another quote
+              Start another order
             </button>
           </div>
         </div>
@@ -251,17 +251,17 @@ export function QuoteClient() {
 
   return (
     <div className="container mx-auto px-4 py-6 md:py-10">
-      <Breadcrumbs items={[{ name: "Quote", path: "/quote" }]} />
+      <Breadcrumbs items={[{ name: "Cart", path: "/cart" }]} />
 
       <div className="mb-6 md:mb-8">
         <h1 className="text-2xl font-bold sm:text-3xl md:text-4xl">
-          Request your quotation
+          Your cart
         </h1>
         <p className="mt-2 text-sm text-muted-foreground md:text-base">
           {!hydrated
-            ? "Loading your quote…"
+            ? "Loading your cart…"
             : quoteItems.length === 0 && !saved
-              ? "Your quote is empty. Add products to request a quotation."
+              ? "Your cart is empty. Add products to start your order."
               : `${quoteItems.length} product${quoteItems.length !== 1 ? "s" : ""} — ${totalItems} item${totalItems !== 1 ? "s" : ""} in total`}
         </p>
       </div>
@@ -286,7 +286,7 @@ export function QuoteClient() {
               <ShoppingBasket className="h-6 w-6" aria-hidden="true" />
             </div>
             <p className="mb-6 text-muted-foreground">
-              No products in your quote yet. Add products to request a quotation.
+              No products in your cart yet. Add products to start your order.
             </p>
             <Link href="/products">
               <Button variant="primary" size="lg">
@@ -299,10 +299,10 @@ export function QuoteClient() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
           {/* Left: items (mobile first) + form */}
           <div className="space-y-6">
-            <section aria-labelledby="quote-items-heading" className="diy-card p-4 sm:p-5">
+            <section aria-labelledby="cart-items-heading" className="diy-card p-4 sm:p-5">
               <div className="mb-3 flex items-center justify-between gap-3">
-                <h2 id="quote-items-heading" className="text-base font-bold">
-                  Your quote
+                <h2 id="cart-items-heading" className="text-base font-bold">
+                  Your cart
                 </h2>
                 <Button variant="ghost" size="sm" onClick={handleClear}>
                   Clear
@@ -381,7 +381,7 @@ export function QuoteClient() {
                             variant="ghost"
                             size="sm"
                             onClick={() => handleRemove(item.id)}
-                            aria-label={`Remove ${item.name} from quote`}
+                            aria-label={`Remove ${item.name} from cart`}
                           >
                             Remove
                           </Button>
@@ -394,7 +394,7 @@ export function QuoteClient() {
 
                 <div className="mt-3 border-t border-line pt-3">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground">Estimated subtotal</span>
+                    <span className="text-muted-foreground">Subtotal</span>
                     <span className="font-bold tabular-nums">
                       {subtotalCents > 0
                         ? formatKsh(subtotalCents)
@@ -402,8 +402,8 @@ export function QuoteClient() {
                     </span>
                   </div>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Final prices, stock and courier charges are confirmed in your
-                  quotation.
+                  Prices are final. Stock and courier charges are confirmed on
+                  WhatsApp.
                 </p>
               </div>
             </section>
@@ -428,10 +428,10 @@ export function QuoteClient() {
               </div>
             ) : (
               <div className="diy-card p-4 sm:p-6">
-                <h2 className="text-base font-bold">Ready to request?</h2>
+                <h2 className="text-base font-bold">Ready to order?</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Enter your details, choose delivery, then send the quote on
-                  WhatsApp. Nothing is ordered or paid online.
+                  Enter your details, choose delivery, then send your order on
+                  WhatsApp. No payment happens online.
                 </p>
                 <Button
                   variant="primary"
@@ -453,7 +453,7 @@ export function QuoteClient() {
 
           {/* Right: sticky summary */}
           <aside className="diy-card p-4 sm:p-5 lg:sticky lg:top-24">
-            <h2 className="mb-4 text-base font-bold">Quote summary</h2>
+            <h2 className="mb-4 text-base font-bold">Order summary</h2>
 
             <dl className="space-y-2 text-sm">
               <div className="flex items-center justify-between">
@@ -491,8 +491,8 @@ export function QuoteClient() {
 
             {hasUnpriced && (
               <p className="mt-2 text-xs text-muted-foreground">
-                Items without a listed price are excluded from the total and priced
-                in your quotation.
+                Items without a listed price are excluded from the total and
+                confirmed on WhatsApp.
               </p>
             )}
 
@@ -504,7 +504,7 @@ export function QuoteClient() {
                   className="w-full"
                   onClick={() => setShowLeadForm(true)}
                 >
-                  Send quote on WhatsApp
+                  Send order on WhatsApp
                 </Button>
               )}
               <Link href="/products" className="block">
@@ -515,8 +515,8 @@ export function QuoteClient() {
             </div>
 
             <p className="mt-4 text-xs text-muted-foreground">
-              You will enter your name, phone and delivery choice. We save the quote
-              for our team first, then open WhatsApp with the full list.
+              You will enter your name, phone and delivery choice. We save your
+              order first, then open WhatsApp with the full list.
             </p>
           </aside>
         </div>

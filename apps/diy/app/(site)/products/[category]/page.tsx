@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     title: category.name,
     description:
       category.description ||
-      `Browse ${category.name} products. Add what you need to your quote and request a quotation on WhatsApp.`,
+      `Browse ${category.name} products. Add what you need to your cart and order on WhatsApp.`,
     alternates: { canonical: `/products/${category.slug}` },
   }
 

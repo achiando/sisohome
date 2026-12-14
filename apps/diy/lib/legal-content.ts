@@ -39,7 +39,7 @@ export function getTermsPage(): LegalPage {
   return {
     title: "Terms of Use",
     description:
-      "Terms of use for Abilahome Electronics — how quotations work, what this site does and does not do, and the rules for using it.",
+      "Terms of use for Abilahome Electronics — how ordering works, what this site does and does not do, and the rules for using it.",
     version: TERMS_VERSION,
     lastUpdated: POLICY_LAST_UPDATED,
     intro:
@@ -52,19 +52,19 @@ export function getTermsPage(): LegalPage {
       {
         heading: "What this site is",
         paragraphs: [
-          "Abilahome Electronics is a product discovery and quotation platform. You browse products and projects, assemble a quote, and send it to us. A quotation is prepared by a real person.",
+          "Abilahome Electronics is a product discovery and shopping platform. You browse products and projects, add them to your cart, and send your order to us on WhatsApp. Orders are confirmed by a real person.",
         ],
         bullets: [
           "There is no online checkout, payment, or purchase on this site.",
-          "Adding products to a quote does not reserve stock or create a contract.",
-          "Prices shown are indicative; the binding price is on the quotation we send you.",
-          "VAT is calculated at 16% on the quotation.",
+          "Adding products to your cart does not reserve stock or create a contract.",
+          "Prices shown are final for the products as listed. Stock, delivery charges and any order-specific details are confirmed with you on WhatsApp before a contract is formed.",
+          "VAT is calculated at 16% and shown in your cart total.",
         ],
       },
       {
-        heading: "Quotes and orders",
+        heading: "Orders",
         paragraphs: [
-          "When you submit a quote request we save the details you gave us so we can respond. A quote request is an invitation for us to offer, not an offer by you to buy. A contract is only formed when we issue a quotation and you accept its terms with us directly (for example by paying an invoice we issue).",
+          "When you submit an order through the cart we save the details you gave us so we can respond. Submitting an order is an invitation for us to offer, not an offer by you to buy. A contract is only formed when we confirm the order with you directly (for example by accepting payment for it).",
         ],
       },
       {
@@ -74,7 +74,7 @@ export function getTermsPage(): LegalPage {
           "use the site for any unlawful purpose or to harass our staff;",
           "attempt to gain unauthorised access to the site, its database, or other systems;",
           "scrape, copy, or republish our catalog, prices, or content at scale without written permission;",
-          "submit false or misleading quote requests;",
+          "submit false or misleading orders;",
           "interfere with the site's security or availability.",
         ],
       },
@@ -87,7 +87,7 @@ export function getTermsPage(): LegalPage {
       {
         heading: "Product information",
         paragraphs: [
-          "We aim for accurate specifications, prices, and availability. Technical data is published from our catalog sources; if something is unconfirmed we say so rather than guess. Always confirm critical specifications on the quotation before you rely on them for an order.",
+          "We aim for accurate specifications, prices, and availability. Technical data is published from our catalog sources; if something is unconfirmed we say so rather than guess. Always confirm critical specifications with us before you rely on them for an order.",
         ],
       },
       {
@@ -99,7 +99,7 @@ export function getTermsPage(): LegalPage {
       {
         heading: "Liability",
         paragraphs: [
-          "The site is provided as available. To the extent permitted by law, we are not liable for indirect or consequential losses arising from your use of the site, or from reliance on catalog information that you should have confirmed on a quotation. Nothing in these terms limits liability that cannot be limited under Kenyan law.",
+          "The site is provided as available. To the extent permitted by law, we are not liable for indirect or consequential losses arising from your use of the site, or from reliance on catalog information that you should have confirmed with us. Nothing in these terms limits liability that cannot be limited under Kenyan law.",
         ],
       },
       {
@@ -140,14 +140,14 @@ export function getPrivacyPage(): LegalPage {
       },
       {
         heading: "What we collect",
-        paragraphs: ["We only ask for what a quotation needs:"],
+        paragraphs: ["We only ask for what an order needs:"],
         bullets: [
           "Name, phone number, and delivery or collection address (always).",
           "Email address, if you provide one.",
-          "For company quotes: business name, KRA PIN, organisation type, invoice email, LPO number.",
+          "For company orders: business name, KRA PIN, organisation type, invoice email, LPO number.",
           "What you are building (notes), if you choose to tell us.",
-          "Quote contents — the products, quantities, and prices you selected.",
-          "Technical data: IP address, browser user-agent, and timestamps when you record a cookie preference or submit a quote (used as consent proof).",
+          "Order contents — the products, quantities, and prices you selected.",
+          "Technical data: IP address, browser user-agent, and timestamps when you record a cookie preference or submit an order (used as consent proof).",
         ],
       },
       {
@@ -162,7 +162,7 @@ export function getPrivacyPage(): LegalPage {
           "Under section 30 of the Data Protection Act, we rely on these bases:",
         ],
         bullets: [
-          "Performance of a contract / steps at your request: preparing and sending your quotation, and following up on it.",
+          "Performance of a contract / steps at your request: processing your order, and following up on it.",
           "Consent: optional analytics cookies (off unless you allow them), and recording your cookie preferences.",
           "Legitimate interests: securing the site, preventing abuse, and keeping basic business records — balanced against your rights.",
           "Legal obligation: retaining records we must keep for tax or regulatory purposes (for example eTIMS invoicing details you provide).",
@@ -171,31 +171,31 @@ export function getPrivacyPage(): LegalPage {
       {
         heading: "How we use it",
         paragraphs: [
-          "To prepare and send your quotation, deliver goods you order from us directly, answer your questions, keep business records, and secure the site. We do not use your quote details for unrelated marketing without asking you first.",
+          "To process your order, deliver goods you order from us directly, answer your questions, keep business records, and secure the site. We do not use your order details for unrelated marketing without asking you first.",
         ],
       },
       {
         heading: "Who we share it with",
         paragraphs: [
-          "Only what is needed to fulfil a quote:",
+          "Only what is needed to fulfil an order:",
         ],
         bullets: [
-          "WhatsApp (Meta) — when you choose to send your quote via WhatsApp; the message contents go through their service under their terms.",
+          "WhatsApp (Meta) — when you choose to send your order via WhatsApp; the message contents go through their service under their terms.",
           "Courier partners — delivery name, address, and phone, when you request countrywide delivery.",
-          "Our email service — if you use the email-the-quote option or we reply by email.",
+          "Our email service — if you use the email-the-order option or we reply by email.",
           "Professional advisers and regulators where the law requires it.",
         ],
       },
       {
         heading: "Where it is stored",
         paragraphs: [
-          "Quote and consent records are stored in our production database. We take reasonable technical measures (access control, HTTPS, hashed admin sessions) to protect them.",
+          "Order and consent records are stored in our production database. We take reasonable technical measures (access control, HTTPS, hashed admin sessions) to protect them.",
         ],
       },
       {
         heading: "How long we keep it",
         paragraphs: [
-          "Quote requests are kept so we can follow up and meet bookkeeping duties; we review and delete or anonymise them when they are no longer needed. Cookie-consent proof is kept for the life of the relevant policy version plus a reasonable retention window. You can ask us to delete your records sooner — see your rights below.",
+          "Order requests are kept so we can follow up and meet bookkeeping duties; we review and delete or anonymise them when they are no longer needed. Cookie-consent proof is kept for the life of the relevant policy version plus a reasonable retention window. You can ask us to delete your records sooner — see your rights below.",
         ],
       },
       {
@@ -215,7 +215,7 @@ export function getPrivacyPage(): LegalPage {
       {
         heading: "How to exercise your rights",
         paragraphs: [
-          `Use the self-service page at ${siteUrl()}/data (Your data) to download or delete your quote records — we verify by the phone and email you used. Or email ${getCompanyEmail()} with the phone number on your quote. We respond within the timelines set by the Act.`,
+          `Use the self-service page at ${siteUrl()}/data (Your data) to download or delete your order records — we verify by the phone and email you used. Or email ${getCompanyEmail()} with the phone number on your order. We respond within the timelines set by the Act.`,
         ],
       },
       {
@@ -257,7 +257,7 @@ export function getCookiesPage(): LegalPage {
           "tijwa_admin_session — admin sign-in session (httpOnly, 7 days). Set only when an administrator logs in; never set for visitors.",
           "tijwa_diy_visitor — anonymous visitor ID (httpOnly, 12 months). Set only when you save a cookie preference, so we can prove which preference you made. It contains no personal data.",
           "tijwa_diy_cookie_consent — your cookie choices in this browser (localStorage). Lets us avoid re-asking you on every page.",
-          "tijwa_diy_quote_basket — your quote basket (localStorage), so products you added stay while you browse.",
+          "tijwa_diy_quote_basket — your cart (localStorage), so products you added stay while you browse.",
           "theme / next-themes — light or dark mode choice (localStorage).",
         ],
       },
@@ -265,7 +265,7 @@ export function getCookiesPage(): LegalPage {
         heading: "Categories",
         paragraphs: ["Our consent banner groups cookies into three categories:"],
         bullets: [
-          "Essential — required for the site to work (sessions, security, your quote basket). Always on; the site cannot function without them.",
+          "Essential — required for the site to work (sessions, security, your cart). Always on; the site cannot function without them.",
           "Preferences — remembers choices such as dark mode. Optional.",
           "Analytics — usage statistics to help us improve the site. None are installed today; the category exists so that if we add analytics later, it only runs with your consent. Default: off.",
         ],
@@ -273,13 +273,13 @@ export function getCookiesPage(): LegalPage {
       {
         heading: "Third-party content",
         paragraphs: [
-          "Pages may embed Google Maps (for our shop location) or link to WhatsApp. Those services may set their own cookies when you interact with them; we do not control them. Sending a quote via WhatsApp is your choice and is governed by Meta's terms.",
+          "Pages may embed Google Maps (for our shop location) or link to WhatsApp. Those services may set their own cookies when you interact with them; we do not control them. Sending an order via WhatsApp is your choice and is governed by Meta's terms.",
         ],
       },
       {
         heading: "How to control cookies",
         paragraphs: [
-          "Use the Cookie settings link in the footer to change your choices at any time. You can also clear cookies in your browser settings — we will simply ask you again next time. Blocking essential cookies will break signing in and possibly the quote basket.",
+          "Use the Cookie settings link in the footer to change your choices at any time. You can also clear cookies in your browser settings — we will simply ask you again next time. Blocking essential cookies will break signing in and possibly the cart.",
         ],
       },
       {

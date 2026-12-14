@@ -26,14 +26,14 @@ export function MobileNavigation({
 }) {
   const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
-  const [quoteCount, setQuoteCount] = useState(0)
+  const [cartCount, setCartCount] = useState(0)
 
-  // No category list on the focused Assistant / Quote pages
+  // No category list on the focused Assistant / Cart pages
   const hideCategories =
-    pathname === "/assistant" || pathname === "/quote"
+    pathname === "/assistant" || pathname === "/cart"
 
   useEffect(() => {
-    const syncCount = () => setQuoteCount(getQuoteBasketCount())
+    const syncCount = () => setCartCount(getQuoteBasketCount())
     syncCount()
     window.addEventListener(QUOTE_BASKET_EVENT, syncCount)
     return () => window.removeEventListener(QUOTE_BASKET_EVENT, syncCount)
@@ -113,7 +113,7 @@ export function MobileNavigation({
             </Button>
           </a>
           <Link
-            href="/quote"
+            href="/cart"
             onClick={() => setIsOpen(false)}
             className="relative block"
           >
@@ -122,11 +122,11 @@ export function MobileNavigation({
               size="lg"
               className="w-full rounded-[10px] border-ink font-semibold text-ink"
             >
-              Get a Quote
+              Cart
             </Button>
-            {quoteCount > 0 && (
+            {cartCount > 0 && (
               <Badge className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-cta text-xs font-bold text-ink">
-                {quoteCount}
+                {cartCount}
               </Badge>
             )}
           </Link>

@@ -99,7 +99,7 @@ export async function POST(request: Request) {
 
   if (normalizePhone(phone).length < 9) {
     return NextResponse.json(
-      { success: false, fieldErrors: { phone: "Enter the phone number used on your quote." } },
+      { success: false, fieldErrors: { phone: "Enter the phone number used on your order." } },
       { status: 400 },
     )
   }
@@ -135,7 +135,7 @@ export async function POST(request: Request) {
         {
           success: false,
           error:
-            "No quote records found for those details. Check the phone (and email, if your quote had one) or contact info@abilahome.com.",
+            "No order records found for those details. Check the phone (and email, if your order had one) or contact info@abilahome.com.",
         },
         { status: 404 },
       )
@@ -190,7 +190,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       success: true,
       deleted: result.count,
-      message: `Deleted ${result.count} quote record${result.count === 1 ? "" : "s"} and their consent proof.`,
+      message: `Deleted ${result.count} order record${result.count === 1 ? "" : "s"} and their consent proof.`,
     })
   } catch (error) {
     console.error("[data-request] failed", error)

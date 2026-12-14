@@ -106,9 +106,9 @@ export function productJsonLd(product: {
             "@type": "Offer",
             price: (product.priceCents / 100).toFixed(2),
             priceCurrency: "KES",
-            // Quote-first catalog: price is indicative; availability means
-            // "available to request a quotation", not checkout stock.
-            availability: "https://schema.org/PreOrder",
+            // Shop catalog: listed price is final for the product; stock and
+            // delivery are confirmed on WhatsApp before the contract forms.
+            availability: "https://schema.org/InStock",
             url: absoluteUrl(product.url),
             seller,
           },

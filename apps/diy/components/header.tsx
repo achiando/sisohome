@@ -15,11 +15,11 @@ const SEARCH_INPUT_CLASS =
   "diy-input h-12 border-ink bg-cream pl-11 text-ink placeholder:text-muted-foreground focus-visible:border-ink focus-visible:ring-cta"
 
 export function Header({ categories = [] }: { categories?: CategoryList[] }) {
-  const [quoteCount, setQuoteCount] = useState(0)
+  const [cartCount, setCartCount] = useState(0)
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
 
   useEffect(() => {
-    const syncCount = () => setQuoteCount(getQuoteBasketCount())
+    const syncCount = () => setCartCount(getQuoteBasketCount())
     syncCount()
     window.addEventListener(QUOTE_BASKET_EVENT, syncCount)
     return () => window.removeEventListener(QUOTE_BASKET_EVENT, syncCount)
@@ -78,11 +78,11 @@ export function Header({ categories = [] }: { categories?: CategoryList[] }) {
         </Link>
 
         <Link
-          href="/quote"
+          href="/cart"
           aria-label={
-            quoteCount > 0
-              ? `Your quote, ${quoteCount} item${quoteCount === 1 ? "" : "s"}`
-              : "Your quote"
+            cartCount > 0
+              ? `Your cart, ${cartCount} item${cartCount === 1 ? "" : "s"}`
+              : "Your cart"
           }
           className="relative hidden md:block"
         >
@@ -92,7 +92,7 @@ export function Header({ categories = [] }: { categories?: CategoryList[] }) {
             className="rounded-[10px] font-semibold"
           >
             <ShoppingBasket className="h-4 w-4" aria-hidden="true" />
-            Quote{quoteCount > 0 ? ` (${quoteCount})` : ""}
+            Cart{cartCount > 0 ? ` (${cartCount})` : ""}
           </Button>
         </Link>
 
@@ -114,18 +114,18 @@ export function Header({ categories = [] }: { categories?: CategoryList[] }) {
               <Search className="h-6 w-6" aria-hidden="true" />
             </button>
             <Link
-              href="/quote"
+              href="/cart"
               aria-label={
-                quoteCount > 0
-                  ? `Your quote, ${quoteCount} item${quoteCount === 1 ? "" : "s"}`
-                  : "Your quote"
+                cartCount > 0
+                  ? `Your cart, ${cartCount} item${cartCount === 1 ? "" : "s"}`
+                  : "Your cart"
               }
               className="relative -mr-1 rounded-xl p-2.5 text-ink hover:bg-muted md:hidden"
             >
               <ShoppingBasket className="h-6 w-6" aria-hidden="true" />
-              {quoteCount > 0 && (
+              {cartCount > 0 && (
                 <Badge className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-cta px-1 text-xs font-bold text-ink">
-                  {quoteCount > 99 ? "99+" : quoteCount}
+                  {cartCount > 99 ? "99+" : cartCount}
                 </Badge>
               )}
             </Link>

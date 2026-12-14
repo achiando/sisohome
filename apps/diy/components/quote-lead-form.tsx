@@ -165,7 +165,7 @@ export function QuoteLeadForm({ items, onSaved }: QuoteLeadFormProps) {
     }
     if (!consent) {
       localErrors.consent =
-        "Tick the consent box so we can save your details and prepare the quote."
+        "Tick the consent box so we can save your details and prepare your order."
     }
 
     if (Object.keys(localErrors).length > 0) {
@@ -203,7 +203,7 @@ export function QuoteLeadForm({ items, onSaved }: QuoteLeadFormProps) {
         setFieldErrors(failure?.fieldErrors ?? {})
         setFormError(
           failure?.error ||
-            "Could not save your quote. Nothing was sent on WhatsApp — please retry.",
+            "Could not save your order. Nothing was sent on WhatsApp — please retry.",
         )
         return
       }
@@ -221,11 +221,11 @@ export function QuoteLeadForm({ items, onSaved }: QuoteLeadFormProps) {
       const subtotal = items.reduce((sum, item) => {
         return item.priceCents != null ? sum + item.priceCents * item.quantity : sum
       }, 0)
-      const subject = `Quote request ${data.order.reference}`
+      const subject = `Order ${data.order.reference}`
       const body = [
         `Hello Abilahome Electronics,`,
         ``,
-        `Please send a quotation for (Ref: ${data.order.reference}):`,
+        `I would like to place an order (Ref: ${data.order.reference}):`,
         ``,
         `Name: ${trimmedName}`,
         `Phone: ${trimmedPhone}`,
@@ -234,7 +234,7 @@ export function QuoteLeadForm({ items, onSaved }: QuoteLeadFormProps) {
         `Products`,
         ...productLines,
         ``,
-        `Estimated subtotal: KSh ${subtotal.toLocaleString("en-KE")}`,
+        `Subtotal: KSh ${subtotal.toLocaleString("en-KE")}`,
         ``,
         `Thank you.`,
       ]
@@ -276,7 +276,7 @@ export function QuoteLeadForm({ items, onSaved }: QuoteLeadFormProps) {
       window.open(whatsappUrl, "_blank", "noopener,noreferrer")
     } catch {
       setFormError(
-        "Network error — your quote was not saved and WhatsApp was not opened. Please retry.",
+        "Network error — your order was not saved and WhatsApp was not opened. Please retry.",
       )
     } finally {
       setIsSubmitting(false)
@@ -294,7 +294,7 @@ export function QuoteLeadForm({ items, onSaved }: QuoteLeadFormProps) {
       {/* Audience */}
       <section aria-labelledby="quote-audience-heading" className="space-y-3">
         <h2 id="quote-audience-heading" className="text-lg font-bold">
-          Who is this quote for?
+          Who is this order for?
         </h2>
         <RadioGroup
           orientation="horizontal"
@@ -308,7 +308,7 @@ export function QuoteLeadForm({ items, onSaved }: QuoteLeadFormProps) {
               setQuoteFor(value)
             }
           }}
-          aria-label="Who is this quote for"
+          aria-label="Who is this order for"
           className="flex flex-wrap gap-3"
         >
           <label
@@ -638,7 +638,7 @@ export function QuoteLeadForm({ items, onSaved }: QuoteLeadFormProps) {
             <div className="flex flex-col gap-3">
               <b className="text-sm">How countrywide delivery works</b>
               {[
-                "We confirm your parts and the courier charge on your quotation.",
+                "We confirm your parts and the courier charge with you on WhatsApp.",
                 "You pay in advance. Delivery orders must be paid in advance.",
                 "We hand your parcel to the courier partner and send you the details.",
               ].map((step, index) => (
@@ -739,11 +739,11 @@ export function QuoteLeadForm({ items, onSaved }: QuoteLeadFormProps) {
           />
           <div className="space-y-1">
             <Label htmlFor="quote-consent" className="cursor-pointer">
-              Save my details to prepare this quote
+              Save my details to prepare this order
             </Label>
             <p id="quote-consent-desc" className="text-xs text-muted-foreground">
-              We store your name, phone, address and quote items so a person
-              can send you a quotation. Read the{" "}
+              We store your name, phone, address and order items so a person
+              can confirm your order with you. Read the{" "}
               <Link
                 href="/privacy"
                 target="_blank"
@@ -781,10 +781,10 @@ export function QuoteLeadForm({ items, onSaved }: QuoteLeadFormProps) {
           loading={isSubmitting}
           disabled={isSubmitting}
         >
-          {isSubmitting ? "Saving quote…" : "Send quote on WhatsApp"}
+          {isSubmitting ? "Saving order…" : "Send order on WhatsApp"}
         </Button>
         <p className="text-xs text-muted-foreground sm:max-w-[14rem] sm:self-center">
-          Saved first, then WhatsApp opens. Nothing is ordered or paid online.
+          Saved first, then WhatsApp opens. No payment happens online.
         </p>
       </div>
     </form>

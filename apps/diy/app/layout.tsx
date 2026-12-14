@@ -25,9 +25,9 @@ const fontMono = Geist_Mono({
 })
 
 const site = siteMeta()
-const siteTitle = "Abilahome Electronics - Products, Projects & Quotations"
+const siteTitle = "Abilahome Electronics - Products, Projects & Orders"
 const siteDescription =
-  "Discover DIY tools, electronics components and project parts, see what you can build, and request a quotation on WhatsApp."
+  "Discover DIY tools, electronics components and project parts, see what you can build, and order on WhatsApp."
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
