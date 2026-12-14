@@ -1,13 +1,18 @@
 ---
 name: diy-ecommerce-seo
 description: >
-  Abilahome Electronics (apps/diy) Google ecommerce SEO compliance checklist and audit status.
+  Abilahome Electronics (apps/diy) Google ecommerce SEO compliance checklist and audit status —
+  the project-specific companion of the generic `ecommerce-seo` skill.
   Use when changing DIY routes, metadata, sitemap, robots, structured data, internal links,
   product/category/project pages, or when asked whether DIY is SEO-friendly / Google-accessible.
   Grounded in Google Search Central ecommerce docs (fetched via webfetch/agent-reach).
 ---
 
 # DIY Ecommerce SEO — Abilahome Electronics
+
+**Standard (generic, publishable):** `.agents/skills/ecommerce-seo/SKILL.md` in this repo —
+all checklists, red flags, and verification live there; this file records **DIY status only**
+and app-specific wording rules. Keep the two in sync when Google guidance changes.
 
 **Authority:** Google Search Central ecommerce guide  
 https://developers.google.com/search/docs/specialty/ecommerce
@@ -211,6 +216,9 @@ Manual / runtime checks (dev server + real `NEXT_PUBLIC_SITE_URL`):
 
 ## 7. Related skills / docs
 
+- **Generic standard (this checklist's parent):** `.agents/skills/ecommerce-seo/SKILL.md` —
+  Google ecommerce guide in full (8 topics), publishable to other developers; this file is
+  its DIY application/audit record
 - DIY operating rules: `apps/diy/AGENTS.md` (SEO sections §27–31, §55)
 - Schema/data: `apps/diy/SCHEMA.md`
 - OpenAI Commerce product-feed spec: https://developers.openai.com/commerce/specs/file-upload/products (+ `/commerce/guides/submit-product-feeds`)
