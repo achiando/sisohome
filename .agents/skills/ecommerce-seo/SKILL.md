@@ -25,6 +25,12 @@ audit status belongs in a project-specific companion skill (pattern: see
 `diy-ecommerce-seo` in this repo — an app-specific checklist keyed to this standard).
 This file stays brand- and stack-agnostic so it can be published to other developers.
 
+**Layering:** shared crawl/index rules (robots.txt, sitemaps, canonicalization,
+noindex / robots meta, redirects & status codes, crawlable links / JS SEO) have
+their baseline authority in **`crawling-indexing`** (`.agents/skills/crawling-indexing/SKILL.md`)
+— this skill covers only the ecommerce-specific delta and must not restate those
+rules as its own.
+
 ---
 
 ## 0. How to use this skill
@@ -337,6 +343,9 @@ products be a scroll or button.
 
 ## 9. New-store launch checklist (condensed)
 
+Crawl/index baseline rules behind these rows (robots, sitemap contents, noindex,
+canonicals, status codes) live in `crawling-indexing` §2–§7 — verify there.
+
 ```
 [ ] Ownership verified (Search Console)
 [ ] robots.txt: allow public, disallow admin/private, sitemap declared
@@ -491,6 +500,10 @@ run and results recorded.
 
 ## 13. Related skills / patterns
 
+- **Baseline crawl/index authority:** `.agents/skills/crawling-indexing/SKILL.md`
+  — the generic Google Crawling & Indexing standard for ANY site (URL structure,
+  sitemaps, robots.txt, canonicals, noindex, redirects, crawler management).
+  This skill defers to it for all shared rules; keep the delta ecommerce-only.
 - **Project companion skill:** copy this file's checklist structure into a
   per-site skill (example in this repo: `.agents/skills/diy-ecommerce-seo/SKILL.md`)
   that records live status, file paths, and app-specific wording rules; link back
